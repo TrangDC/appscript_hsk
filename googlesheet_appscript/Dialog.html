@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <!-- Sử dụng Tailwind CSS từ CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      select {
+        appearance: none;
+        background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right 0.5rem center;
+        background-size: 1em;
+        position: relative;
+      }
+      select:focus {
+        outline: none;
+      }
+      select option {
+        max-height: 150px;
+        overflow-y: auto;
+      }
+    </style>
+  </head>
+  <body class="bg-gray-100 min-h-screen flex items-center justify-center p-2">
+    <div class="bg-white rounded-lg shadow-md p-4 w-full max-w-sm">
+      <form class="space-y-3">
+        <div>
+          <label for="selectCap" class="block text-sm font-medium text-gray-700 mb-1">Chọn cấp:</label>
+          <select id="selectCap" onchange="updateBaiOptions()" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            <option value="">-- Chọn cấp --</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="selectBai" class="block text-sm font-medium text-gray-700 mb-1">Chọn Bài:</label>
+          <select id="selectBai" onchange="updateChuDeOptions()" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            <option value="">-- Chọn bài --</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="selectChuDe" class="block text-sm font-medium text-gray-700 mb-1">Chọn Chủ đề:</label>
+          <select id="selectChuDe" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            <option value="">-- Chọn chủ đề --</option>
+          </select>
+        </div>
+
+        <div class="flex justify-end space-x-2 pt-3">
+          <button type="button" onclick="submitSelections()" class="px-4 py-2 bg-blue-600 text-white text-sm rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">Xác nhận</button>
+          <button type="button" onclick="google.script.host.close()" class="px-4 py-2 bg-gray-200 text-gray-700 text-sm rounded-md hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2">Hủy</button>
+        </div>
+      </form>
+    </div>
+
+    <script>
+      let jsonData = null;
+
+      window.onload = function() {
+        google.script.run
+          .withSuccessHandler(populateCapOptions)
+          .withFailureHandler(showError)
+          .getJsonData();
+      };
+
+      function populateCapOptions(data) {
+        if (!data || !data.excelData) {
+          showError(new Error("Không nhận được dữ liệu JSON hợp lệ."));
+          return;
+        }
+        jsonData = data.excelData;
+        const selectCap = document.getElementById('selectCap');
+        selectCap.innerHTML = '<option value="">-- Chọn cấp --</option>';
+
+        Object.keys(jsonData).sort().forEach(cap => {
+          const option = document.createElement('option');
+          option.value = cap;
+          option.text = cap;
+          selectCap.appendChild(option);
+        });
+
+        updateBaiOptions();
+      }
+
+      function updateBaiOptions() {
+        const selectCap = document.getElementById('selectCap');
+        const selectBai = document.getElementById('selectBai');
+        const selectedCap = selectCap.value;
+
+        selectBai.innerHTML = '<option value="">-- Chọn bài --</option>';
+
+        if (selectedCap && jsonData[selectedCap]) {
+          const baiList = Object.keys(jsonData[selectedCap]).sort((a, b) => parseInt(a) - parseInt(b));
+          baiList.forEach(bai => {
+            const option = document.createElement('option');
+            option.value = bai;
+            option.text = `Bài ${bai}`;
+            selectBai.appendChild(option);
+          });
+        }
+
+        updateChuDeOptions();
+      }
+
+      function updateChuDeOptions() {
+        const selectCap_To = document.getElementById('selectCap');
+        const selectBai = document.getElementById('selectBai');
+        const selectChuDe = document.getElementById('selectChuDe');
+        const selectedCap = selectCap.value;
+        const selectedBai = selectBai.value;
+
+        selectChuDe.innerHTML = '<option value="">-- Chọn chủ đề --</option>';
+
+        if (selectedCap && selectedBai && jsonData[selectedCap] && jsonData[selectedCap][selectedBai]) {
+          const topics = jsonData[selectedCap][selectedBai].topics || [];
+          const uniqueTopics = [...new Set(topics)];
+          uniqueTopics.sort().forEach(topic => {
+            const option = document.createElement('option');
+            option.value = topic;
+            option.text = topic;
+            selectChuDe.appendChild(option);
+          });
+        }
+      }
+
+      function submitSelections() {
+        const selectedCap = document.getElementById('selectCap').value;
+        const selectedBai = document.getElementById('selectBai').value;
+        const selectedChuDe = document.getElementById('selectChuDe').value;
+
+        if (!selectedCap || !selectedBai || !selectedChuDe) {
+          alert('Vui lòng chọn đầy đủ Cấp, Bài và Chủ đề.');
+          return;
+        }
+
+        const selectionData = {
+          cap: selectedCap,
+          bai: selectedBai,
+          chuDe: selectedChuDe
+        };
+
+        console.log('Sending selectionData:', selectionData);
+        google.script.run
+            .withSuccessHandler(handleSaveSuccess)
+            .withFailureHandler(showError)
+            .saveSelectionData(selectionData);   // Gọi hàm mới phía server
+      }
+
+      // Hàm xử lý sau khi LƯU thành công (phía client)
+      function handleSaveSuccess() {
+          // Không hiển thị alert ở đây nữa.
+          // Thay vào đó, yêu cầu server hiển thị dialog xác nhận.
+          google.script.run
+              .withSuccessHandler(function() {
+                  // Hàm này chạy KHI server đã được yêu cầu hiển thị dialog thành công.
+                  // Bây giờ mới đóng dialog lựa chọn.
+                  console.log("Yêu cầu hiển thị dialog xác nhận thành công. Đóng dialog lựa chọn.");
+                  google.script.host.close();
+              })
+              .withFailureHandler(function(error) {
+                  // Xử lý lỗi nếu không thể gọi hàm hiển thị dialog xác nhận
+                  showError(new Error("Không thể hiển thị thông báo xác nhận: " + error.message));
+                  // Vẫn đóng dialog lựa chọn trong trường hợp này
+                  google.script.host.close();
+              })
+              .showSaveSuccessDialog(); // Gọi hàm server-side mới để hiển thị dialog
+      }
+
+      function displayResults(result) {
+        if (result.success) {
+          // Hiển thị kết quả (ví dụ: trong console hoặc trong sheet)
+          console.log('Kết quả:', result.data);
+          alert(`Tìm thấy ${result.data.length} từ vựng.`);
+          // Có thể thêm logic để hiển thị kết quả trong sheet
+          google.script.host.close();
+        } else {
+          showError(new Error(result.message));
+        }
+      }
+
+      function showError(error) {
+        alert('Đã xảy ra lỗi: ' + error.message);
+        google.script.host.close();
+      }
+    </script>
+  </body>
+</html>
