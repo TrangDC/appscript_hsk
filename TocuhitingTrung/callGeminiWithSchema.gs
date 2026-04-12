@@ -353,6 +353,125 @@ function callGeminiWithSchema(prompt, number, pdfBlobs = null) {
     "required": ["questions"]
   };
 
+  const responseSchema13 = {
+    "type": "object",
+    "properties": {
+      "pairs": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "q_sentence": { "type": "string", "description": "Câu hỏi bằng tiếng Trung (VD: 你打算什么时候去旅行？)" },
+            "q_translation": { "type": "string", "description": "Nghĩa câu hỏi (VD: Bạn dự định khi nào đi du lịch?)" },
+            "a_sentence": { "type": "string", "description": "Câu trả lời tương ứng bằng tiếng Trung (VD: 我打算下个月去旅行。)" },
+            "a_translation": { "type": "string", "description": "Nghĩa câu trả lời (VD: Tôi dự định đi du lịch vào tháng sau.)" },
+            "explanation": { "type": "string", "description": "Phần giải thích lý do nối (VD: Câu hỏi hỏi về thời gian...)" }
+          },
+          "required": ["q_sentence", "q_translation", "a_sentence", "a_translation", "explanation"]
+        },
+        "minItems": 5,
+        "maxItems": 5
+      },
+      "shuffled_answers": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "Mảng chứa 5 câu a_sentence NHƯNG đã bị ĐẢO LỘN thứ tự ngẫu nhiên (Làm thành phương án A, B, C, D, E).",
+        "minItems": 5,
+        "maxItems": 5
+      },
+      "answer_string": { 
+        "type": "string", 
+        "description": "Chuỗi đáp án thể hiện việc nối. Dạng số nối liền, ngăn cách dấu phẩy. VD: '15,21,34,42,53' nghĩa là Câu 1 nối đáp án E(5), Câu 2 nối A(1),..." 
+      }
+    },
+    "required": ["pairs", "shuffled_answers", "answer_string"]
+  };
+
+  const responseSchema14 = {
+    "type": "object",
+    "properties": {
+      "questions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "statement": { "type": "string", "description": "Câu tiếng Trung cần phán đoán (VD: 我昨天一件衣服都买了。)" },
+            "is_correct": { "type": "integer", "description": "1 là Đúng, 0 là Sai" },
+            "explanation": { "type": "string", "description": "Giải thích chi tiết lỗi sai hoặc tại sao đúng dựa vào ngữ pháp." },
+            "corrected_sentence": { "type": "string", "description": "Nếu sai (0), đưa ra câu đã sửa đúng. Nếu đúng (1), để trống string rỗng." },
+            "translation": { "type": "string", "description": "Bản dịch tiếng Việt của câu đúng." },
+            "grammar_index": { "type": "integer", "description": "CHỈ ĐIỀN DUY NHẤT 1 SỐ NGUYÊN (VD: 1, 2, 3) tương ứng với thứ tự cấu trúc ngữ pháp dùng trong câu, tra cứu từ PDF." }
+          },
+          "required": ["statement", "is_correct", "explanation", "corrected_sentence", "translation", "grammar_index"]
+        },
+        "minItems": 5,
+        "maxItems": 5
+      }
+    },
+    "required": ["questions"]
+  };
+
+  const responseSchema15 = {
+    "type": "object",
+    "properties": {
+      "questions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "scrambled_elements": { 
+              "type": "string", 
+              "description": "Chuỗi từ tiếng Trung bị xáo trộn, ngăn cách bởi dấu chấm phẩy (;). Số lượng thành phần TỪ 6 ĐẾN 7. KHÔNG để dấu câu ở cuối." 
+            },
+            "correct_order": { 
+              "type": "integer", 
+              "description": "Thứ tự sắp xếp đúng. CHỈ CHỨA CÁC CHỮ SỐ viết liền nhau (VD: '315246'). TUYỆT ĐỐI KHÔNG viết chữ Hán vào đây." 
+            },
+            "explanation": { 
+              "type": "string", 
+              "description": "Phần giải thích ngữ pháp. PHẢI CÓ giải nghĩa từng cụm từ được đặt trong ngoặc đơn, ví dụ: '那 (vậy, thế thì) dùng để nối ý,  一直 (luôn luôn, cứ) bổ nghĩa cho...'." 
+            },
+            "full_sentence": { "type": "string", "description": "Câu tiếng Trung hoàn chỉnh sau khi sắp xếp." },
+            "translation": { "type": "string", "description": "Bản dịch tiếng Việt của câu hoàn chỉnh." },
+            "grammar_index": { 
+              "type": "integer", 
+              "description": "Chỉ ghi SỐ NGUYÊN (VD: 1, 2, 3). Số thứ tự của cấu trúc ngữ pháp tương ứng trong PDF." 
+            }
+          },
+          "required": ["scrambled_elements", "correct_order", "explanation", "full_sentence", "translation", "grammar_index"]
+        },
+        "minItems": 5,
+        "maxItems": 5
+      }
+    },
+    "required": ["questions"]
+  };
+
+  const responseSchema16 = {
+    "type": "object",
+    "properties": {
+      "questions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "target_word": { "type": "string", "description": "Từ vựng ngữ pháp cần điền (VD: 好)" },
+            "sentence_with_blanks": { "type": "string", "description": "Câu có chứa 4 khoảng trống đánh dấu (A), (B), (C), (D). Ví dụ: 她______(A) 准备______(B) 今天______(C)的饭______(D)了。 Không để các khoảng trống nằm liền kề nhau." },
+            "answer_index": { "type": "integer", "description": "Số thứ tự của vị trí đúng (1 cho A, 2 cho B, 3 cho C, 4 cho D)" },
+            "explanation": { "type": "string", "description": "Phần giải thích lý do điền từ vào vị trí đó dựa vào ngữ pháp." },
+            "full_sentence": { "type": "string", "description": "PHẢI LÀ câu gốc sentence_with_blanks sau khi đã thay thế DUY NHẤT khoảng trống đúng bằng target_word, xóa các khoảng trống còn lại. CẤM rút gọn câu." },
+            "translation": { "type": "string", "description": "Bản dịch tiếng Việt của câu hoàn chỉnh." },
+            "grammar_index": { "type": "integer", "description": "Chỉ ghi SỐ NGUYÊN (VD: 1, 2, 3)." }
+          },
+          "required": ["target_word", "sentence_with_blanks", "answer_index", "explanation", "full_sentence", "translation", "grammar_index"]
+        },
+        "minItems": 5,
+        "maxItems": 5
+      }
+    },
+    "required": ["questions"]
+  };
+
   // Cập nhật switch case trong hàm callGeminiWithSchema
   switch (number) {
     case 1: schema = responseSchema; break;
@@ -367,6 +486,10 @@ function callGeminiWithSchema(prompt, number, pdfBlobs = null) {
     case 10: schema = responseSchema10; break;
     case 11: schema = responseSchema11; break;
     case 12: schema = responseSchema12; break;
+    case 13: schema = responseSchema13; break;
+    case 14: schema = responseSchema14; break;
+    case 15: schema = responseSchema15; break;
+    case 16: schema = responseSchema16; break;
   }
 
   let requestParts = [

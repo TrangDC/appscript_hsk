@@ -149,7 +149,7 @@ function populateAllSheets(spreadsheetId, wordsInput, nameInput, pdfLink, maDVKT
       else if (sheetName.includes("Phán đoán đúng sai (Grammar)")) {
           // Xử lý riêng cho HSK3 Grammar
           if (sheetName.includes("(HSK3) (Grammar)")) {
-              Logger.log("Chưa có hàm xử lý cho HSK3: Phán đoán đúng sai (Grammar)");
+              populateHSK3_Grammar_TrueFalse(sheet, wordsString, specificPrompt, pdfBlobs, maDVKT);
           } else {
               populateHSK1_TrueFalse_Grammar(sheet, wordsString, specificPrompt, pdfBlobs, maDVKT);
           }
@@ -168,13 +168,13 @@ function populateAllSheets(spreadsheetId, wordsInput, nameInput, pdfLink, maDVKT
           populateHSK3_Word_ListenSelect(sheet, wordsString, specificPrompt, maDVKT);
       }
       else if (sheetName.includes("Nối câu tạo hội thoại hoàn chỉnh")) {
-          Logger.log("Chưa có hàm xử lý cho HSK3: Nối câu tạo hội thoại hoàn chỉnh");
+          populateHSK3_Word_ConnectConversation(sheet, wordsString, specificPrompt, maDVKT);
       }
       else if (sheetName.includes("Sắp xếp thành câu hoàn chỉnh")) {
-          Logger.log("Chưa có hàm xử lý cho HSK3: Sắp xếp thành câu hoàn chỉnh (Grammar)");
+          populateHSK3_Grammar_ArrangeSentences(sheet, wordsString, specificPrompt, pdfBlobs, maDVKT);
       }
       else if (sheetName.includes("Điền từ vào vị trí")) {
-          Logger.log("Chưa có hàm xử lý cho HSK3: Điền từ vào vị trí (Grammar)");
+          populateHSK3_Grammar_FillWordPosition(sheet, wordsString, specificPrompt, pdfBlobs, maDVKT);
       }
       // --- HSK5 ---
       else if (sheetName.includes("Đọc (Chọn từ cần điền vào chỗ trống)")) {
