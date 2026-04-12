@@ -193,3 +193,15 @@ function storeApiKeys() {
     Logger.log("Lỗi khi lưu API keys: " + e);
   }
 }
+
+
+
+Chọn từ cần điền vào chỗ trống (HL) (HSK3) (Word),
+Điền chữ Hán thích hợp (HSK3) (Word)`,
+Nghe và chọn đáp án đúng (HSK3) (Word),
+Nối câu tạo hội thoại hoàn chỉnh (HSK3) (Word)
+
+Ngữ pháp
+Phán đoán đúng sai (HSK3) (Grammar),
+Sắp xếp thành câu hoàn chỉnh (HSK3) (Grammar),
+Điền từ vào vị trí (HSK3) (Grammar)

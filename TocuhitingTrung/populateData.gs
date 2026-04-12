@@ -123,8 +123,7 @@ function populateAllSheets(spreadsheetId, wordsInput, nameInput, pdfLink, maDVKT
       if (sheetName.includes("Chọn từ cần điền vào chỗ trống (HL)")) {
           // Xử lý riêng cho HSK3 Word (nếu có suffix HSK3 Word)
           if (sheetName.includes("(HSK3) (Word)")) {
-              // TODO: Gọi hàm handler cho HSK3 Word
-              Logger.log("Chưa có hàm xử lý cho HSK3: Chọn từ cần điền (Word)");
+              populateHSK3_Word_FillInBlank(sheet, wordsString, specificPrompt, maDVKT);
           } else {
               populateHSK1_FillInBlank_Words(sheet, wordsString, specificPrompt, maDVKT);
           }

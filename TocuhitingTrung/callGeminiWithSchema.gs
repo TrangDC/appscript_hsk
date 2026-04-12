@@ -266,6 +266,34 @@ function callGeminiWithSchema(prompt, number, pdfBlobs = null) {
     "required": ["questions"]
   };
 
+  const responseSchema10 = {
+    "type": "object",
+    "properties": {
+      "hoc_lieu": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "Mảng gồm đúng 6 từ vựng để làm học liệu, ví dụ: ['着急', '游戏', '带', '搬', '地图', '打算']"
+      },
+      "questions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "dialogue": { "type": "string", "description": "Đoạn hội thoại có chỗ trống (  )" },
+            "answer_index": { "type": "integer", "description": "Số thứ tự đáp án đúng, từ 1 đến 6" },
+            "filled_word": { "type": "string", "description": "Từ Hán được điền vào" },
+            "word_meaning": { "type": "string", "description": "Nghĩa của từ đó, ví dụ: 'dự định'" },
+            "explanation": { "type": "string", "description": "Giải thích ngắn gọn nối tiếp sau nghĩa (VD: 'phù hợp với ngữ cảnh...'). Bắt đầu bằng chữ thường." },
+            "full_dialogue": { "type": "string", "description": "Đoạn hội thoại hoàn chỉnh đã điền từ. BẮT BUỘC dùng \\n để xuống dòng giữa A: và B:" },
+            "translation": { "type": "string", "description": "Bản dịch tiếng Việt của hội thoại. BẮT BUỘC dùng \\n để xuống dòng giữa A: và B:" }
+          },
+          "required": ["dialogue", "answer_index", "filled_word", "word_meaning", "explanation", "full_dialogue", "translation"]
+        }
+      }
+    },
+    "required": ["hoc_lieu", "questions"]
+  };
+
   // Cập nhật switch case trong hàm callGeminiWithSchema
   switch (number) {
     case 1: schema = responseSchema; break;
@@ -277,6 +305,7 @@ function callGeminiWithSchema(prompt, number, pdfBlobs = null) {
     case 7: schema = responseSchema7; break;
     case 8: schema = responseSchema8; break;
     case 9: schema = responseSchema9; break;
+    case 10: schema = responseSchema10; break;
   }
 
   let requestParts = [
