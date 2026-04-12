@@ -116,57 +116,85 @@ function populateAllSheets(spreadsheetId, wordsInput, nameInput, pdfLink, maDVKT
       Logger.log("Processing sheet: '" + sheetName + "'");
       // Get the specific prompt for this sheet type from the map
       const specificPrompt = prompts ? (prompts.get(sheetName) || "") : ""; // Get prompt or empty string if not found or map is null
-      // Use a switch statement to route to the correct handler function
-      // PASS sheet, getWords, and specificPrompt to handlers
-      switch (sheetName) {
-        // --- CÁC DẠNG HSK1 MỚI ---
-        case "Chọn từ cần điền vào chỗ trống (HL) (HSK1)":
-          // Chúng ta sẽ viết hàm populateHSK1_Generic ở Bước 3
-          populateHSK1_FillInBlank_Words(sheet, wordsString, specificPrompt, maDVKT);
-          break;
-        case "Nối từ với phiên âm thích hợp (HSK1)":
+      
+      // Use string matching (includes) to route to the correct handler function
+      // This avoids hardcoding the exact level like "HSK1" in the case strings.
+      // Dùng hàm includes để bắt các dạng bài dùng chung giữa HSK1, HSK2
+      if (sheetName.includes("Chọn từ cần điền vào chỗ trống (HL)")) {
+          // Xử lý riêng cho HSK3 Word (nếu có suffix HSK3 Word)
+          if (sheetName.includes("(HSK3) (Word)")) {
+              // TODO: Gọi hàm handler cho HSK3 Word
+              Logger.log("Chưa có hàm xử lý cho HSK3: Chọn từ cần điền (Word)");
+          } else {
+              populateHSK1_FillInBlank_Words(sheet, wordsString, specificPrompt, maDVKT);
+          }
+      }
+      else if (sheetName.includes("Nối từ với phiên âm thích hợp")) {
           populateHSK1_MatchPinyin(sheet, wordsString, specificPrompt, maDVKT);
-          break;
-        case "Phán đoán đúng sai (HSK1)":
-          populateHSK1_TrueFalse(sheet, wordsString, specificPrompt, maDVKT)
-          break;
-        case "Nghe và điền từ vào chỗ trống (HSK1)":
+      }
+      else if (sheetName.includes("Phán đoán đúng sai") && !sheetName.includes("Grammar")) {
+          // Phán đoán đúng sai từ vựng
+          populateHSK1_TrueFalse(sheet, wordsString, specificPrompt, maDVKT);
+      }
+      else if (sheetName.includes("Nghe và điền từ vào chỗ trống")) {
           populateHSK1_ListenAndFill(sheet, wordsString, specificPrompt, maDVKT);
-          break;
-        case "Nghe và chọn đáp án đúng (HSK1)":
+      }
+      else if (sheetName.includes("Nghe và chọn đáp án đúng") && !sheetName.includes("Grammar") && !sheetName.includes("Word")) {
+          // Nghe chọn đáp án HSK1/2
           populateHSK1_ListenSelect(sheet, wordsString, specificPrompt, maDVKT);
-          break;
-        case "Chọn đáp án phù hợp để hoàn thành hội thoại (HL) (HSK1)":
+      }
+      // --- CÁC DẠNG NGỮ PHÁP (Grammar) HSK1/HSK2 ---
+      else if (sheetName.includes("Chọn đáp án phù hợp để hoàn thành hội thoại")) {
           populateHSK1_Conversation_Grammar(sheet, wordsString, specificPrompt, pdfBlobs, maDVKT);
-          break;
-        case "Phán đoán đúng sai (Grammar) (HSK1)":
-          populateHSK1_TrueFalse_Grammar(sheet, wordsString, specificPrompt, pdfBlobs, maDVKT);
-          break;
-        case "Sắp xếp từ thành câu hoàn chỉnh (Grammar) (HSK1)":
+      }
+      else if (sheetName.includes("Phán đoán đúng sai (Grammar)")) {
+          // Xử lý riêng cho HSK3 Grammar
+          if (sheetName.includes("(HSK3) (Grammar)")) {
+              Logger.log("Chưa có hàm xử lý cho HSK3: Phán đoán đúng sai (Grammar)");
+          } else {
+              populateHSK1_TrueFalse_Grammar(sheet, wordsString, specificPrompt, pdfBlobs, maDVKT);
+          }
+      }
+      else if (sheetName.includes("Sắp xếp từ thành câu hoàn chỉnh (Grammar)")) {
           populateHSK1_ArrangeSentences_Grammar(sheet, wordsString, specificPrompt, pdfBlobs, maDVKT);
-          break;
-        case "Nghe và chọn đáp án đúng (Grammar) (HSK1)":
+      }
+      else if (sheetName.includes("Nghe và chọn đáp án đúng (Grammar)")) {
           populateHSK1_ListenSelect_Grammar(sheet, wordsString, specificPrompt, pdfBlobs, maDVKT);
-          break;                                                                                        
-        case "Đọc (Chọn từ cần điền vào chỗ trống) (HSK5)":
+      }
+      // --- CÁC DẠNG MỚI HSK3 ---
+      else if (sheetName.includes("Điền chữ Hán thích hợp") && sheetName.includes("(Word)")) {
+          Logger.log("Chưa có hàm xử lý cho HSK3: Điền chữ Hán thích hợp");
+      }
+      else if (sheetName.includes("Nghe và chọn đáp án đúng") && sheetName.includes("(Word)")) {
+          Logger.log("Chưa có hàm xử lý cho HSK3: Nghe và chọn đáp án đúng (Word)");
+      }
+      else if (sheetName.includes("Nối câu tạo hội thoại hoàn chỉnh")) {
+          Logger.log("Chưa có hàm xử lý cho HSK3: Nối câu tạo hội thoại hoàn chỉnh");
+      }
+      else if (sheetName.includes("Sắp xếp thành câu hoàn chỉnh")) {
+          Logger.log("Chưa có hàm xử lý cho HSK3: Sắp xếp thành câu hoàn chỉnh (Grammar)");
+      }
+      else if (sheetName.includes("Điền từ vào vị trí")) {
+          Logger.log("Chưa có hàm xử lý cho HSK3: Điền từ vào vị trí (Grammar)");
+      }
+      // --- HSK5 ---
+      else if (sheetName.includes("Đọc (Chọn từ cần điền vào chỗ trống)")) {
           populateReadingFillInBlankSheet_HSK5(sheet, hskLevel, combinedName, wordsString, specificPrompt);
-          break;
-        case "Nối từ với từ đồng nghĩa (HSK5)":
+      }
+      else if (sheetName.includes("Nối từ với từ đồng nghĩa")) {
           populateMatchSynonyms_SpecificHSK5(sheet, hskLevel, combinedName, wordsString, specificPrompt);
-          break;
-        case "Nối từ với từ trái nghĩa (HSK5)":
+      }
+      else if (sheetName.includes("Nối từ với từ trái nghĩa")) {
           populateMatchAntonyms_SpecificHSK5(sheet, hskLevel, combinedName, wordsString, specificPrompt);
-          break;
-        case "Đọc và chọn đáp án đúng để trả lời câu hỏi (HSK5)":
+      }
+      else if (sheetName.includes("Đọc và chọn đáp án đúng để trả lời câu hỏi")) {
           populateReadAndCorrectAnswer_SpecificHSK5(sheet, hskLevel, combinedName, wordsString, specificPrompt);
-          break;
-        case "Nghe và chọn đáp án đúng (HSK5)":
+      }
+      else if (sheetName.includes("Nghe và chọn đáp án đúng") && sheetName.includes("HSK5")) {
           populateListenAndCorrectAnswer_SpecificHSK5(sheet, hskLevel, combinedName, wordsString, specificPrompt);
-          break;
-        default:
-          Logger.log("  -> No specific population logic defined for this sheet.");
-          // applyDefaultBorders(sheet); // Optional
-          break;
+      }
+      else {
+          Logger.log("  -> No specific population logic defined for this sheet: " + sheetName);
       }
     });
     Logger.log("Finished population process for spreadsheet: " + ss.getName());

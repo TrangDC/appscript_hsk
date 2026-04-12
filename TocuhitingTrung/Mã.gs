@@ -189,7 +189,7 @@ function processSelections(spreadsheetId, selectionData) {
 
     // Tạo object options để truyền đi
     const options = {
-      hsk1Mode: selectionData.hsk1Mode || 0, // 1: Vocab, 2: Grammar, 0: HSK5/Default
+      comboMode: selectionData.comboMode || 0, // 1: Vocab, 2: Grammar, 0: HSK5/Default
       pdfLink: selectionData.pdfLink || "",
       maDVKT: maDVKTFromExcel
     };

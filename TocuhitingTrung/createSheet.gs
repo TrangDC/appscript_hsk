@@ -1,5 +1,56 @@
 // File: createSheets.gs
 
+/**
+ * Hàm trợ giúp lấy cấu hình danh sách tên sheet cần tạo dựa vào cấp độ và mode.
+ */
+function getTargetSheetNames(coreLevel, mode) {
+  // coreLevel: "HSK1", "HSK2", "HSK3"... (Đã chuẩn hóa)
+  // mode: 1 (Vocab), 2 (Grammar)
+
+  // Gom HSK1 và HSK2 dùng chung 1 bộ cấu hình
+  const isLevel1or2 = coreLevel === "HSK1" || coreLevel === "HSK2";
+
+  if (isLevel1or2 && mode === 1) {
+    return [
+      `Chọn từ cần điền vào chỗ trống (HL) (${coreLevel})`,
+      `Nối từ với phiên âm thích hợp (${coreLevel})`,
+      `Phán đoán đúng sai (${coreLevel})`,
+      `Nghe và điền từ vào chỗ trống (${coreLevel})`,
+      `Nghe và chọn đáp án đúng (${coreLevel})`
+    ];
+  } else if (isLevel1or2 && mode === 2) {
+    return [
+      `Chọn đáp án phù hợp để hoàn thành hội thoại (HL) (${coreLevel})`,
+      `Phán đoán đúng sai (Grammar) (${coreLevel})`,
+      `Sắp xếp từ thành câu hoàn chỉnh (Grammar) (${coreLevel})`,
+      `Nghe và chọn đáp án đúng (Grammar) (${coreLevel})`
+    ];
+  } else if (coreLevel === "HSK3" && mode === 1) {
+    return [
+      `Chọn từ cần điền vào chỗ trống (HL) (${coreLevel}) (Word)`,
+      `Điền chữ Hán thích hợp (${coreLevel}) (Word)`,
+      `Nghe và chọn đáp án đúng (${coreLevel}) (Word)`,
+      `Nối câu tạo hội thoại hoàn chỉnh (${coreLevel}) (Word)`
+    ];
+  } else if (coreLevel === "HSK3" && mode === 2) {
+    return [
+      `Phán đoán đúng sai (${coreLevel}) (Grammar)`,
+      `Sắp xếp thành câu hoàn chỉnh (${coreLevel}) (Grammar)`,
+      `Điền từ vào vị trí (${coreLevel}) (Grammar)`
+    ];
+  } else if (coreLevel === "HSK5") {
+    return [
+      `Đọc (Chọn từ cần điền vào chỗ trống) (${coreLevel})`,
+      `Nối từ với từ đồng nghĩa (${coreLevel})`,
+      `Nối từ với từ trái nghĩa (${coreLevel})`,
+      `Đọc và chọn đáp án đúng để trả lời câu hỏi (${coreLevel})`,
+      `Nghe và chọn đáp án đúng (${coreLevel})`
+    ];
+  }
+  // Xử lý mặc định
+  return [];
+}
+
 function createSheets(name, words, options = {}) {
   storeApiKeys();
   var getName = name || "HSK1 - 1 - No HSK topic";
@@ -10,32 +61,17 @@ function createSheets(name, words, options = {}) {
   var spreadsheet = SpreadsheetApp.create(spreadsheetName);
   Logger.log("Created Spreadsheet: ID=" + spreadsheet.getId() + ", Name=" + spreadsheetName);
 
+  // Lấy cấp độ HSK từ tên. Ví dụ "HSK2 (3.0) - 1 - Gia đình" -> "HSK2 (3.0)"
+  var level = getName.split(" - ")[0].trim();
+  
+  // Tách riêng phần chữ HSK cốt lõi (HSK1, HSK2, HSK3) để logic IF/ELSE hoạt động đúng
+  // Dùng Regex tìm chữ HSK kèm 1 số (vd: HSK1, HSK 1, HSK3) và loại bỏ khoảng trắng dư
+  var coreLevelMatch = level.match(/HSK\s*\d/i); 
+  var coreLevel = coreLevelMatch ? coreLevelMatch[0].replace(/\s+/g, '').toUpperCase() : "HSK1"; // Ép về dạng "HSK1", "HSK2", "HSK3"
+
   // Xác định bộ Sheet cần tạo
-  var targetSheetNames = [];
-  if (name.includes("HSK5")) {
-    targetSheetNames = [
-      "Đọc (Chọn từ cần điền vào chỗ trống) (HSK5)",
-      "Nối từ với từ đồng nghĩa (HSK5)",
-      "Nối từ với từ trái nghĩa (HSK5)",
-      "Đọc và chọn đáp án đúng để trả lời câu hỏi (HSK5)",
-      "Nghe và chọn đáp án đúng (HSK5)"
-    ];
-  } else if (options.hsk1Mode === 1) { // HSK1 Chỉ từ vựng
-    targetSheetNames = [
-      "Chọn từ cần điền vào chỗ trống (HL) (HSK1)",
-      "Nối từ với phiên âm thích hợp (HSK1)",
-      "Phán đoán đúng sai (HSK1)",
-      "Nghe và điền từ vào chỗ trống (HSK1)",
-      "Nghe và chọn đáp án đúng (HSK1)"
-    ];
-  } else if (options.hsk1Mode === 2) { // HSK1 Ngữ pháp + PDF
-    targetSheetNames = [
-      "Chọn đáp án phù hợp để hoàn thành hội thoại (HL) (HSK1)",
-      "Phán đoán đúng sai (Grammar) (HSK1)",
-      "Sắp xếp từ thành câu hoàn chỉnh (Grammar) (HSK1)",
-      "Nghe và chọn đáp án đúng (Grammar) (HSK1)"
-    ];
-  }
+  // Chỉ sử dụng coreLevel để đặt tên sheet, fix cứng như yêu cầu của switch-case trong populateData
+  var targetSheetNames = getTargetSheetNames(coreLevel, options.comboMode);
 
   var spreadsheetUrl = spreadsheet.getUrl();
   // --- Hiển thị TOAST với URL (sau khi populate đã chạy) ---
@@ -115,7 +151,7 @@ function createSheets(name, words, options = {}) {
   Logger.log("Calling master population function populateAllSheets for spreadsheet ID: " + spreadsheetId);
   populateAllSheets(spreadsheetId, words, name, options.pdfLink, options.maDVKT);
   // NẾU LÀ HSK1: TỰ ĐỘNG GỌI LUÔN BƯỚC 3: TẠO LỜI GIẢI
-  if (options.hsk1Mode === 1 || options.hsk1Mode === 2) {
+  if (options.comboMode === 1 || options.comboMode === 2) {
     Logger.log("Tự động tạo lời giải cho HSK1...");
     generateSolutions(spreadsheetId, options.pdfLink);
   }
