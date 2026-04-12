@@ -294,6 +294,31 @@ function callGeminiWithSchema(prompt, number, pdfBlobs = null) {
     "required": ["hoc_lieu", "questions"]
   };
 
+  const responseSchema11 = {
+    "type": "object",
+    "properties": {
+      "questions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "word": { "type": "string", "description": "Chữ Hán được điền (VD: 复习)" },
+            "pinyin": { "type": "string", "description": "Phiên âm của chữ Hán (VD: fùxí)" },
+            "meaning": { "type": "string", "description": "Nghĩa tiếng Việt (VD: Ôn tập)" },
+            "sentence_with_blank": { "type": "string", "description": "Câu hỏi có chứa đáp án trong ngoặc vuông và phiên âm (VD: 你 [复习] (fùxí) 好明天的考试了吗？)" },
+            "explanation": { "type": "string", "description": "Giải thích lý do điền từ này (VD: là từ phù hợp vì có bổ ngữ...). Bắt đầu bằng chữ thường." },
+            "full_sentence": { "type": "string", "description": "Câu hoàn chỉnh không có ngoặc (VD: 你复习好明天的考试了吗？)" },
+            "translation": { "type": "string", "description": "Bản dịch tiếng Việt của câu hoàn chỉnh" }
+          },
+          "required": ["word", "pinyin", "meaning", "sentence_with_blank", "explanation", "full_sentence", "translation"]
+        },
+        "minItems": 4,
+        "maxItems": 4
+      }
+    },
+    "required": ["questions"]
+  };
+
   // Cập nhật switch case trong hàm callGeminiWithSchema
   switch (number) {
     case 1: schema = responseSchema; break;
@@ -306,6 +331,7 @@ function callGeminiWithSchema(prompt, number, pdfBlobs = null) {
     case 8: schema = responseSchema8; break;
     case 9: schema = responseSchema9; break;
     case 10: schema = responseSchema10; break;
+    case 11: schema = responseSchema11; break;
   }
 
   let requestParts = [

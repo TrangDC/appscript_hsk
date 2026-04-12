@@ -162,7 +162,7 @@ function populateAllSheets(spreadsheetId, wordsInput, nameInput, pdfLink, maDVKT
       }
       // --- CÁC DẠNG MỚI HSK3 ---
       else if (sheetName.includes("Điền chữ Hán thích hợp") && sheetName.includes("(Word)")) {
-          Logger.log("Chưa có hàm xử lý cho HSK3: Điền chữ Hán thích hợp");
+          populateHSK3_Word_FillChineseChar(sheet, wordsString, specificPrompt, maDVKT);
       }
       else if (sheetName.includes("Nghe và chọn đáp án đúng") && sheetName.includes("(Word)")) {
           Logger.log("Chưa có hàm xử lý cho HSK3: Nghe và chọn đáp án đúng (Word)");
