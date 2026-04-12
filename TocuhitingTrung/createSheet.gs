@@ -168,9 +168,6 @@ function createSheets(name, words, options = {}) {
 function storeApiKeys() {
   // !!! THAY THẾ VỚI DANH SÁCH KEY THỰC TẾ CỦA BẠN !!!
   const apiKeysList = [
-                "AIzaSyCkHzm4Iw4LRTgL6qs-dqbo-Ex0xkNwJEk",
-                "AIzaSyCIzLrOG4zuchAKmM_PcvITbVRfWb-zIeU",
-                "AIzaSyAXa-GNOsKu-D1AjGHEL0GDQu4rTcopoxU"
             ];
   // Kiểm tra nếu danh sách rỗng
   if (!apiKeysList || apiKeysList.length === 0) {
