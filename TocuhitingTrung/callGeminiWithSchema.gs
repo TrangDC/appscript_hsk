@@ -319,6 +319,40 @@ function callGeminiWithSchema(prompt, number, pdfBlobs = null) {
     "required": ["questions"]
   };
 
+  const responseSchema12 = {
+    "type": "object",
+    "properties": {
+      "questions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "word": { "type": "string" },
+            "explanation_intro": { "type": "string", "description": "Câu giải thích dẫn dắt, ví dụ: Người phụ nữ nói \"我在玩游戏\"" },
+            "explanation_intro_trans": { "type": "string", "description": "Nghĩa của câu dẫn dắt trong ngoặc đơn, ví dụ: (Tôi đang chơi game)" },
+            "options": {
+              "type": "array",
+              "items": { "type": "string" },
+              "description": "Đúng 3 phương án tiếng Trung"
+            },
+            "options_translation": {
+              "type": "array",
+              "items": { "type": "string" },
+              "description": "Nghĩa tiếng Việt của 3 phương án tương ứng, đặt trong ngoặc đơn. Ví dụ: (Đọc sách)"
+            },
+            "answer_index": { "type": "integer", "description": "Số thứ tự đáp án đúng từ 1 đến 3" },
+            "script": { "type": "string", "description": "Nội dung script tiếng Trung. BẮT BUỘC dùng \\n để xuống dòng giữa 男:, 女:, 问:" },
+            "translation": { "type": "string", "description": "Bản dịch tiếng Việt của script. BẮT BUỘC dùng Nam:, Nữ:, Câu Hỏi: và dùng \\n để xuống dòng giữa chúng." }
+          },
+          "required": ["word", "explanation_intro", "explanation_intro_trans", "options", "options_translation", "answer_index", "script", "translation"]
+        },
+        "minItems": 5,
+        "maxItems": 5
+      }
+    },
+    "required": ["questions"]
+  };
+
   // Cập nhật switch case trong hàm callGeminiWithSchema
   switch (number) {
     case 1: schema = responseSchema; break;
@@ -332,6 +366,7 @@ function callGeminiWithSchema(prompt, number, pdfBlobs = null) {
     case 9: schema = responseSchema9; break;
     case 10: schema = responseSchema10; break;
     case 11: schema = responseSchema11; break;
+    case 12: schema = responseSchema12; break;
   }
 
   let requestParts = [

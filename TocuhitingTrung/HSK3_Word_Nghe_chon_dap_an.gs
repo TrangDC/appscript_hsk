@@ -1,0 +1,168 @@
+function populateHSK3_Word_ListenSelect(sheet, wordsInput, specificPrompt, maDVKT) {
+  Logger.log("--- BẮT ĐẦU: Xử lý dạng 'Nghe và chọn đáp án đúng (HSK3) (Word)' ---");
+
+  // 1. Chuẩn bị Prompt
+  const defaultPrompt = `
+Bạn là một chuyên gia ra đề thi HSK3.
+Hãy sử dụng danh sách từ vựng sau để tạo ra 5 câu hỏi Nghe và chọn đáp án đúng.
+Danh sách từ vựng: {WORDS}
+
+Yêu cầu:
+1. Chọn ra 5 từ vựng từ danh sách để làm đáp án cho 5 câu hỏi độc lập.
+2. Mỗi câu hỏi gồm 1 đoạn script hội thoại ngắn (1 câu nam, 1 câu nữ) và 1 câu hỏi (hỏi về chi tiết trong thoại).
+3. Cung cấp 3 phương án lựa chọn bằng tiếng Trung và bản dịch nghĩa của chúng (trong ngoặc đơn).
+4. Cung cấp câu giải thích dẫn dắt (ví dụ: Người phụ nữ nói "...") và nghĩa tiếng Việt của câu đó (trong ngoặc đơn).
+5. Đảm bảo dùng dấu xuống dòng (\\n) trong đoạn script và translation. Các nhãn phải chính xác là: 男:, 女:, 问: đối với script và Nam:, Nữ:, Câu Hỏi: đối với translation.
+Trả về dữ liệu JSON theo đúng schema.
+  `;
+  const finalPrompt = (specificPrompt && specificPrompt.trim() !== "") 
+    ? specificPrompt.replace("{WORDS}", wordsInput) 
+    : defaultPrompt.replace("{WORDS}", wordsInput);
+
+  Logger.log("Prompt gửi cho AI: " + finalPrompt);
+
+  // 2. Gọi API Gemini
+  const responseData = callGeminiWithSchema(finalPrompt, 12);
+
+  if (!responseData || !responseData.questions) {
+    Logger.log("Lỗi: Không nhận được dữ liệu hợp lệ từ AI.");
+    sheet.getRange(2, 5).setValue("Lỗi: Không nhận được dữ liệu hợp lệ từ AI.");
+    return;
+  }
+
+  const questions = responseData.questions;
+
+  // 3. Chuẩn bị mảng để fill dữ liệu
+  let numRows = questions.length;
+  let startRow = 2;
+  let outputData = [];
+
+  for (let i = 0; i < numRows; i++) {
+    let q = questions[i];
+    
+    let columnA = maDVKT || "";
+    let columnB = ""; 
+    let columnC = "TN";
+    let columnD = "NB";
+    let columnE = "Nghe và chọn đáp án đúng";
+    
+    // Cột F: Script tiếng Trung (ép xuống dòng cho chắc)
+    let columnF = q.script.replace(/ 男:/g, '\n男:').replace(/ 女:/g, '\n女:').replace(/ 问:/g, '\n问:').trim();
+    
+    // Cột G: 3 Phương án
+    let columnG = "";
+    if (q.options && q.options.length >= 3) {
+      columnG = q.options.slice(0,3).join('\n');
+    }
+    
+    let columnH = q.answer_index;
+    let columnI = ""; 
+
+    outputData.push([
+      columnA, // A
+      columnB, // B
+      columnC, // C
+      columnD, // D
+      columnE, // E
+      columnF, // F
+      columnG, // G
+      columnH, // H
+      columnI  // I
+    ]);
+  }
+
+  // 4. Set Value cho các cột
+  if (outputData.length > 0) {
+    sheet.getRange(startRow, 1, numRows, 9).setValues(outputData);
+  }
+
+  // 5. Xử lý RichText cho cột I (Hướng dẫn giải)
+  for (let i = 0; i < numRows; i++) {
+    let q = questions[i];
+    
+    let text_intro = q.explanation_intro + " ";
+    let text_intro_trans = q.explanation_intro_trans + ".\n\n";
+    
+    let text_options = "";
+    const letters = ["A. ", "B. ", "C. "];
+    for (let j = 0; j < 3; j++) {
+      let optStr = q.options[j] || "";
+      let transStr = q.options_translation[j] || "";
+      text_options += letters[j] + optStr + "\n" + transStr + (j < 2 ? "\n" : "\n\n");
+    }
+    
+    let text_phude_label = "Phụ đề:\n";
+    let text_script = q.script.replace(/ 男:/g, '\n男:').replace(/ 女:/g, '\n女:').replace(/ 问:/g, '\n问:').trim() + "\n\n";
+    
+    let text_tamdich_label = "Tạm dịch:\n";
+    let text_trans = q.translation.replace(/ Nam:/g, '\nNam:').replace(/ Nữ:/g, '\nNữ:').replace(/ Câu Hỏi:/gi, '\nCâu Hỏi:').trim();
+    
+    let fullText = text_intro + text_intro_trans + text_options + text_phude_label + text_script + text_tamdich_label + text_trans;
+    
+    let richText = SpreadsheetApp.newRichTextValue().setText(fullText);
+    
+    let boldStyle = SpreadsheetApp.newTextStyle().setBold(true).build();
+    let italicStyle = SpreadsheetApp.newTextStyle().setItalic(true).build();
+    let boldItalicStyle = SpreadsheetApp.newTextStyle().setBold(true).setItalic(true).build();
+    
+    // (Tôi đang chơi game). -> In nghiêng
+    let idxTrans = fullText.indexOf(q.explanation_intro_trans);
+    if (idxTrans !== -1) {
+      richText.setTextStyle(idxTrans, idxTrans + q.explanation_intro_trans.length, italicStyle);
+    }
+    
+    // Nghĩa các phương án (Đọc sách) -> In nghiêng
+    for (let j = 0; j < 3; j++) {
+      let optTrans = q.options_translation[j] || "";
+      let optIdx = fullText.indexOf(optTrans);
+      if (optIdx !== -1) {
+        richText.setTextStyle(optIdx, optIdx + optTrans.length, italicStyle);
+      }
+    }
+    
+    // Phụ đề: -> In đậm
+    let pdIdx = fullText.indexOf(text_phude_label);
+    if (pdIdx !== -1) {
+      richText.setTextStyle(pdIdx, pdIdx + "Phụ đề:".length, boldStyle);
+    }
+    
+    // 男:, 女:, 问: -> In đậm (Trong phạm vi phụ đề)
+    let tdIdx = fullText.indexOf(text_tamdich_label);
+    const scriptLabels = ["男:", "女:", "问:"];
+    scriptLabels.forEach(label => {
+      let pos = fullText.indexOf(label, pdIdx);
+      while (pos !== -1 && pos < tdIdx) {
+        richText.setTextStyle(pos, pos + label.length, boldStyle);
+        pos = fullText.indexOf(label, pos + label.length);
+      }
+    });
+    
+    // Tạm dịch: -> In đậm
+    if (tdIdx !== -1) {
+      richText.setTextStyle(tdIdx, tdIdx + "Tạm dịch:".length, boldStyle);
+    }
+    
+    // Phần dịch thoại -> In nghiêng toàn bộ block
+    let transStart = fullText.indexOf(text_trans);
+    if (transStart !== -1) {
+      richText.setTextStyle(transStart, transStart + text_trans.length, italicStyle);
+    }
+    
+    // Nam:, Nữ:, Câu Hỏi: -> In đậm và In nghiêng (Trong phạm vi phần dịch)
+    const transLabels = ["Nam:", "Nữ:", "Câu Hỏi:"];
+    transLabels.forEach(label => {
+      let pos = fullText.indexOf(label, tdIdx);
+      while (pos !== -1) {
+        richText.setTextStyle(pos, pos + label.length, boldItalicStyle);
+        pos = fullText.indexOf(label, pos + label.length);
+      }
+    });
+
+    sheet.getRange(startRow + i, 9).setRichTextValue(richText.build());
+  }
+
+  // 6. Định dạng thêm
+  sheet.getRange(startRow, 1, numRows, 9).setVerticalAlignment("middle").setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP);
+
+  Logger.log("--- HOÀN THÀNH: Xử lý dạng 'Nghe và chọn đáp án đúng (HSK3) (Word)' ---");
+}

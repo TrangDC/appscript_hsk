@@ -165,7 +165,7 @@ function populateAllSheets(spreadsheetId, wordsInput, nameInput, pdfLink, maDVKT
           populateHSK3_Word_FillChineseChar(sheet, wordsString, specificPrompt, maDVKT);
       }
       else if (sheetName.includes("Nghe và chọn đáp án đúng") && sheetName.includes("(Word)")) {
-          Logger.log("Chưa có hàm xử lý cho HSK3: Nghe và chọn đáp án đúng (Word)");
+          populateHSK3_Word_ListenSelect(sheet, wordsString, specificPrompt, maDVKT);
       }
       else if (sheetName.includes("Nối câu tạo hội thoại hoàn chỉnh")) {
           Logger.log("Chưa có hàm xử lý cho HSK3: Nối câu tạo hội thoại hoàn chỉnh");
