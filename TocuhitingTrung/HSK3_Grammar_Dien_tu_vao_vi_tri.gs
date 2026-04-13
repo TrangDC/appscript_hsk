@@ -3,18 +3,25 @@ function populateHSK3_Grammar_FillWordPosition(sheet, wordsInput, specificPrompt
 
   // 1. Chuẩn bị Prompt
   const defaultPrompt = `
-Bạn là một chuyên gia ra đề thi HSK3.
-Dựa vào cấu trúc ngữ pháp được cung cấp trong file PDF đính kèm (hoặc kiến thức ngữ pháp HSK3 nếu không có PDF).
-Hãy tạo ra 5 câu hỏi Điền từ vào vị trí (A, B, C, D).
+Bạn là một chuyên gia khảo thí HSK3. 
+Nhiệm vụ của bạn là đọc file PDF đính kèm, tìm tất cả các điểm ngữ pháp trong mục "小语讲堂 / Xiaoyu's Classroom".
 
-Yêu cầu:
-1. Tạo 5 câu hoàn chỉnh bằng tiếng Trung có sử dụng một từ/cụm từ ngữ pháp trọng tâm (gọi là target_word).
-2. Tạo câu hỏi (sentence_with_blanks) bằng cách gỡ bỏ target_word và thay bằng 4 khoảng trống đánh dấu A, B, C, D (ví dụ: ______(A), ______(B), ______(C), ______(D)). Các khoảng trống KHÔNG ĐƯỢC đặt liền kề nhau mà phải xen kẽ với các từ khác để đánh lừa.
-3. Chỉ ra số thứ tự của vị trí đúng (answer_index). Ví dụ nếu đúng ở (B) thì điền 2.
-4. Cung cấp giải thích ngữ pháp chi tiết tại sao từ đó lại đứng ở vị trí đấy (explanation).
-5. TUYỆT ĐỐI QUAN TRỌNG: Câu hoàn chỉnh (full_sentence) PHẢI LÀ câu gốc được lấy lại từ \`sentence_with_blanks\` và chỉ thay thế 1 khoảng trống thành \`target_word\` (Bỏ 3 khoảng trống đi), TUYỆT ĐỐI không được rút ngắn câu văn.
-6. Cung cấp bản dịch tiếng Việt (translation) và chỉ mục ngữ pháp (grammar_index) (ví dụ: 1, 2, 3) tương ứng với số thứ tự trong PDF.
-Trả về dữ liệu JSON theo schema.
+QUY TRÌNH THỰC HIỆN:
+Bước 1: Quét toàn bộ các mục "小语讲堂" hoặc "Xiaoyu's Classroom" trên trang. Mỗi mục thường có một số thứ tự đi kèm (ví dụ: [1], [2]...). Hãy ghi nhớ các số thứ tự này và nội dung điểm ngữ pháp tương ứng.
+Bước 2: Tạo ra 5 câu hỏi Điền từ vào vị trí (A, B, C, D).
+
+YÊU CẦU VỀ SỰ ĐA DẠNG:
+- Hãy phân bổ 5 câu hỏi này dựa trên CÁC điểm ngữ pháp KHÁC NHAU mà bạn tìm thấy. 
+- Tuyệt đối không dùng duy nhất 1 điểm ngữ pháp cho cả 5 câu (trừ khi file PDF chỉ có đúng 1 điểm ngữ pháp).
+
+YÊU CẦU NỘI DUNG JSON:
+1. target_word: Chọn một từ/cụm từ là trọng tâm của điểm ngữ pháp vừa quét được.
+2. sentence_with_blanks: Tạo câu hỏi bằng cách gỡ bỏ target_word và thay bằng 4 khoảng trống đánh dấu A, B, C, D (ví dụ: ______(A), ______(B), ______(C), ______(D)). LƯU Ý: Các khoảng trống KHÔNG ĐƯỢC đặt liền kề nhau mà phải xen kẽ với các từ khác để đánh lừa.
+3. answer_index: Chỉ ra số thứ tự của vị trí đúng (1 cho A, 2 cho B, 3 cho C, 4 cho D).
+4. explanation: Cung cấp giải thích ngữ pháp chi tiết bằng tiếng Việt tại sao từ đó lại đứng ở vị trí đấy.
+5. full_sentence: TUYỆT ĐỐI QUAN TRỌNG: Đây PHẢI LÀ câu gốc được lấy lại từ \`sentence_with_blanks\` và chỉ thay thế 1 khoảng trống (vị trí đúng) thành \`target_word\` (Bỏ 3 khoảng trống đi). TUYỆT ĐỐI không được rút ngắn hay tự ý thay đổi câu văn so với đề bài.
+6. translation: Cung cấp bản dịch tiếng Việt của câu hoàn chỉnh.
+7. grammar_index: SỐ THỨ TỰ của điểm ngữ pháp trong bài (Ví dụ: 1 hoặc 2...). Số này lấy từ Bước 1, phải tương ứng chính xác với ngữ pháp được sử dụng trong câu này.
   `;
   const finalPrompt = (specificPrompt && specificPrompt.trim() !== "") 
     ? specificPrompt 

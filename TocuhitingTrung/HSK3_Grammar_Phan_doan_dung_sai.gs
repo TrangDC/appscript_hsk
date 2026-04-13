@@ -4,16 +4,26 @@ function populateHSK3_Grammar_TrueFalse(sheet, wordsInput, specificPrompt, pdfBl
   // 1. Chuẩn bị Prompt
   const defaultPrompt = `
 Bạn là một chuyên gia ra đề thi HSK3.
-Dựa vào các cấu trúc ngữ pháp được cung cấp trong file PDF đính kèm (hoặc kiến thức ngữ pháp HSK3 nếu không có PDF).
+Dựa vào các điểm ngữ pháp trong file PDF (các mục "小语讲堂 - Xiaoyu's Classroom").
 Hãy tạo ra 5 câu hỏi Phán đoán đúng sai (1 câu đúng, hoặc 1 câu sai). Tỉ lệ đúng/sai ngẫu nhiên, ví dụ: 2 đúng 3 sai.
 
+QUY TRÌNH THỰC HIỆN:
+Bước 1: Quét toàn bộ các mục "小语讲堂". Mỗi mục thường có một số thứ tự đi kèm (ví dụ: 1, 2, 3...) cùng với nội dung ngữ pháp tương ứng. 
+Bước 2: Tạo 5 câu hỏi Phán đoán đúng sai (True/False). 
+YÊU CẦU VỀ SỰ ĐA DẠNG:
+- Không được dùng duy nhất 1 điểm ngữ pháp cho 5 câu. 
+- Hãy phân bổ 5 câu hỏi này dựa trên CÁC điểm ngữ pháp khác nhau mà bạn tìm thấy trong tài liệu. 
+- Ví dụ: Nếu tài liệu có 3 điểm ngữ pháp (1, 2, 3), hãy tạo câu hỏi cho cả 3 điểm này.
+
+CẤU TRÚC DỮ LIỆU JSON TRẢ VỀ:
+Với mỗi câu hỏi, bạn phải điền chính xác số thứ tự của ngữ pháp đó vào trường 'grammar_index'.
+
 Yêu cầu:
-1. Tạo 5 câu tiếng Trung (statement). Nếu là câu sai, lỗi sai phải liên quan đến một cấu trúc ngữ pháp HSK3 phổ biến.
 2. Trả về is_correct = 1 (nếu Đúng) hoặc 0 (nếu Sai).
 3. Viết phần giải thích (explanation) chi tiết. Ví dụ: 'Câu này sai vì mẫu câu phủ định "一……也/都 + 不/没……" yêu cầu phải có...' hoặc 'Bổ ngữ kết quả "好" bổ nghĩa cho động từ...'.
 4. Nếu is_correct = 0, CUNG CẤP CÂU ĐÃ SỬA ĐÚNG vào trường \`corrected_sentence\`. Nếu is_correct = 1, để trống chuỗi rỗng "".
 5. Cung cấp \`translation\` (Bản dịch tiếng Việt của câu ĐÚNG/đã sửa đúng).
-6. Cung cấp \`grammar_index\` (Chỉ điền 1 số nguyên, ví dụ: 1, 2, 3) tương ứng với số thứ tự ngữ pháp trong bài học.
+6. \`grammar_index\`: SỐ THỨ TỰ của điểm ngữ pháp trong bài (Chỉ điền 1 số nguyên, ví dụ: 1, 2, 3). Phải tương ứng với nội dung ngữ pháp dùng trong câu.
 Trả về dữ liệu JSON theo đúng schema.
   `;
   const finalPrompt = (specificPrompt && specificPrompt.trim() !== "") 

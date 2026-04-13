@@ -328,8 +328,10 @@ function callGeminiWithSchema(prompt, number, pdfBlobs = null) {
           "type": "object",
           "properties": {
             "word": { "type": "string" },
-            "explanation_intro": { "type": "string", "description": "Câu giải thích dẫn dắt, ví dụ: Người phụ nữ nói \"我在玩游戏\"" },
-            "explanation_intro_trans": { "type": "string", "description": "Nghĩa của câu dẫn dắt trong ngoặc đơn, ví dụ: (Tôi đang chơi game)" },
+            "explanation": { 
+              "type": "string", 
+              "description": "Lời giải chi tiết bằng Tiếng Việt. Cấu trúc: Người [đàn ông/phụ nữ] nói \"[Câu trích dẫn tiếng Trung]\" ([Dịch nghĩa tiếng Việt]) [Lý do chọn đáp án]. Ví dụ: Người phụ nữ nói \"考试快要到了\" (sắp đến kì thi rồi) vì vậy cô ấy đang lo lắng về kì thi." 
+            },
             "options": {
               "type": "array",
               "items": { "type": "string" },
@@ -344,7 +346,7 @@ function callGeminiWithSchema(prompt, number, pdfBlobs = null) {
             "script": { "type": "string", "description": "Nội dung script tiếng Trung. BẮT BUỘC dùng \\n để xuống dòng giữa 男:, 女:, 问:" },
             "translation": { "type": "string", "description": "Bản dịch tiếng Việt của script. BẮT BUỘC dùng Nam:, Nữ:, Câu Hỏi: và dùng \\n để xuống dòng giữa chúng." }
           },
-          "required": ["word", "explanation_intro", "explanation_intro_trans", "options", "options_translation", "answer_index", "script", "translation"]
+          "required": ["word", "explanation", "options", "options_translation", "answer_index", "script", "translation"]
         },
         "minItems": 5,
         "maxItems": 5

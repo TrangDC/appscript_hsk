@@ -105,9 +105,9 @@ function createSheets(name, words, options = {}) {
       fullSheetRange.setFontFamily("Arial");
 
       // --- Adjust Column Widths ---
-      var widerColumnWidth = 150;
-      sheet.setColumnWidths(2, 6, widerColumnWidth); // B-G
-      sheet.setColumnWidths(9, 2, widerColumnWidth); // I-J
+      var widerColumnWidth = 200;
+      sheet.setColumnWidths(5, 3, widerColumnWidth); // E-G
+      sheet.setColumnWidth(9, widerColumnWidth); // I
 
       // --- Add Header Formatting Logic for A1:J1 ---
       var headerRange = sheet.getRange("A1:J1");

@@ -3,17 +3,25 @@ function populateHSK3_Grammar_ArrangeSentences(sheet, wordsInput, specificPrompt
 
   // 1. Chuẩn bị Prompt
   const defaultPrompt = `
-Bạn là một chuyên gia ra đề thi HSK3.
-Dựa vào cấu trúc ngữ pháp được cung cấp trong file PDF đính kèm (hoặc kiến thức ngữ pháp HSK3 nếu không có PDF).
-Hãy tạo ra 5 câu hỏi Sắp xếp từ thành câu hoàn chỉnh.
+Bạn là một chuyên gia khảo thí HSK3. 
+Nhiệm vụ của bạn là đọc file PDF đính kèm, tìm tất cả các điểm ngữ pháp trong mục "小语讲堂 / Xiaoyu's Classroom".
 
-Yêu cầu:
-1. Tạo 5 câu hoàn chỉnh bằng tiếng Trung có sử dụng ngữ pháp HSK3 (full_sentence).
+QUY TRÌNH THỰC HIỆN:
+Bước 1: Quét toàn bộ các mục "小语讲堂" hoặc "Xiaoyu's Classroom" trên trang. Mỗi mục thường có một số thứ tự đi kèm (ví dụ: [1], [2]...). Hãy ghi nhớ các số thứ tự này và nội dung điểm ngữ pháp tương ứng.
+Bước 2: Tạo ra 5 câu hỏi Sắp xếp từ thành câu hoàn chỉnh.
+
+YÊU CẦU VỀ SỰ ĐA DẠNG:
+- Hãy phân bổ 5 câu hỏi này dựa trên CÁC điểm ngữ pháp KHÁC NHAU mà bạn tìm thấy. 
+- Tuyệt đối không dùng duy nhất 1 điểm ngữ pháp cho cả 5 câu (trừ khi file PDF chỉ có đúng 1 điểm ngữ pháp).
+
+Yêu cầu JSON:
+1. full_sentence: Tạo câu hoàn chỉnh bằng tiếng Trung có sử dụng ngữ pháp HSK3 vừa quét được.
 2. Xáo trộn các thành phần trong câu (từ 6 đến 7 thành phần), cách nhau bằng dấu chấm phẩy (;). Đặt vào \`scrambled_elements\`.
+  TRONG ĐÓ: Luôn có 1 thành phần duy nhất là dấu kết thúc câu (。 hoặc ? hoặc !).
 3. Chỉ ra số thứ tự đúng của các thành phần để ghép thành câu đúng (Ví dụ: 315246). Đặt vào \`correct_order\`.
 4. Viết phần giải thích ngữ pháp \`explanation\`. TRONG GIẢI THÍCH, PHẢI DỊCH NGHĨA tiếng Việt của các từ/cụm từ được nhắc đến và ĐẶT NGHĨA TRONG NGOẶC ĐƠN (). Ví dụ: '那 (vậy, thế thì) dùng để nối ý, 一直 (luôn luôn, cứ) bổ nghĩa cho...'
 5. Cung cấp \`translation\` (bản dịch của câu).
-6. Cung cấp \`grammar_index\` là một số nguyên (1, 2, 3...) trỏ tới chỉ mục ngữ pháp trong PDF.
+6. grammar_index: SỐ THỨ TỰ của điểm ngữ pháp trong bài (Ví dụ: 1 hoặc 2...). Số này lấy từ Bước 1, phải tương ứng chính xác với ngữ pháp được sử dụng trong câu này.
 Trả về dữ liệu JSON theo schema.
   `;
   const finalPrompt = (specificPrompt && specificPrompt.trim() !== "") 

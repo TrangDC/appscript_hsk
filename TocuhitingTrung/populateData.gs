@@ -195,6 +195,9 @@ function populateAllSheets(spreadsheetId, wordsInput, nameInput, pdfLink, maDVKT
       else {
           Logger.log("  -> No specific population logic defined for this sheet: " + sheetName);
       }
+      
+      // Áp dụng định dạng độ rộng cột
+      formatSheetColumns(sheet);
     });
     Logger.log("Finished population process for spreadsheet: " + ss.getName());
   } catch (e) {
@@ -248,6 +251,9 @@ function generateSolutions(spreadsheetId) {
           // applyDefaultBorders(sheet); // Optional
           break;
       }
+
+      // Áp dụng định dạng độ rộng cột
+      formatSheetColumns(sheet);
     });
     return {
             success: true,
@@ -256,4 +262,49 @@ function generateSolutions(spreadsheetId) {
   } catch (e) {
     Logger.log("Error in populateAllSheets dispatcher: " + e + "\nStack: " + e.stack);
   }  
+}
+
+/**
+ * Định dạng chiều rộng các cột theo yêu cầu:
+ * - Cột A, B, C, D, H: để mặc định.
+ * - Cột E, F, G, I: rộng hơn, tính theo text dài nhất.
+ */
+function formatSheetColumns(sheet) {
+  try {
+    const defaultWidth = 100;
+    // Đặt chiều rộng mặc định cho A(1), B(2), C(3), D(4), H(8)
+    [1, 2, 3, 4, 8].forEach(col => {
+      sheet.setColumnWidth(col, defaultWidth);
+    });
+
+    const colsToResize = [5, 6, 7, 9]; // E, F, G, I
+    const lastRow = Math.max(sheet.getLastRow(), 2);
+    const numRows = lastRow - 1;
+    const maxCols = sheet.getMaxColumns();
+    
+    if (numRows <= 0 || maxCols < 9) return;
+
+    // Lấy data từ dòng 2 đến dòng cuối cùng, bao phủ 9 cột
+    const data = sheet.getRange(2, 1, numRows, 9).getDisplayValues();
+
+    colsToResize.forEach(colIndex => {
+      let maxLineLength = 0;
+      for (let r = 0; r < data.length; r++) {
+        let cellText = data[r][colIndex - 1] || "";
+        let lines = cellText.split('\n');
+        for (let line of lines) {
+          if (line.length > maxLineLength) {
+            maxLineLength = line.length;
+          }
+        }
+      }
+      
+      // Tính toán chiều rộng dựa trên độ dài dòng chữ dài nhất (ước tính 7 pixel / ký tự)
+      // Tối thiểu là 200 pixel (để rộng hơn mặc định), tối đa là 600 pixel.
+      let calculatedWidth = Math.min(600, Math.max(200, maxLineLength * 7));
+      sheet.setColumnWidth(colIndex, calculatedWidth);
+    });
+  } catch (e) {
+    Logger.log("Error formatting columns for sheet " + sheet.getName() + ": " + e);
+  }
 }

@@ -11,7 +11,11 @@ Yêu cầu:
 1. Chọn ra 5 từ vựng từ danh sách để làm đáp án cho 5 câu hỏi độc lập.
 2. Mỗi câu hỏi gồm 1 đoạn script hội thoại ngắn (1 câu nam, 1 câu nữ) và 1 câu hỏi (hỏi về chi tiết trong thoại).
 3. Cung cấp 3 phương án lựa chọn bằng tiếng Trung và bản dịch nghĩa của chúng (trong ngoặc đơn).
-4. Cung cấp câu giải thích dẫn dắt (ví dụ: Người phụ nữ nói "...") và nghĩa tiếng Việt của câu đó (trong ngoặc đơn).
+4. Cung cấp lời giải chi tiết (explanation) theo cấu trúc: Người [đàn ông/phụ nữ] nói "[Câu trích dẫn tiếng Trung]" ([Dịch nghĩa tiếng Việt]) [Lý do chọn đáp án].
+   - Ví dụ: Người phụ nữ nói "考试快要到了" (sắp đến kì thi rồi) vì vậy cô ấy đang lo lắng về kì thi.
+   - Phần dẫn dắt và tên nhân vật phải bằng tiếng Việt (Ví dụ: Người đàn ông nói..., Người phụ nữ nói...).
+   - Phần dịch nghĩa quote phải nằm trong ngoặc đơn.
+   - Phần lý do chọn đáp án phải giải thích logic tại sao chọn đáp án đó dựa trên quote.
 5. Đảm bảo dùng dấu xuống dòng (\\n) trong đoạn script và translation. Các nhãn phải chính xác là: 男:, 女:, 问: đối với script và Nam:, Nữ:, Câu Hỏi: đối với translation.
 Trả về dữ liệu JSON theo đúng schema.
   `;
@@ -76,12 +80,12 @@ Trả về dữ liệu JSON theo đúng schema.
     sheet.getRange(startRow, 1, numRows, 9).setValues(outputData);
   }
 
-  // 5. Xử lý RichText cho cột I (Hướng dẫn giải)
+    // 5. Xử lý RichText cho cột I (Hướng dẫn giải)
   for (let i = 0; i < numRows; i++) {
     let q = questions[i];
     
-    let text_intro = q.explanation_intro + " ";
-    let text_intro_trans = q.explanation_intro_trans + ".\n\n";
+    // Câu giải thích gộp chung
+    let text_explanation = (q.explanation || "") + "\n\n";
     
     let text_options = "";
     const letters = ["A. ", "B. ", "C. "];
@@ -97,7 +101,7 @@ Trả về dữ liệu JSON theo đúng schema.
     let text_tamdich_label = "Tạm dịch:\n";
     let text_trans = q.translation.replace(/ Nam:/g, '\nNam:').replace(/ Nữ:/g, '\nNữ:').replace(/ Câu Hỏi:/gi, '\nCâu Hỏi:').trim();
     
-    let fullText = text_intro + text_intro_trans + text_options + text_phude_label + text_script + text_tamdich_label + text_trans;
+    let fullText = text_explanation + text_options + text_phude_label + text_script + text_tamdich_label + text_trans;
     
     let richText = SpreadsheetApp.newRichTextValue().setText(fullText);
     
@@ -105,16 +109,18 @@ Trả về dữ liệu JSON theo đúng schema.
     let italicStyle = SpreadsheetApp.newTextStyle().setItalic(true).build();
     let boldItalicStyle = SpreadsheetApp.newTextStyle().setBold(true).setItalic(true).build();
     
-    // (Tôi đang chơi game). -> In nghiêng
-    let idxTrans = fullText.indexOf(q.explanation_intro_trans);
-    if (idxTrans !== -1) {
-      richText.setTextStyle(idxTrans, idxTrans + q.explanation_intro_trans.length, italicStyle);
+    // In nghiêng phần dịch trong ngoặc đơn ở câu giải thích đầu tiên
+    let match = text_explanation.match(/\(([^)]+)\)/);
+    if (match) {
+      let startIdx = fullText.indexOf(match[0]);
+      richText.setTextStyle(startIdx, startIdx + match[0].length, italicStyle);
     }
     
     // Nghĩa các phương án (Đọc sách) -> In nghiêng
     for (let j = 0; j < 3; j++) {
       let optTrans = q.options_translation[j] || "";
-      let optIdx = fullText.indexOf(optTrans);
+      // Tìm vị trí của optTrans trong fullText, bắt đầu từ sau text_explanation để không bị nhầm với ngoặc đơn ở explanation
+      let optIdx = fullText.indexOf(optTrans, text_explanation.length);
       if (optIdx !== -1) {
         richText.setTextStyle(optIdx, optIdx + optTrans.length, italicStyle);
       }
