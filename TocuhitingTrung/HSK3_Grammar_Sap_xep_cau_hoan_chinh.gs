@@ -1,5 +1,6 @@
-function populateHSK3_Grammar_ArrangeSentences(sheet, wordsInput, specificPrompt, pdfBlobs, maDVKT) {
+function populateHSK3_Grammar_ArrangeSentences(sheet, wordsInput, specificPrompt, pdfBlobs, maDVKT, legacyReference) {
   Logger.log("--- BẮT ĐẦU: Xử lý dạng 'Sắp xếp thành câu hoàn chỉnh (HSK3) (Grammar)' ---");
+  var legacyItems = getLegacyItemsByExerciseType_(legacyReference, "grammar_arrange_hsk3");
 
   // 1. Chuẩn bị Prompt
   const defaultPrompt = `
@@ -24,14 +25,15 @@ Yêu cầu JSON:
 6. grammar_index: SỐ THỨ TỰ của điểm ngữ pháp trong bài (Ví dụ: 1 hoặc 2...). Số này lấy từ Bước 1, phải tương ứng chính xác với ngữ pháp được sử dụng trong câu này.
 Trả về dữ liệu JSON theo schema.
   `;
-  const finalPrompt = (specificPrompt && specificPrompt.trim() !== "") 
+  const basePrompt = (specificPrompt && specificPrompt.trim() !== "") 
     ? specificPrompt 
     : defaultPrompt;
+  const finalPrompt = basePrompt + buildGenericPromptSuffix_(legacyItems, "- Không được lặp lại bộ thành phần xáo trộn hoặc thứ tự ghép câu cũ.\n");
 
   Logger.log("Prompt gửi cho AI: " + finalPrompt);
 
   // 2. Gọi API Gemini
-  const responseData = callGeminiWithSchema(finalPrompt, 15, pdfBlobs);
+  let responseData = callGeminiWithSchema(finalPrompt, 15, pdfBlobs);
 
   if (!responseData || !responseData.questions) {
     Logger.log("Lỗi: Không nhận được dữ liệu hợp lệ từ AI.");
@@ -39,7 +41,14 @@ Trả về dữ liệu JSON theo schema.
     return;
   }
 
-  const questions = responseData.questions;
+  let questions = responseData.questions;
+  let candidateItems = questions.map(q => buildComparableItem_("grammar_arrange_hsk3", "Sắp xếp thành câu hoàn chỉnh", (q.scrambled_elements || "").replace(/;/g, '\n').trim(), "", q.correct_order || ""));
+  let duplicates = findDuplicateComparableItems_(candidateItems, legacyItems);
+  if (duplicates.length > 0) {
+    Logger.log("Phát hiện trùng ở dạng sắp xếp grammar HSK3. Thử sinh lại 1 lần.");
+    responseData = callGeminiWithSchema(basePrompt + buildGenericPromptSuffix_(legacyItems, "- Đây là lần sinh lại. Không được lặp lại câu xáo trộn và đáp án cũ.\n"), 15, pdfBlobs);
+    questions = responseData.questions;
+  }
 
   // 3. Chuẩn bị mảng fill dữ liệu
   let numRows = questions.length;

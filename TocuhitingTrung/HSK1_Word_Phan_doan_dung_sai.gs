@@ -22,17 +22,26 @@ YÊU CẦU TRẢ VỀ ĐẦY ĐỦ CÁC TRƯỜNG YÊU CẦU CỦA SCHEMA JSON.
 Kết quả trả về JSON.`;
 }
 
-function populateHSK1_TrueFalse(sheet, wordsString, specificPrompt, maDVKT) {
+function populateHSK1_TrueFalse(sheet, wordsString, specificPrompt, maDVKT, legacyReference) {
   Logger.log("Đang tạo dữ liệu cho: " + sheet.getName());
+  var legacyItems = getLegacyItemsByExerciseType_(legacyReference, "word_true_false");
   
   // 1. Gọi AI lấy dữ liệu
-  const prompt = getPrompt_HSK1_TrueFalse(wordsString);
-  const data = callGeminiWithSchema(prompt, 3);
-
-  // LOG CHI TIẾT TẠI ĐÂY
-  Logger.log("--- DỮ LIỆU JSON TỪ AI ---");
-  Logger.log(JSON.stringify(data, null, 2)); 
-  Logger.log("--------------------------");
+  const basePrompt = getPrompt_HSK1_TrueFalse(wordsString);
+  const prompt = basePrompt + buildGenericPromptSuffix_(legacyItems, "- Không được lặp lại các mệnh đề Đúng/Sai cũ hoặc đổi nghĩa quá sát mẫu cũ.\n");
+  let data = callGeminiWithSchema(prompt, 3);
+  let candidateItems = (data.questions || []).map(q => buildComparableItem_(
+    "word_true_false",
+    "Phán đoán đúng sai",
+    `${q.word} /${q.pinyin}/ có nghĩa là ${q.displayed_meaning}`,
+    "",
+    "đúng sai: " + q.is_correct
+  ));
+  let duplicates = findDuplicateComparableItems_(candidateItems, legacyItems);
+  if (duplicates.length > 0) {
+    Logger.log("Phát hiện trùng ở dạng đúng/sai từ vựng. Thử sinh lại 1 lần.");
+    data = callGeminiWithSchema(basePrompt + buildGenericPromptSuffix_(legacyItems, "- Đây là lần sinh lại. Không được lặp lại mệnh đề và đáp án cũ.\n"), 3);
+  }
 
   const startRow = 2;
   const numQuestions = data.questions.length; // 5 câu

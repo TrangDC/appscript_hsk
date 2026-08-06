@@ -1,5 +1,6 @@
-function populateHSK3_Grammar_TrueFalse(sheet, wordsInput, specificPrompt, pdfBlobs, maDVKT) {
+function populateHSK3_Grammar_TrueFalse(sheet, wordsInput, specificPrompt, pdfBlobs, maDVKT, legacyReference) {
   Logger.log("--- BẮT ĐẦU: Xử lý dạng 'Phán đoán đúng sai (HSK3) (Grammar)' ---");
+  var legacyItems = getLegacyItemsByExerciseType_(legacyReference, "grammar_true_false_hsk3");
 
   // 1. Chuẩn bị Prompt
   const defaultPrompt = `
@@ -26,14 +27,15 @@ Yêu cầu:
 6. \`grammar_index\`: SỐ THỨ TỰ của điểm ngữ pháp trong bài (Chỉ điền 1 số nguyên, ví dụ: 1, 2, 3). Phải tương ứng với nội dung ngữ pháp dùng trong câu.
 Trả về dữ liệu JSON theo đúng schema.
   `;
-  const finalPrompt = (specificPrompt && specificPrompt.trim() !== "") 
+  const basePrompt = (specificPrompt && specificPrompt.trim() !== "") 
     ? specificPrompt 
     : defaultPrompt;
+  const finalPrompt = basePrompt + buildGenericPromptSuffix_(legacyItems, "- Không được lặp lại câu Đúng/Sai ngữ pháp cũ hoặc bản sửa quá sát câu cũ.\n");
 
   Logger.log("Prompt gửi cho AI: " + finalPrompt);
 
   // 2. Gọi API Gemini kèm PDF
-  const responseData = callGeminiWithSchema(finalPrompt, 14, pdfBlobs);
+  let responseData = callGeminiWithSchema(finalPrompt, 14, pdfBlobs);
 
   if (!responseData || !responseData.questions) {
     Logger.log("Lỗi: Không nhận được dữ liệu hợp lệ từ AI.");
@@ -41,7 +43,14 @@ Trả về dữ liệu JSON theo đúng schema.
     return;
   }
 
-  const questions = responseData.questions;
+  let questions = responseData.questions;
+  let candidateItems = questions.map(q => buildComparableItem_("grammar_true_false_hsk3", "Phán đoán đúng sai", q.statement || "", "", "đúng sai: " + q.is_correct));
+  let duplicates = findDuplicateComparableItems_(candidateItems, legacyItems);
+  if (duplicates.length > 0) {
+    Logger.log("Phát hiện trùng ở dạng đúng/sai grammar HSK3. Thử sinh lại 1 lần.");
+    responseData = callGeminiWithSchema(basePrompt + buildGenericPromptSuffix_(legacyItems, "- Đây là lần sinh lại. Không được lặp lại câu ngữ pháp và đáp án cũ.\n"), 14, pdfBlobs);
+    questions = responseData.questions;
+  }
 
   // 3. Chuẩn bị mảng để fill dữ liệu
   let numRows = questions.length;

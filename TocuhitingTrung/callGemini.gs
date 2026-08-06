@@ -1,156 +1,278 @@
-// --- Specific Sheet Handler Functions ---
-// These functions now accept the 'sheet' object directly.
+// --- Shared AI Adapter Functions ---
 
-const GEMINI_API_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
-const API_KEYS_PROPERTY_NAME = "GEMINI_API_KEYS_JSON"; // Tên thuộc tính đã lưu ở Bước 1
+const OPENAI_API_ENDPOINT = "https://api.openai.com/v1/responses";
+const OPENAI_MODEL_NAME = "gpt-5.4";
+const OPENAI_SERVICE_TIER = "flex";
+const OPENAI_JWT_PROPERTY_NAME = "OPENAI_JWT_TOKEN";
+const OPENAI_MAX_RETRIES_PER_KEY = 2;
+const OPENAI_RETRY_WAIT_MS = 3000;
 
 /**
- * Lấy danh sách API keys từ Script Properties.
- * @returns {string[] | null} Mảng các API keys hoặc null nếu không tìm thấy/lỗi.
+ * Decode JWT để lấy OpenAI API key từ payload.
+ * Nếu chưa truyền JWT trực tiếp, hàm sẽ đọc từ Script Properties.
+ * @param {string} jwtToken JWT được truyền vào từ phía caller.
+ * @returns {string|null} OpenAI API key hoặc null nếu không hợp lệ.
  */
-function getApiKeysFromProperties() {
+function getOpenAIKeyFromJwt_(jwtToken) {
   try {
-    const keysJsonString = PropertiesService.getScriptProperties().getProperty(API_KEYS_PROPERTY_NAME);
-    if (!keysJsonString) {
-      Logger.log("Lỗi: Không tìm thấy thuộc tính '" + API_KEYS_PROPERTY_NAME + "' trong Script Properties.");
+    let tokenToDecode = jwtToken;
+
+    if (!tokenToDecode || typeof tokenToDecode !== "string") {
+      tokenToDecode = PropertiesService.getScriptProperties().getProperty(OPENAI_JWT_PROPERTY_NAME);
+    }
+
+      Logger.log("Lỗi: Không tìm thấy JWT trong tham số hoặc Script Properties.");
       return null;
     }
 
-    const apiKeys = JSON.parse(keysJsonString);
-    if (!Array.isArray(apiKeys) || apiKeys.length === 0) {
-      Logger.log("Lỗi: Dữ liệu trong '" + API_KEYS_PROPERTY_NAME + "' không phải là mảng hợp lệ hoặc mảng rỗng.");
+    const parts = tokenToDecode.split(".");
+    if (parts.length < 2) {
+      Logger.log("Lỗi: JWT không đúng định dạng header.payload.signature.");
       return null;
     }
-    // Logger.log("Lấy thành công " + apiKeys.length + " API keys từ Properties.");
-    return apiKeys;
+
+    const payloadBytes = Utilities.base64DecodeWebSafe(parts[1]);
+    const payloadText = Utilities.newBlob(payloadBytes).getDataAsString("UTF-8");
+    const payload = JSON.parse(payloadText);
+
+    const openAIKey = payload && typeof payload.openai_key === "string" ? payload.openai_key.trim() : "";
+    if (!openAIKey) {
+      Logger.log("Lỗi: JWT không chứa trường 'openai_key' hợp lệ.");
+      return null;
+    }
+
+    return openAIKey;
 
   } catch (e) {
-    Logger.log("Lỗi khi lấy hoặc phân tích API keys từ Properties: " + e);
+    Logger.log("Lỗi khi giải mã JWT để lấy OpenAI API key: " + e);
     return null;
   }
 }
 
+function buildOpenAIInputContent_(prompt, pdfBlobs) {
+  const content = [{ type: "input_text", text: prompt }];
+
+  if (pdfBlobs && Array.isArray(pdfBlobs)) {
+    pdfBlobs.forEach(function(blob, index) {
+      if (!blob || blob.getContentType() !== "application/pdf") {
+        return;
+      }
+
+      try {
+        const base64Data = Utilities.base64Encode(blob.getBytes());
+        content.push({
+          type: "input_file",
+          filename: "reference_" + (index + 1) + ".pdf",
+          file_data: "data:application/pdf;base64," + base64Data
+        });
+        Logger.log("Đã đính kèm PDF #" + (index + 1) + " vào request OpenAI.");
+      } catch (e) {
+        Logger.log("Cảnh báo: Không thể mã hóa PDF #" + (index + 1) + ": " + e.message);
+      }
+    });
+  }
+
+  return content;
+}
+
+function extractOpenAITextResponse_(responseObject) {
+  if (!responseObject) {
+    return "";
+  }
+
+  if (typeof responseObject.output_text === "string" && responseObject.output_text.trim() !== "") {
+    return responseObject.output_text;
+  }
+
+  if (Array.isArray(responseObject.output)) {
+    for (let i = 0; i < responseObject.output.length; i++) {
+      const item = responseObject.output[i];
+      if (!item || !Array.isArray(item.content)) {
+        continue;
+      }
+
+      for (let j = 0; j < item.content.length; j++) {
+        const part = item.content[j];
+        if (!part) {
+          continue;
+        }
+
+        if (typeof part.text === "string" && part.text.trim() !== "") {
+          return part.text;
+        }
+
+        if (part.type === "output_text" && typeof part.text === "string" && part.text.trim() !== "") {
+          return part.text;
+        }
+      }
+    }
+  }
+
+  return "";
+}
+
+function parseJsonTextResponse_(text) {
+  const cleanedText = String(text || "").replace(/^```(?:json)?\s*|```\s*$/g, "").trim();
+  return JSON.parse(cleanedText);
+}
+
+function normalizeOpenAIJsonSchema_(schemaNode) {
+  if (schemaNode === null || schemaNode === undefined) {
+    return schemaNode;
+  }
+
+  if (Array.isArray(schemaNode)) {
+    return schemaNode.map(function(item) {
+      return normalizeOpenAIJsonSchema_(item);
+    });
+  }
+
+  if (typeof schemaNode !== "object") {
+    return schemaNode;
+  }
+
+  const normalizedNode = {};
+  Object.keys(schemaNode).forEach(function(key) {
+    normalizedNode[key] = normalizeOpenAIJsonSchema_(schemaNode[key]);
+  });
+
+  if (normalizedNode.type === "object") {
+    if (!normalizedNode.properties) {
+      normalizedNode.properties = {};
+    }
+
+    const propertyKeys = Object.keys(normalizedNode.properties);
+    if (propertyKeys.length > 0) {
+      const requiredKeys = Array.isArray(normalizedNode.required) ? normalizedNode.required.slice() : [];
+      propertyKeys.forEach(function(key) {
+        if (requiredKeys.indexOf(key) === -1) {
+          requiredKeys.push(key);
+        }
+      });
+      normalizedNode.required = requiredKeys;
+    }
+
+    normalizedNode.additionalProperties = false;
+  }
+
+  return normalizedNode;
+}
+
+function buildOpenAIPayload_(prompt, jsonSchema, pdfBlobs) {
+  const payload = {
+    model: OPENAI_MODEL_NAME,
+    service_tier: OPENAI_SERVICE_TIER,
+    input: [{
+      role: "user",
+      content: buildOpenAIInputContent_(prompt, pdfBlobs)
+    }]
+  };
+
+  if (jsonSchema) {
+    payload.text = {
+      format: {
+        type: "json_schema",
+        name: "structured_output",
+        schema: normalizeOpenAIJsonSchema_(jsonSchema),
+        strict: true
+      }
+    };
+  }
+
+  return payload;
+}
+
+function callOpenAIWithOptionalSchema_(prompt, jsonSchema, pdfBlobs, jwtToken) {
+  const apiKey = getOpenAIKeyFromJwt_(jwtToken);
+  if (!apiKey) {
+    return { error: "Thiếu JWT hợp lệ chứa OpenAI API key trong payload." };
+  }
+
+  let lastError = null;
+
+  for (let attempt = 0; attempt < OPENAI_MAX_RETRIES_PER_KEY; attempt++) {
+    Logger.log("-> Đang thử gọi OpenAI với JWT đã decode, lần " + (attempt + 1) + "...");
+
+    try {
+      if (attempt > 0) {
+        Utilities.sleep(OPENAI_RETRY_WAIT_MS);
+      }
+
+      const payload = buildOpenAIPayload_(prompt, jsonSchema, pdfBlobs);
+      const response = UrlFetchApp.fetch(OPENAI_API_ENDPOINT, {
+        method: "post",
+        contentType: "application/json",
+        payload: JSON.stringify(payload),
+        headers: {
+          Authorization: "Bearer " + apiKey
+        },
+        muteHttpExceptions: true
+      });
+
+      const responseCode = response.getResponseCode();
+      const rawResponseText = response.getContentText();
+      Logger.log("  -> OpenAI trả về mã: " + responseCode);
+
+      let responseObject = null;
+      try {
+        responseObject = JSON.parse(rawResponseText);
+      } catch (parseError) {
+        lastError = {
+          error: "Phản hồi từ OpenAI không phải JSON hợp lệ.",
+          details: rawResponseText.substring(0, 300)
+        };
+        continue;
+      }
+
+      if (responseCode >= 200 && responseCode < 300) {
+        try {
+          const textOutput = extractOpenAITextResponse_(responseObject);
+          if (!textOutput) {
+            lastError = {
+              error: "OpenAI không trả về nội dung text hợp lệ.",
+              details: rawResponseText.substring(0, 300)
+            };
+            continue;
+          }
+
+          return parseJsonTextResponse_(textOutput);
+        } catch (innerParseError) {
+          lastError = {
+            error: "Nội dung trả về từ OpenAI không phải JSON hợp lệ.",
+            details: innerParseError.message
+          };
+          continue;
+        }
+      }
+
+      const structuredError = responseObject.error ? JSON.stringify(responseObject.error) : rawResponseText;
+      lastError = {
+        error: "Lỗi gọi OpenAI API: " + responseCode,
+        details: structuredError
+      };
+
+      if (responseCode !== 429 && responseCode < 500) {
+        break;
+      }
+    } catch (fetchError) {
+      lastError = {
+        error: "Lỗi kết nối mạng đến OpenAI API.",
+        details: fetchError.message
+      };
+    }
+  }
+
+  Logger.log("-> Thất bại sau khi thử OpenAI API key lấy từ JWT.");
+  return lastError || { error: "Đã xảy ra lỗi không xác định khi gọi OpenAI API." };
+}
+
 /**
- * Gọi Gemini API với một prompt, sử dụng danh sách keys từ Properties,
+ * Gọi Gemini API với một prompt, dùng JWT hoặc Script Properties để lấy OpenAI key,
  * và thực hiện retry nếu gặp lỗi.
  * @param {string} prompt Câu lệnh yêu cầu gửi đến Gemini.
  * @return {object|null} Đối tượng JavaScript đã được phân tích từ phản hồi JSON,
  *                       hoặc một đối tượng lỗi { error: string, details?: any } nếu tất cả keys đều lỗi.
  */
-function callGeminiAndParseJson(prompt) {
-  const apiKeys = getApiKeysFromProperties();
-  const url = GEMINI_API_ENDPOINT;
-
-  if (!apiKeys) {
-    return { error: "Thiếu cấu hình API Keys. Vui lòng chạy hàm storeApiKeys()." };
-  }
-  if (!url || !GEMINI_API_ENDPOINT || url.includes("YOUR_GEMINI_API_ENDPOINT_HERE")) { // Check constant directly too
-      Logger.log("Lỗi: Vui lòng cập nhật hằng số GEMINI_API_ENDPOINT.");
-      return { error: "Thiếu cấu hình Endpoint API." };
-  }
-
-  const payload = JSON.stringify({
-    "contents": [{
-      "parts": [{
-        "text": prompt
-      }]
-    }],
-    "generationConfig": {
-       "response_mime_type": "application/json",
-    },
-    // "safetySettings": [...]
-  });
-
-  const options = {
-    'method': 'post',
-    'contentType': 'application/json',
-    'payload': payload,
-    'muteHttpExceptions': true // Quan trọng để xử lý lỗi thủ công
-  };
-
-  let lastError = null; // Lưu lỗi cuối cùng gặp phải
-
-  // Lặp qua từng key để thử
-  for (let i = 0; i < apiKeys.length; i++) {
-    const currentKey = apiKeys[i];
-    Logger.log(`-> Đang thử gọi API với Key #${i + 1}...`);
-
-    let response;
-    let responseCode;
-    let rawResponseText = '';
-
-    try {
-      response = UrlFetchApp.fetch(url + "?key=" + currentKey, options);
-      responseCode = response.getResponseCode();
-      rawResponseText = response.getContentText();
-
-      Logger.log(`  -> Key #${i + 1}: Gemini API trả về mã: ${responseCode}`);
-
-      if (responseCode === 200) {
-        Logger.log(`  -> Key #${i + 1}: Gọi API thành công. Phản hồi thô: ${rawResponseText}`);
-
-        // --- Xử lý phản hồi thành công ---
-        try {
-          const parsedResponseObject = JSON.parse(rawResponseText);
-
-          if (parsedResponseObject && parsedResponseObject.candidates && parsedResponseObject.candidates[0] &&
-              parsedResponseObject.candidates[0].content && parsedResponseObject.candidates[0].content.parts &&
-              parsedResponseObject.candidates[0].content.parts[0] && parsedResponseObject.candidates[0].content.parts[0].text) {
-
-            const textPart = parsedResponseObject.candidates[0].content.parts[0].text;
-            Logger.log("  -> Key #${i + 1}: Đã trích xuất text part.");
-
-            try {
-              const cleanedTextPart = textPart.replace(/^```(?:json)?\s*|```\s*$/g, '').trim();
-              const jsonData = JSON.parse(cleanedTextPart);
-              Logger.log("  -> Key #${i + 1}: Phân tích thành công JSON bên trong text part. Hoàn tất!");
-              return jsonData; // *** THÀNH CÔNG -> Trả về kết quả và thoát hàm ***
-
-            } catch (innerParseError) {
-              Logger.log(`  -> Key #${i + 1}: Lỗi khi phân tích JSON bên trong text part: ${innerParseError.message}`);
-              Logger.log(`    -> Nội dung text part: "${textPart}"`);
-              lastError = { error: "Nội dung trả về từ Gemini không phải JSON hợp lệ.", details: `Key Index: ${i}, Text Part: ${textPart.substring(0,100)}...` };
-              // KHÔNG return, tiếp tục thử key tiếp theo
-            }
-          } else if (parsedResponseObject && parsedResponseObject.error) {
-             Logger.log(`  -> Key #${i + 1}: Gemini API trả về lỗi cấu trúc: ${JSON.stringify(parsedResponseObject.error)}`);
-             lastError = { error: "Gemini API báo lỗi có cấu trúc.", details: `Key Index: ${i}, Error: ${JSON.stringify(parsedResponseObject.error)}` };
-             // KHÔNG return, tiếp tục thử key tiếp theo
-          } else {
-             Logger.log("  -> Key #${i + 1}: Cấu trúc JSON trả về không như mong đợi.");
-             lastError = { error: "Cấu trúc phản hồi JSON từ Gemini không đúng định dạng mong đợi.", details: `Key Index: ${i}, Response: ${rawResponseText.substring(0,100)}...` };
-             // KHÔNG return, tiếp tục thử key tiếp theo
-          }
-        } catch (outerParseError) {
-          Logger.log(`  -> Key #${i + 1}: Lỗi khi phân tích JSON bao ngoài: ${outerParseError.message}`);
-          Logger.log(`    -> Phản hồi thô gây lỗi: "${rawResponseText}"`);
-          lastError = { error: "Lỗi phân tích cấu trúc phản hồi cơ bản từ Gemini.", details: `Key Index: ${i}, Response: ${rawResponseText.substring(0,100)}...` };
-          // KHÔNG return, tiếp tục thử key tiếp theo
-        }
-
-      } else {
-        // Mã lỗi HTTP khác 200 (ví dụ: 429 Too Many Requests, 400 Bad Request, 5xx)
-        Logger.log(`  -> Key #${i + 1}: Lỗi gọi Gemini API. Mã lỗi: ${responseCode}. Phản hồi: ${rawResponseText}`);
-        let errorDetails = rawResponseText;
-        try { errorDetails = JSON.parse(rawResponseText); } catch (e) { /* Ignore */ }
-        lastError = { error: `Lỗi gọi Gemini API: ${responseCode}`, details: `Key Index: ${i}, Details: ${JSON.stringify(errorDetails)}` };
-        // KHÔNG return, tiếp tục thử key tiếp theo (đây là mục đích của retry)
-      }
-
-    } catch (fetchError) {
-      // Lỗi mạng hoặc lỗi nghiêm trọng khi gọi UrlFetchApp với key hiện tại
-      Logger.log(`-> Lỗi nghiêm trọng khi gọi UrlFetchApp với Key #${i + 1}: ${fetchError.message}`);
-      lastError = { error: "Lỗi kết nối mạng đến Gemini API.", details: `Key Index: ${i}, Error: ${fetchError.message}` };
-      // KHÔNG return, tiếp tục thử key tiếp theo
-    }
-  } // Kết thúc vòng lặp for (thử các key)
-
-  // Nếu vòng lặp kết thúc mà không trả về thành công -> Tất cả các key đều lỗi
-  Logger.log("-> Thất bại sau khi thử tất cả " + apiKeys.length + " keys.");
-  if (!lastError) {
-      // Trường hợp rất hiếm, có lỗi không xác định
-      lastError = { error: "Đã xảy ra lỗi không xác định sau khi thử tất cả API keys.", details: "Không có lỗi cụ thể nào được ghi lại." };
-  }
-   Logger.log("  -> Lỗi cuối cùng ghi nhận: " + JSON.stringify(lastError));
-  return lastError; // Trả về lỗi cuối cùng gặp phải
+function callGeminiAndParseJson(prompt, jwtToken) {
+  return callOpenAIWithOptionalSchema_(prompt, null, null, jwtToken);
 }

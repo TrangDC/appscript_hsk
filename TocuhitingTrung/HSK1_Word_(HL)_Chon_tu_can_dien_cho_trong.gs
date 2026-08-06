@@ -21,12 +21,26 @@ Ví dụ lời giải:
 Kết quả trả về phải là JSON theo cấu trúc yêu cầu.`;
 }
 
-function populateHSK1_FillInBlank_Words(sheet, wordsString, specificPrompt, maDVKT) {
+function populateHSK1_FillInBlank_Words(sheet, wordsString, specificPrompt, maDVKT, legacyReference) {
   Logger.log("Đang tạo dữ liệu cho: " + sheet.getName());
+  var legacyItems = getLegacyItemsByExerciseType_(legacyReference, "word_fill_blank_hsk1");
   
   // 1. Gọi AI lấy dữ liệu
-  const prompt = getPrompt_HSK1_FillInBlank_Words(wordsString);
-  const data = callGeminiWithSchema(prompt, 1);
+  const basePrompt = getPrompt_HSK1_FillInBlank_Words(wordsString);
+  const duplicatePromptSuffix = buildFillBlankPromptSuffix_(legacyItems);
+  let prompt = basePrompt + duplicatePromptSuffix;
+  let data = callGeminiWithSchema(prompt, 1);
+  let duplicates = findDuplicateFillBlankQuestions_(data.questions || [], legacyItems);
+
+  if (duplicates.length > 0) {
+    Logger.log("Phát hiện câu hỏi trùng ở dạng fill blank. Thử sinh lại 1 lần.");
+    prompt = basePrompt + duplicatePromptSuffix + "\n- Đây là lần sinh lại. TUYỆT ĐỐI không được lặp lại bất kỳ mẫu cũ nào vừa nêu.\n";
+    data = callGeminiWithSchema(prompt, 1);
+    duplicates = findDuplicateFillBlankQuestions_(data.questions || [], legacyItems);
+    if (duplicates.length > 0) {
+      Logger.log("Vẫn còn câu hỏi trùng sau lần sinh lại: " + JSON.stringify(duplicates));
+    }
+  }
   
   const numQuestions = data.questions.length; // Thường là 6
   const startRow = 2;

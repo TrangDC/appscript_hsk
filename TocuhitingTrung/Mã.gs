@@ -187,11 +187,30 @@ function processSelections(spreadsheetId, selectionData) {
     // Log danh sách các chuỗi từ vựng
     Logger.log(`Vocabulary List Found: ${JSON.stringify(vocabularyList, null, 2)}`);
 
+    var legacyReference = null;
+    if (selectionData.referenceSheetUrl) {
+      try {
+        legacyReference = extractLegacyReferenceSummary_(selectionData.referenceSheetUrl, {
+          comboMode: selectionData.comboMode || 0,
+          coreLevel: selectionData.cap || ""
+        });
+        Logger.log(`Legacy reference parsed: ${JSON.stringify(summarizeLegacyReferenceForLog_(legacyReference))}`);
+      } catch (legacyError) {
+        Logger.log(`Error parsing legacy reference sheet: ${legacyError.message}`);
+        return {
+          success: false,
+          data: null,
+          message: `Không thể đọc file sheet bài tập cũ: ${legacyError.message}`
+        };
+      }
+    }
+
     // Tạo object options để truyền đi
     const options = {
       comboMode: selectionData.comboMode || 0, // 1: Vocab, 2: Grammar, 0: HSK5/Default
       pdfLink: selectionData.pdfLink || "",
-      maDVKT: maDVKTFromExcel
+      maDVKT: maDVKTFromExcel,
+      legacyReference: legacyReference
     };
 
     Logger.log(`Ma dvkt: ${maDVKTFromExcel}`)

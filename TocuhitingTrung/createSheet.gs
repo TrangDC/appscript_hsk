@@ -52,7 +52,6 @@ function getTargetSheetNames(coreLevel, mode) {
 }
 
 function createSheets(name, words, options = {}) {
-  storeApiKeys();
   var getName = name || "HSK1 - 1 - No HSK topic";
   var getWords = words || ["呆","断断续续","多亏","仿佛","好奇","何必","何况","连忙","启发","气氛","一再","幼儿园","筐","桃"];
   var now = new Date();
@@ -149,7 +148,7 @@ function createSheets(name, words, options = {}) {
   // --- Call the MASTER function to populate ALL sheet data --- <<< MODIFIED
   var spreadsheetId = spreadsheet.getId();
   Logger.log("Calling master population function populateAllSheets for spreadsheet ID: " + spreadsheetId);
-  populateAllSheets(spreadsheetId, words, name, options.pdfLink, options.maDVKT);
+  populateAllSheets(spreadsheetId, words, name, options);
   // NẾU LÀ HSK1: TỰ ĐỘNG GỌI LUÔN BƯỚC 3: TẠO LỜI GIẢI
   if (options.comboMode === 1 || options.comboMode === 2) {
     Logger.log("Tự động tạo lời giải cho HSK1...");
@@ -159,31 +158,4 @@ function createSheets(name, words, options = {}) {
   Logger.log("Spreadsheet URL: " + spreadsheetUrl);
 
   return spreadsheetUrl;
-}
-
-/**
- * Lưu danh sách API key vào Script Properties dưới dạng chuỗi JSON.
- * CHỈ CHẠY HÀM NÀY MỘT LẦN ĐỂ CẤU HÌNH.
- */
-function storeApiKeys() {
-  // !!! THAY THẾ VỚI DANH SÁCH KEY THỰC TẾ CỦA BẠN !!!
-  const apiKeysList = [
-            ];
-  // Kiểm tra nếu danh sách rỗng
-  if (!apiKeysList || apiKeysList.length === 0) {
-    Logger.log("Lỗi: Danh sách API keys không được để trống.");
-    return;
-  }
-  // Tên thuộc tính để lưu trữ
-  const propertyKey = "GEMINI_API_KEYS_JSON";
-  try {
-    // Chuyển mảng thành chuỗi JSON
-    const keysJsonString = JSON.stringify(apiKeysList);
-    // Lưu vào Script Properties
-    PropertiesService.getScriptProperties().setProperty(propertyKey, keysJsonString);
-    Logger.log("Đã lưu thành công " + apiKeysList.length + " API keys vào Script Properties dưới key: " + propertyKey);
-    Logger.log("Nội dung đã lưu (kiểm tra): " + PropertiesService.getScriptProperties().getProperty(propertyKey));
-  } catch (e) {
-    Logger.log("Lỗi khi lưu API keys: " + e);
-  }
 }

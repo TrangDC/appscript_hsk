@@ -13,7 +13,35 @@ const PROMPT_SOLUTION_SHEET_NAME = "Prompt_giai";
 const PROMPT_COL_DANG_BAI = 1; // Column B (index 1 in 0-based array)
 const PROMPT_COL_PROMPT = 2;   // Column C (index 2 in 0-based array)
 
-const TOC_PDF_LINK = "https://drive.google.com/file/d/1KNWX7-HFRTQL-DRBUnGKWknsHJhxTrZm/view?usp=sharing";
+const TOC_PDF_LINKS = {
+  HSK1: "https://drive.google.com/file/d/1KNWX7-HFRTQL-DRBUnGKWknsHJhxTrZm/view?usp=sharing",
+  HSK2: "https://drive.google.com/file/d/1W3ZlwJT0M_3dmJyGGdvRMxqUzWJZtSxP/view?usp=drive_link",
+  HSK3: "https://drive.google.com/file/d/1ZbBUZ08GT-TXFHK_wre9xqCJh0PLdZgD/view?usp=drive_link"
+};
+
+function extractCoreHskLevel_(value) {
+  if (!value || typeof value !== 'string') {
+    return "";
+  }
+
+  var match = value.match(/HSK\s*\d/i);
+  return match ? match[0].replace(/\s+/g, '').toUpperCase() : "";
+}
+
+function getTocPdfLinkForLevel_(hskLevel) {
+  var coreLevel = extractCoreHskLevel_(hskLevel);
+  if (!coreLevel) {
+    Logger.log("Cảnh báo: Không xác định được cấp HSK để chọn PDF mục lục từ chuỗi '" + hskLevel + "'.");
+    return "";
+  }
+
+  var tocPdfLink = TOC_PDF_LINKS[coreLevel] || "";
+  if (!tocPdfLink) {
+    Logger.log("Cảnh báo: Chưa cấu hình link PDF mục lục cho " + coreLevel + ".");
+  }
+
+  return tocPdfLink;
+}
 
 /**
  * Fetches prompts from the specified Google Sheet.
@@ -46,7 +74,7 @@ function fetchPrompts(promptName) {
   }
 }
 
-function populateAllSheets(spreadsheetId, wordsInput, nameInput, pdfLink, maDVKT) {
+function populateAllSheets(spreadsheetId, wordsInput, nameInput, options) {
   try {
     var ss = SpreadsheetApp.openById(spreadsheetId);
     if (!ss) {
@@ -54,26 +82,11 @@ function populateAllSheets(spreadsheetId, wordsInput, nameInput, pdfLink, maDVKT
       return;
     }
 
-    // 1. XỬ LÝ ĐA LUỒNG PDF
-    var pdfBlobs =[];
-    
-    // Lấy Blob PDF Bài học (do người dùng nhập từ menu)
-    if (pdfLink) {
-      var lessonBlob = getPdfBlob(pdfLink);
-      if (lessonBlob) {
-        pdfBlobs.push(lessonBlob);
-        Logger.log("Đã tải thành công PDF Bài học.");
-      }
-    }
-
-    // Lấy Blob PDF Mục lục (Fix cứng)
-    var tocBlob = getPdfBlob(TOC_PDF_LINK);
-    if (tocBlob) {
-      pdfBlobs.push(tocBlob);
-      Logger.log("Đã tải thành công PDF Mục lục.");
-    }
-
     Logger.log("Starting population process for spreadsheet: " + ss.getName());
+    options = options || {};
+    var pdfLink = options.pdfLink || "";
+    var maDVKT = options.maDVKT || "";
+    var legacyReference = options.legacyReference || null;
     // --- Process nameInput ---
     let nameParts = [];
     let hskLevel = ""; // Store the first part (e.g., "HSK1")
@@ -93,6 +106,29 @@ function populateAllSheets(spreadsheetId, wordsInput, nameInput, pdfLink, maDVKT
     }
     Logger.log("Processed HSK Level: " + hskLevel);
     Logger.log("Processed Combined Name: " + combinedName);
+
+    // 1. XỬ LÝ ĐA LUỒNG PDF
+    var pdfBlobs =[];
+    
+    // Lấy Blob PDF Bài học (do người dùng nhập từ menu)
+    if (pdfLink) {
+      var lessonBlob = getPdfBlob(pdfLink);
+      if (lessonBlob) {
+        pdfBlobs.push(lessonBlob);
+        Logger.log("Đã tải thành công PDF Bài học.");
+      }
+    }
+
+    // Lấy Blob PDF Mục lục theo cấp HSK
+    var tocPdfLink = getTocPdfLinkForLevel_(hskLevel);
+    if (tocPdfLink) {
+      var tocBlob = getPdfBlob(tocPdfLink);
+      if (tocBlob) {
+        pdfBlobs.push(tocBlob);
+        Logger.log("Đã tải thành công PDF Mục lục cho " + extractCoreHskLevel_(hskLevel) + ".");
+      }
+    }
+
     // --- Process wordsInput ---
     let wordsString = ""; // Store the newline-separated string of words
     if (Array.isArray(wordsInput)) {
@@ -123,17 +159,17 @@ function populateAllSheets(spreadsheetId, wordsInput, nameInput, pdfLink, maDVKT
       if (sheetName.includes("Chọn từ cần điền vào chỗ trống (HL)")) {
           // Xử lý riêng cho HSK3 Word (nếu có suffix HSK3 Word)
           if (sheetName.includes("(HSK3) (Word)")) {
-              populateHSK3_Word_FillInBlank(sheet, wordsString, specificPrompt, maDVKT);
+            populateHSK3_Word_FillInBlank(sheet, wordsString, specificPrompt, maDVKT, legacyReference);
           } else {
-              populateHSK1_FillInBlank_Words(sheet, wordsString, specificPrompt, maDVKT);
+            populateHSK1_FillInBlank_Words(sheet, wordsString, specificPrompt, maDVKT, legacyReference);
           }
       }
       else if (sheetName.includes("Nối từ với phiên âm thích hợp")) {
-          populateHSK1_MatchPinyin(sheet, wordsString, specificPrompt, maDVKT);
+          populateHSK1_MatchPinyin(sheet, wordsString, specificPrompt, maDVKT, legacyReference);
       }
       else if (sheetName.includes("Phán đoán đúng sai") && !sheetName.includes("Grammar")) {
           // Phán đoán đúng sai từ vựng
-          populateHSK1_TrueFalse(sheet, wordsString, specificPrompt, maDVKT);
+          populateHSK1_TrueFalse(sheet, wordsString, specificPrompt, maDVKT, legacyReference);
       }
       else if (sheetName.includes("Nghe và điền từ vào chỗ trống")) {
           populateHSK1_ListenAndFill(sheet, wordsString, specificPrompt, maDVKT);
@@ -144,37 +180,37 @@ function populateAllSheets(spreadsheetId, wordsInput, nameInput, pdfLink, maDVKT
       }
       // --- CÁC DẠNG NGỮ PHÁP (Grammar) HSK1/HSK2 ---
       else if (sheetName.includes("Chọn đáp án phù hợp để hoàn thành hội thoại")) {
-          populateHSK1_Conversation_Grammar(sheet, wordsString, specificPrompt, pdfBlobs, maDVKT);
+          populateHSK1_Conversation_Grammar(sheet, wordsString, specificPrompt, pdfBlobs, maDVKT, legacyReference);
       }
       else if (sheetName.includes("Phán đoán đúng sai (Grammar)")) {
           // Xử lý riêng cho HSK3 Grammar
           if (sheetName.includes("(HSK3) (Grammar)")) {
-              populateHSK3_Grammar_TrueFalse(sheet, wordsString, specificPrompt, pdfBlobs, maDVKT);
+            populateHSK3_Grammar_TrueFalse(sheet, wordsString, specificPrompt, pdfBlobs, maDVKT, legacyReference);
           } else {
-              populateHSK1_TrueFalse_Grammar(sheet, wordsString, specificPrompt, pdfBlobs, maDVKT);
+            populateHSK1_TrueFalse_Grammar(sheet, wordsString, specificPrompt, pdfBlobs, maDVKT, legacyReference);
           }
       }
       else if (sheetName.includes("Sắp xếp từ thành câu hoàn chỉnh (Grammar)")) {
-          populateHSK1_ArrangeSentences_Grammar(sheet, wordsString, specificPrompt, pdfBlobs, maDVKT);
+          populateHSK1_ArrangeSentences_Grammar(sheet, wordsString, specificPrompt, pdfBlobs, maDVKT, legacyReference);
       }
       else if (sheetName.includes("Nghe và chọn đáp án đúng (Grammar)")) {
           populateHSK1_ListenSelect_Grammar(sheet, wordsString, specificPrompt, pdfBlobs, maDVKT);
       }
       // --- CÁC DẠNG MỚI HSK3 ---
       else if (sheetName.includes("Điền chữ Hán thích hợp") && sheetName.includes("(Word)")) {
-          populateHSK3_Word_FillChineseChar(sheet, wordsString, specificPrompt, maDVKT);
+          populateHSK3_Word_FillChineseChar(sheet, wordsString, specificPrompt, maDVKT, legacyReference);
       }
       else if (sheetName.includes("Nghe và chọn đáp án đúng") && sheetName.includes("(Word)")) {
           populateHSK3_Word_ListenSelect(sheet, wordsString, specificPrompt, maDVKT);
       }
       else if (sheetName.includes("Nối câu tạo hội thoại hoàn chỉnh")) {
-          populateHSK3_Word_ConnectConversation(sheet, wordsString, specificPrompt, maDVKT);
+          populateHSK3_Word_ConnectConversation(sheet, wordsString, specificPrompt, maDVKT, legacyReference);
       }
       else if (sheetName.includes("Sắp xếp thành câu hoàn chỉnh")) {
-          populateHSK3_Grammar_ArrangeSentences(sheet, wordsString, specificPrompt, pdfBlobs, maDVKT);
+          populateHSK3_Grammar_ArrangeSentences(sheet, wordsString, specificPrompt, pdfBlobs, maDVKT, legacyReference);
       }
       else if (sheetName.includes("Điền từ vào vị trí")) {
-          populateHSK3_Grammar_FillWordPosition(sheet, wordsString, specificPrompt, pdfBlobs, maDVKT);
+          populateHSK3_Grammar_FillWordPosition(sheet, wordsString, specificPrompt, pdfBlobs, maDVKT, legacyReference);
       }
       // --- HSK5 ---
       else if (sheetName.includes("Đọc (Chọn từ cần điền vào chỗ trống)")) {

@@ -65,8 +65,9 @@ LƯU Ý: Không nhắc đến "người A", "người B", "Speaker". Luôn dùng
 Kết quả trả về JSON đúng cấu trúc.`;
 }
 
-function populateHSK1_Conversation_Grammar(sheet, wordsString, specificPrompt, pdfBlobs, maDVKT) {
+function populateHSK1_Conversation_Grammar(sheet, wordsString, specificPrompt, pdfBlobs, maDVKT, legacyReference) {
   Logger.log("Bắt đầu Dạng 6: Hội thoại HSK1 (Hỗ trợ Mục lục PDF)");
+  var legacyItems = getLegacyItemsByExerciseType_(legacyReference, "grammar_conversation_complete");
 
   // Trích xuất số bài từ tên file Spreadsheet (Ví dụ: "HSK1 - 15 - Tình huống..." -> lấy số 15)
   var ssName = SpreadsheetApp.getActiveSpreadsheet().getName();
@@ -74,10 +75,24 @@ function populateHSK1_Conversation_Grammar(sheet, wordsString, specificPrompt, p
   var lessonNumber = lessonMatch ? lessonMatch[1] : "1"; // Mặc định là 1 nếu không tìm thấy
   Logger.log("Đã trích xuất Bài số: " + lessonNumber);
 
-  const prompt = getPrompt_HSK1_Conversation_Grammar(wordsString, lessonNumber);
+  const basePrompt = getPrompt_HSK1_Conversation_Grammar(wordsString, lessonNumber);
+  const prompt = basePrompt + buildGenericPromptSuffix_(legacyItems, "- Không được lặp lại cặp hội thoại, câu khuyết hoặc đáp án cũ quá giống nhau.\n");
   
   // Lưu ý: callGeminiWithSchema giờ nhận mảng pdfBlobs chứa cả 2 file PDF
-  const data = callGeminiWithSchema(prompt, 6, pdfBlobs);
+  let data = callGeminiWithSchema(prompt, 6, pdfBlobs);
+  let candidateItems = (data.questions || []).map(q => {
+    let sA_Hanzi = (q.speaker_A_hanzi || "").replace(/[_\(\)（）]/g, "").trim();
+    let sB_Hanzi = (q.speaker_B_hanzi || "").replace(/[_\(\)（）]/g, "").trim();
+    let qContentInSheet = q.blank_position === "A"
+      ? "(   ) " + sB_Hanzi + "\n" + (q.speaker_B_pinyin || "")
+      : sA_Hanzi + " (   )\n" + (q.speaker_A_pinyin || "");
+    return buildComparableItem_("grammar_conversation_complete", "Chọn đáp án phù hợp để hoàn thành hội thoại", qContentInSheet, "5", String(q.answer_index || ""));
+  });
+  let duplicates = findDuplicateComparableItems_(candidateItems, legacyItems);
+  if (duplicates.length > 0) {
+    Logger.log("Phát hiện trùng ở dạng hội thoại grammar. Thử sinh lại 1 lần.");
+    data = callGeminiWithSchema(basePrompt + buildGenericPromptSuffix_(legacyItems, "- Đây là lần sinh lại. Không được lặp lại nội dung hội thoại và đáp án cũ.\n"), 6, pdfBlobs);
+  }
 
   const startRow = 2;
   const numQuestions = 5;

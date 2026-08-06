@@ -1,5 +1,6 @@
-function populateHSK3_Word_ConnectConversation(sheet, wordsInput, specificPrompt, maDVKT) {
+function populateHSK3_Word_ConnectConversation(sheet, wordsInput, specificPrompt, maDVKT, legacyReference) {
   Logger.log("--- BẮT ĐẦU: Xử lý dạng 'Nối câu tạo hội thoại hoàn chỉnh (HSK3) (Word)' ---");
+  var legacyItems = getLegacyItemsByExerciseType_(legacyReference, "word_connect_conversation");
 
   // 1. Chuẩn bị Prompt
   const defaultPrompt = `
@@ -15,14 +16,15 @@ Yêu cầu:
 5. Cung cấp chuỗi \`answer_string\` chỉ định cách nối (Ví dụ: '15,21,34,42,53').
 Trả về dữ liệu JSON theo đúng schema.
   `;
-  const finalPrompt = (specificPrompt && specificPrompt.trim() !== "") 
+  const basePrompt = (specificPrompt && specificPrompt.trim() !== "") 
     ? specificPrompt.replace("{WORDS}", wordsInput) 
     : defaultPrompt.replace("{WORDS}", wordsInput);
+  const finalPrompt = basePrompt + buildGenericPromptSuffix_(legacyItems, "- Không được lặp lại bộ câu hỏi, câu trả lời và sơ đồ nối cũ.\n");
 
   Logger.log("Prompt gửi cho AI: " + finalPrompt);
 
   // 2. Gọi API Gemini
-  const responseData = callGeminiWithSchema(finalPrompt, 13);
+  let responseData = callGeminiWithSchema(finalPrompt, 13);
 
   if (!responseData || !responseData.pairs || !responseData.shuffled_answers) {
     Logger.log("Lỗi: Không nhận được dữ liệu hợp lệ từ AI.");
@@ -30,9 +32,18 @@ Trả về dữ liệu JSON theo đúng schema.
     return;
   }
 
-  const pairs = responseData.pairs;
-  const shuffled_answers = responseData.shuffled_answers;
-  const answer_string = responseData.answer_string;
+  let pairs = responseData.pairs;
+  let shuffled_answers = responseData.shuffled_answers;
+  let answer_string = responseData.answer_string;
+  let candidateItems = [buildComparableItem_("word_connect_conversation", "Nối câu để tạo thành đoạn hội thoại hoàn chỉnh", "", pairs.map(p => p.q_sentence).join('\n') + "\n---\n" + shuffled_answers.join('\n'), answer_string || "")];
+  let duplicates = findDuplicateComparableItems_(candidateItems, legacyItems);
+  if (duplicates.length > 0) {
+    Logger.log("Phát hiện trùng ở dạng nối câu HSK3. Thử sinh lại 1 lần.");
+    responseData = callGeminiWithSchema(basePrompt + buildGenericPromptSuffix_(legacyItems, "- Đây là lần sinh lại. Không được lặp lại bộ nối câu và đáp án cũ.\n"), 13);
+    pairs = responseData.pairs;
+    shuffled_answers = responseData.shuffled_answers;
+    answer_string = responseData.answer_string;
+  }
 
   // 3. Chuẩn bị mảng để fill dữ liệu (Dạng này chỉ cần 1 dòng duy nhất)
   let startRow = 2;

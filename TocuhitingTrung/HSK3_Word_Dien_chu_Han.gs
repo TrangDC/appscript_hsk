@@ -1,5 +1,6 @@
-function populateHSK3_Word_FillChineseChar(sheet, wordsInput, specificPrompt, maDVKT) {
+function populateHSK3_Word_FillChineseChar(sheet, wordsInput, specificPrompt, maDVKT, legacyReference) {
   Logger.log("--- BẮT ĐẦU: Xử lý dạng 'Điền chữ Hán thích hợp (HSK3) (Word)' ---");
+  var legacyItems = getLegacyItemsByExerciseType_(legacyReference, "word_fill_chinese_char");
 
   // 1. Chuẩn bị Prompt
   const defaultPrompt = `
@@ -14,14 +15,15 @@ Yêu cầu:
 4. Cung cấp câu hoàn chỉnh (full_sentence) không chứa ngoặc, và bản dịch tiếng Việt (translation).
 Trả về dữ liệu JSON theo đúng schema.
   `;
-  const finalPrompt = (specificPrompt && specificPrompt.trim() !== "") 
+  const basePrompt = (specificPrompt && specificPrompt.trim() !== "") 
     ? specificPrompt.replace("{WORDS}", wordsInput) 
     : defaultPrompt.replace("{WORDS}", wordsInput);
+  const finalPrompt = basePrompt + buildGenericPromptSuffix_(legacyItems, "- Không được lặp lại câu điền chữ Hán cũ hoặc chỉ đổi rất ít từ.\n");
 
   Logger.log("Prompt gửi cho AI: " + finalPrompt);
 
   // 2. Gọi API Gemini
-  const responseData = callGeminiWithSchema(finalPrompt, 11);
+  let responseData = callGeminiWithSchema(finalPrompt, 11);
 
   if (!responseData || !responseData.questions) {
     Logger.log("Lỗi: Không nhận được dữ liệu hợp lệ từ AI.");
@@ -29,7 +31,14 @@ Trả về dữ liệu JSON theo đúng schema.
     return;
   }
 
-  const questions = responseData.questions;
+  let questions = responseData.questions;
+  let candidateItems = questions.map(q => buildComparableItem_("word_fill_chinese_char", "Điền chữ Hán thích hợp.", "", q.sentence_with_blank || "", ""));
+  let duplicates = findDuplicateComparableItems_(candidateItems, legacyItems);
+  if (duplicates.length > 0) {
+    Logger.log("Phát hiện trùng ở dạng điền chữ Hán HSK3. Thử sinh lại 1 lần.");
+    responseData = callGeminiWithSchema(basePrompt + buildGenericPromptSuffix_(legacyItems, "- Đây là lần sinh lại. Không được lặp lại câu điền chữ Hán cũ.\n"), 11);
+    questions = responseData.questions;
+  }
 
   // 3. Chuẩn bị mảng để fill dữ liệu
   let numRows = questions.length;

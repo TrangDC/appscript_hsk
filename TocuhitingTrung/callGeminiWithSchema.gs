@@ -1,21 +1,11 @@
 /**
- * Bước 1.1: Hàm gọi Gemini AI hỗ trợ gửi NHIỀU File PDF trực tiếp (Base64)
+ * Hàm gọi OpenAI hỗ trợ gửi prompt kèm schema và nhiều file PDF trực tiếp (Base64).
  * @param {string} prompt Câu lệnh
  * @param {number} number Loại Schema
  * @param {Array<Blob>} pdfBlobs Mảng chứa các file PDF (Ví dụ: [BlobBàiHọc, BlobMụcLục])
+ * @param {string} jwtToken JWT chứa OpenAI API key trong payload
  */
-function callGeminiWithSchema(prompt, number, pdfBlobs = null) {
-  const MAX_RETRIES = 5;          // Số lần thử lại
-  const WAIT_TIME_MS = 5000;      // Thời gian chờ giữa các lần thử lại
-  const propertyKey = "VERTEX_AI_JSON_CREDENTIALS";
-  const credentialsStr = PropertiesService.getScriptProperties().getProperty(propertyKey);
-  const credentials = JSON.parse(credentialsStr);
-  
-  // Lấy Project ID và Location từ credentials
-  const projectId = credentials.project_id;
-  const location = "us-central1"; // Có thể thay đổi location tùy ý
-  const modelName = "gemini-2.5-pro"; // Model Gemini Vertex AI
-
+function callGeminiWithSchema(prompt, number, pdfBlobs = null, jwtToken = null) {
   let schema = "";
   
   // Cấu trúc Schema cho Dạng 1
@@ -283,7 +273,7 @@ function callGeminiWithSchema(prompt, number, pdfBlobs = null) {
             "answer_index": { "type": "integer", "description": "Số thứ tự đáp án đúng, từ 1 đến 6" },
             "filled_word": { "type": "string", "description": "Từ Hán được điền vào" },
             "word_meaning": { "type": "string", "description": "Nghĩa của từ đó, ví dụ: 'dự định'" },
-            "explanation": { "type": "string", "description": "Giải thích ngắn gọn nối tiếp sau nghĩa (VD: 'phù hợp với ngữ cảnh...'). Bắt đầu bằng chữ thường." },
+            "explanation": { "type": "string", "description": "Giải thích chi tiết lý do điền từ này bằng một đoạn văn hoàn chỉnh, độc lập (đã bao gồm từ và nghĩa). VD: 'Từ \"着急\" (lo lắng) là lựa chọn đúng vì ngữ cảnh...'" },
             "full_dialogue": { "type": "string", "description": "Đoạn hội thoại hoàn chỉnh đã điền từ. BẮT BUỘC dùng \\n để xuống dòng giữa A: và B:" },
             "translation": { "type": "string", "description": "Bản dịch tiếng Việt của hội thoại. BẮT BUỘC dùng \\n để xuống dòng giữa A: và B:" }
           },
@@ -340,7 +330,7 @@ function callGeminiWithSchema(prompt, number, pdfBlobs = null) {
             "options_translation": {
               "type": "array",
               "items": { "type": "string" },
-              "description": "Nghĩa tiếng Việt của 3 phương án tương ứng, đặt trong ngoặc đơn. Ví dụ: (Đọc sách)"
+              "description": "Nghĩa tiếng Việt của 3 phương án tương ứng. KHÔNG bao gồm ngoặc đơn. Ví dụ: Đọc sách"
             },
             "answer_index": { "type": "integer", "description": "Số thứ tự đáp án đúng từ 1 đến 3" },
             "script": { "type": "string", "description": "Nội dung script tiếng Trung. BẮT BUỘC dùng \\n để xuống dòng giữa 男:, 女:, 问:" },
@@ -494,82 +484,16 @@ function callGeminiWithSchema(prompt, number, pdfBlobs = null) {
     case 16: schema = responseSchema16; break;
   }
 
-  let requestParts = [
-    { "text": prompt }
-  ];
-
-  // Nếu có pdfBlob, chuyển sang Base64 và thêm vào mảng Parts
-  if (pdfBlobs && Array.isArray(pdfBlobs)) {
-    pdfBlobs.forEach((blob, index) => {
-      if (blob && blob.getContentType() === "application/pdf") {
-        try {
-          let base64Data = Utilities.base64Encode(blob.getBytes());
-          requestParts.push({
-            "inline_data": {
-              "mime_type": "application/pdf",
-              "data": base64Data
-            }
-          });
-          Logger.log(`Hành động: Đã đóng gói file PDF thứ ${index + 1} vào payload gửi cho AI.`);
-        } catch (err) {
-          Logger.log(`Cảnh báo: Lỗi khi mã hóa PDF thứ ${index + 1}: ` + err.message);
-        }
-      }
-    });
+  if (!schema) {
+    throw new Error("Không tìm thấy schema phù hợp cho dạng bài số " + number + ".");
   }
-  for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
-    try {
-      if (attempt > 0) {
-        Logger.log(`Đang thử lại lần ${attempt}...`);
-        Utilities.sleep(WAIT_TIME_MS); // Nghỉ một chút trước khi thử lại
-      }
 
-      // Tạo JWT token từ service account credentials
-      const accessToken = createAccessTokenFromServiceAccount(credentials);
-      
-      // Xây dựng URL endpoint cho Vertex AI
-      const url = `https://${location}-aiplatform.googleapis.com/v1/projects/${projectId}/locations/${location}/publishers/google/models/${modelName}:generateContent`;
-      
-      let payload = {
-        "contents": [{ 
-          "role": "user",
-          "parts": requestParts 
-        }], // Gửi cả Text và PDF
-        "generationConfig": {
-          "response_mime_type": "application/json",
-          "response_schema": schema,
-          "temperature": 0.7,      // <-- ĐÃ THÊM: Độ sáng tạo thấp để AI tập trung vào logic
-          "top_p": 0.9,            // <-- ĐÃ THÊM: Cắt tỉa các từ khóa quá phi lý
-        }
-      };
-
-      let options = {
-        "method": "post",
-        "contentType": "application/json",
-        "payload": JSON.stringify(payload),
-        "headers": {
-          "Authorization": "Bearer " + accessToken
-        },
-        "muteHttpExceptions": true
-      };
-
-      let response = UrlFetchApp.fetch(url, options);
-      let resJson = JSON.parse(response.getContentText());
-      
-      if (response.getResponseCode() === 200 && resJson.candidates && resJson.candidates[0].content && resJson.candidates[0].content.parts[0].text) {
-        return JSON.parse(resJson.candidates[0].content.parts[0].text);
-      } else {
-        const errorMsg = resJson.error ? resJson.error.message : "AI trả về kết quả không hợp lệ hoặc dính lỗi an toàn (Safety).";
-        throw new Error(errorMsg);
-      }
-
-    } catch (e) {
-      Logger.log(`Lỗi lần thử ${attempt + 1}: ${e.message}`);
-      if (attempt === MAX_RETRIES) {
-        throw new Error("Tất cả lần thử đều thất bại. Lỗi cuối cùng: " + e.message);
-      }
-    }
+  const result = callOpenAIWithOptionalSchema_(prompt, schema, pdfBlobs, jwtToken);
+  if (result && result.error) {
+    throw new Error(result.error + (result.details ? " | " + result.details : ""));
   }
+
+  return result;
 }
 
 

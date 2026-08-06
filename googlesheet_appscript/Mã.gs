@@ -50,6 +50,8 @@ function handleCombo(isGrammarMode) {
     }
 
     var pdfLink = "";
+    var referenceSheetUrl = "";
+
     // 2. Nếu là chế độ ngữ pháp, yêu cầu nhập link
     if (isGrammarMode) {
       var response = ui.prompt(
@@ -65,12 +67,26 @@ function handleCombo(isGrammarMode) {
       }
     }
 
-    // 3. Gắn thêm thông tin mode vào selectionData để thư viện biết đường xử lý
+    // 3. Tùy chọn nhập link file sheet bài tập cũ để dùng cho chống trùng ở bước sau.
+    var legacySheetResponse = ui.prompt(
+      "Nhập file sheet bài tập cũ (tùy chọn)",
+      "Dán link Google Sheet bài tập cũ vào đây nếu muốn dùng làm dữ liệu tham chiếu chống trùng. Có thể để trống nếu chưa dùng.",
+      ui.ButtonSet.OK_CANCEL
+    );
+
+    if (legacySheetResponse.getSelectedButton() == ui.Button.OK) {
+      referenceSheetUrl = legacySheetResponse.getResponseText().trim();
+    } else {
+      return; // Người dùng nhấn Cancel
+    }
+
+    // 4. Gắn thêm thông tin mode vào selectionData để thư viện biết đường xử lý
     // comboMode: 1 = Vocab Only, 2 = Grammar + PDF
     selectionData.comboMode = isGrammarMode ? 2 : 1;
     selectionData.pdfLink = pdfLink;
+    selectionData.referenceSheetUrl = referenceSheetUrl;
 
-    // 4. Gọi thư viện xử lý (Hàm processSelections đã phân tích ở các bước trước)
+    // 5. Gọi thư viện xử lý (Hàm processSelections sẽ nhận thêm referenceSheetUrl ở bước sau)
     // Lưu ý: Chúng ta sẽ sửa hàm này trong thư viện ở bước tiếp theo để nhận thêm mode và pdfLink
     ui.showModalDialog(
       HtmlService.createHtmlOutput("<p>Đang khởi tạo file và gọi AI xử lý... Vui lòng đợi trong giây lát.</p>").setWidth(350).setHeight(100),

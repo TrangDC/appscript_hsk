@@ -46,8 +46,9 @@ Sửa: "他是中国人。" (Tā shì Zhōngguó rén.) – "Anh ấy là ngư�
 Kết quả trả về JSON đúng Schema.`;
 }
 
-function populateHSK1_TrueFalse_Grammar(sheet, wordsString, specificPrompt, pdfBlobs, maDVKT) {
+function populateHSK1_TrueFalse_Grammar(sheet, wordsString, specificPrompt, pdfBlobs, maDVKT, legacyReference) {
   Logger.log("Bắt đầu Dạng 7: Phán đoán đúng sai (Grammar) cho sheet " + sheet.getName());
+  var legacyItems = getLegacyItemsByExerciseType_(legacyReference, "grammar_true_false");
 
   // Trích xuất số bài
   var ssName = SpreadsheetApp.getActiveSpreadsheet().getName();
@@ -55,10 +56,17 @@ function populateHSK1_TrueFalse_Grammar(sheet, wordsString, specificPrompt, pdfB
   var lessonNumber = lessonMatch ? lessonMatch[1] : "1";
   
   // 1. XÂY DỰNG PROMPT
-  const prompt = getPrompt_HSK1_TrueFalse_Grammar(wordsString, lessonNumber);
+  const basePrompt = getPrompt_HSK1_TrueFalse_Grammar(wordsString, lessonNumber);
+  const prompt = basePrompt + buildGenericPromptSuffix_(legacyItems, "- Không được lặp lại các câu khẳng định ngữ pháp cũ hoặc biến thể quá sát.\n");
 
   // 2. GỌI AI (Truyền mảng pdfBlobs)
-  const data = callGeminiWithSchema(prompt, 7, pdfBlobs);
+  let data = callGeminiWithSchema(prompt, 7, pdfBlobs);
+  let candidateItems = (data.questions || []).map(q => buildComparableItem_("grammar_true_false", "Phán đoán đúng sai", q.q_text || "", "", "đúng sai: " + q.is_ok));
+  let duplicates = findDuplicateComparableItems_(candidateItems, legacyItems);
+  if (duplicates.length > 0) {
+    Logger.log("Phát hiện trùng ở dạng đúng/sai grammar HSK1/2. Thử sinh lại 1 lần.");
+    data = callGeminiWithSchema(basePrompt + buildGenericPromptSuffix_(legacyItems, "- Đây là lần sinh lại. Không được lặp lại câu ngữ pháp và đáp án cũ.\n"), 7, pdfBlobs);
+  }
 
   const startRow = 2;
   const numQuestions = 5;

@@ -1,5 +1,7 @@
-function populateHSK3_Word_FillInBlank(sheet, wordsInput, specificPrompt, maDVKT) {
+
+function populateHSK3_Word_FillInBlank(sheet, wordsInput, specificPrompt, maDVKT, legacyReference) {
   Logger.log("--- BẮT ĐẦU: Xử lý dạng 'Chọn từ cần điền vào chỗ trống (HL) (HSK3) (Word)' ---");
+  var legacyItems = getLegacyItemsByExerciseType_(legacyReference, "word_fill_blank_hsk3");
 
   // 1. Chuẩn bị Prompt
   const defaultPrompt = `
@@ -9,21 +11,23 @@ Danh sách từ vựng: {WORDS}
 
 Yêu cầu:
 1. Chọn ra 6 từ vựng phù hợp từ danh sách trên để làm 6 phương án (A, B, C, D, E, F).
-2. Tạo 6 câu hỏi dạng hội thoại (A: ... B: ...), mỗi câu có một chỗ trống (  ) tương ứng với 1 trong 6 từ đã chọn. Mỗi từ chỉ được sử dụng đúng 1 lần.
-3. Phần 'explanation' chỉ viết lý do ngắn gọn tiếp nối ngay sau nghĩa tiếng Việt (không lặp lại từ). Bắt đầu bằng chữ thường. Ví dụ: 'phù hợp với ngữ cảnh nói về kế hoạch cuối tuần.'
+2. Tạo 6 câu hỏi dạng hội thoại (A: ... B: ...) phù hợp với trình độ HSK3, mỗi câu có một chỗ trống (  ) tương ứng với 1 trong 6 từ đã chọn. Mỗi từ chỉ được sử dụng đúng 1 lần.
+3. Phần 'explanation' BẮT BUỘC là một đoạn văn HOÀN CHỈNH, ĐỘC LẬP giải thích chi tiết lý do chọn từ. Phải viết rõ thành câu hoàn chỉnh bao gồm cả từ được điền, nghĩa của từ và phân tích ngữ cảnh. Ví dụ: 'Từ "着急" (lo lắng) là lựa chọn phù hợp nhất vì ngữ cảnh có từ khóa 周末 (cuối tuần).'
 4. Đoạn hội thoại 'full_dialogue' và bản dịch 'translation' BẮT BUỘC phải có dấu xuống dòng (\\n) giữa lời nhân vật A và B. Ví dụ:
 A: ...
 B: ...
++ Yêu cầu về thứ tự đáp án đúng: Đảo thứ tự đáp án ngẫu nhiên, không theo tuần tự (1-2-3-4-5-6) hay (6-5-4-3-2-1).
 Trả về dữ liệu dưới dạng JSON theo đúng schema.
   `;
-  const finalPrompt = (specificPrompt && specificPrompt.trim() !== "") 
+  const basePrompt = (specificPrompt && specificPrompt.trim() !== "") 
     ? specificPrompt.replace("{WORDS}", wordsInput) 
     : defaultPrompt.replace("{WORDS}", wordsInput);
+  const finalPrompt = basePrompt + buildGenericPromptSuffix_(legacyItems, "- Không được lặp lại các đoạn hội thoại điền từ cũ hoặc biến thể quá sát.\n");
 
   Logger.log("Prompt gửi cho AI: " + finalPrompt);
 
   // 2. Gọi API Gemini
-  const responseData = callGeminiWithSchema(finalPrompt, 10);
+  let responseData = callGeminiWithSchema(finalPrompt, 10);
 
   if (!responseData || !responseData.hoc_lieu || !responseData.questions) {
     Logger.log("Lỗi: Không nhận được dữ liệu hợp lệ từ AI.");
@@ -31,8 +35,16 @@ Trả về dữ liệu dưới dạng JSON theo đúng schema.
     return;
   }
 
-  const hocLieuArr = responseData.hoc_lieu;
-  const questions = responseData.questions;
+  let hocLieuArr = responseData.hoc_lieu;
+  let questions = responseData.questions;
+  let candidateItems = questions.map(q => buildComparableItem_("word_fill_blank_hsk3", "Chọn từ cần điền vào chỗ trống (mỗi 1 từ chỉ sử dụng 1 lần)", q.dialogue || "", String(hocLieuArr.length || 0), String(q.answer_index || "")));
+  let duplicates = findDuplicateComparableItems_(candidateItems, legacyItems);
+  if (duplicates.length > 0) {
+    Logger.log("Phát hiện trùng ở dạng fill blank HSK3. Thử sinh lại 1 lần.");
+    responseData = callGeminiWithSchema(basePrompt + buildGenericPromptSuffix_(legacyItems, "- Đây là lần sinh lại. Không được lặp lại đoạn hội thoại và đáp án cũ.\n"), 10);
+    hocLieuArr = responseData.hoc_lieu;
+    questions = responseData.questions;
+  }
 
   // 3. Chuẩn bị mảng để fill dữ liệu
   let numRows = questions.length;
@@ -92,24 +104,16 @@ Trả về dữ liệu dưới dạng JSON theo đúng schema.
   for (let i = 0; i < numRows; i++) {
     let q = questions[i];
     
-    let text1 = `"${q.filled_word}"`;
-    let text2 = ` (${q.word_meaning}) `;
-    
-    // Đảm bảo chữ cái đầu của giải thích là viết thường để nối chữ cho mượt
-    let exp = q.explanation.trim();
-    if (exp.length > 0) {
-      exp = exp.charAt(0).toLowerCase() + exp.slice(1);
-    }
-    let text3 = `${exp}\n\n`;
+    let text1 = `${q.explanation.trim()}\n\n`;
     
     // Đảm bảo A: và B: có xuống dòng nếu AI quên \n
     let dialog = q.full_dialogue.replace(/ B:/g, '\nB:');
-    let text4 = `${dialog}\n`;
-    let text5 = `Tạm dịch:\n`;
+    let text2 = `${dialog}\n\n`;
+    let text3 = `Tạm dịch:\n`;
     let trans = q.translation.replace(/ B:/g, '\nB:');
-    let text6 = `${trans}`;
+    let text4 = `${trans}`;
     
-    let fullText = text1 + text2 + text3 + text4 + text5 + text6;
+    let fullText = text1 + text2 + text3 + text4;
     
     let richText = SpreadsheetApp.newRichTextValue().setText(fullText);
     
@@ -124,29 +128,36 @@ Trả về dữ liệu dưới dạng JSON theo đúng schema.
     
     let index4_start = index3_end;
     let index4_end = index4_start + text4.length;
-    
-    let index5_start = index4_end;
-    let index5_end = index5_start + text5.length;
-    
-    let index6_start = index5_end;
-    let index6_end = index6_start + text6.length;
 
-    // (dự định) -> In nghiêng
     let italicStyle = SpreadsheetApp.newTextStyle().setItalic(true).build();
-    richText.setTextStyle(index2_start, index2_end, italicStyle);
+
+    // In nghiêng các cụm trong ngoặc đơn () ở phần giải thích (text1)
+    // Chỉ in nghiêng đối với nội dung Tiếng Việt (KHÔNG chứa ký tự Tiếng Trung)
+    let match;
+    let regex = /\([^)]+\)|（[^）]+）/g;
+    let chineseRegex = /[\u4e00-\u9fa5]/; // Regex kiểm tra ký tự tiếng Trung (chữ Hán)
+    
+    while ((match = regex.exec(text1)) !== null) {
+      let matchedText = match[0];
+      
+      // Nếu đoạn text trong ngoặc KHÔNG chứa tiếng Trung thì mới áp dụng in nghiêng
+      if (!chineseRegex.test(matchedText)) {
+        richText.setTextStyle(match.index, match.index + matchedText.length, italicStyle);
+      }
+    }
     
     // Tạm dịch: -> In đậm
     let boldStyle = SpreadsheetApp.newTextStyle().setBold(true).build();
-    richText.setTextStyle(index5_start, index5_end, boldStyle);
+    richText.setTextStyle(index3_start, index3_end, boldStyle);
     
     // Phần dịch dưới nó -> In nghiêng
-    richText.setTextStyle(index6_start, index6_end, italicStyle);
+    richText.setTextStyle(index4_start, index4_end, italicStyle);
     
     // Tìm cụm từ trong thoại để tô màu xanh lá cây
-    let wordIndexInDialog = text4.indexOf(q.filled_word);
+    let wordIndexInDialog = text2.indexOf(q.filled_word);
     if (wordIndexInDialog !== -1) {
       let colorStyle = SpreadsheetApp.newTextStyle().setForegroundColor("#34a853").build();
-      let startColor = index4_start + wordIndexInDialog;
+      let startColor = index2_start + wordIndexInDialog;
       let endColor = startColor + q.filled_word.length;
       richText.setTextStyle(startColor, endColor, colorStyle);
     }

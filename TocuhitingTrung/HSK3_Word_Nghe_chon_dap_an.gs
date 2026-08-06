@@ -10,7 +10,7 @@ Danh sách từ vựng: {WORDS}
 Yêu cầu:
 1. Chọn ra 5 từ vựng từ danh sách để làm đáp án cho 5 câu hỏi độc lập.
 2. Mỗi câu hỏi gồm 1 đoạn script hội thoại ngắn (1 câu nam, 1 câu nữ) và 1 câu hỏi (hỏi về chi tiết trong thoại).
-3. Cung cấp 3 phương án lựa chọn bằng tiếng Trung và bản dịch nghĩa của chúng (trong ngoặc đơn).
+3. Cung cấp 3 phương án lựa chọn bằng tiếng Trung và bản dịch nghĩa của chúng.
 4. Cung cấp lời giải chi tiết (explanation) theo cấu trúc: Người [đàn ông/phụ nữ] nói "[Câu trích dẫn tiếng Trung]" ([Dịch nghĩa tiếng Việt]) [Lý do chọn đáp án].
    - Ví dụ: Người phụ nữ nói "考试快要到了" (sắp đến kì thi rồi) vì vậy cô ấy đang lo lắng về kì thi.
    - Phần dẫn dắt và tên nhân vật phải bằng tiếng Việt (Ví dụ: Người đàn ông nói..., Người phụ nữ nói...).
@@ -50,8 +50,8 @@ Trả về dữ liệu JSON theo đúng schema.
     let columnD = "NB";
     let columnE = "Nghe và chọn đáp án đúng";
     
-    // Cột F: Script tiếng Trung (ép xuống dòng cho chắc)
-    let columnF = q.script.replace(/ 男:/g, '\n男:').replace(/ 女:/g, '\n女:').replace(/ 问:/g, '\n问:').trim();
+    // Cột F: Script tiếng Trung (chuẩn hóa xuống dòng và dấu hai chấm)
+    let columnF = q.script.replace(/\s*(男|女|问)[:：]/g, '\n$1:').trim();
     
     // Cột G: 3 Phương án
     let columnG = "";
@@ -91,12 +91,13 @@ Trả về dữ liệu JSON theo đúng schema.
     const letters = ["A. ", "B. ", "C. "];
     for (let j = 0; j < 3; j++) {
       let optStr = q.options[j] || "";
-      let transStr = q.options_translation[j] || "";
-      text_options += letters[j] + optStr + "\n" + transStr + (j < 2 ? "\n" : "\n\n");
+      let transStr = (q.options_translation[j] || "").replace(/[()]/g, "");
+      let formattedTrans = "(" + transStr + ")";
+      text_options += letters[j] + optStr + "\n" + formattedTrans + (j < 2 ? "\n" : "\n\n");
     }
     
     let text_phude_label = "Phụ đề:\n";
-    let text_script = q.script.replace(/ 男:/g, '\n男:').replace(/ 女:/g, '\n女:').replace(/ 问:/g, '\n问:').trim() + "\n\n";
+    let text_script = q.script.replace(/\s*(男|女|问)[:：]/g, '\n$1:').trim() + "\n\n";
     
     let text_tamdich_label = "Tạm dịch:\n";
     let text_trans = q.translation.replace(/ Nam:/g, '\nNam:').replace(/ Nữ:/g, '\nNữ:').replace(/ Câu Hỏi:/gi, '\nCâu Hỏi:').trim();
@@ -116,13 +117,15 @@ Trả về dữ liệu JSON theo đúng schema.
       richText.setTextStyle(startIdx, startIdx + match[0].length, italicStyle);
     }
     
-    // Nghĩa các phương án (Đọc sách) -> In nghiêng
+    // Nghĩa các phương án (Đọc sách) -> In nghiêng (bao gồm cả ngoặc đơn)
     for (let j = 0; j < 3; j++) {
-      let optTrans = q.options_translation[j] || "";
-      // Tìm vị trí của optTrans trong fullText, bắt đầu từ sau text_explanation để không bị nhầm với ngoặc đơn ở explanation
-      let optIdx = fullText.indexOf(optTrans, text_explanation.length);
+      let transStr = (q.options_translation[j] || "").replace(/[()]/g, "");
+      let formattedTrans = "(" + transStr + ")";
+      
+      // Tìm vị trí của formattedTrans (bao gồm cả ngoặc) trong fullText
+      let optIdx = fullText.indexOf(formattedTrans, text_explanation.length);
       if (optIdx !== -1) {
-        richText.setTextStyle(optIdx, optIdx + optTrans.length, italicStyle);
+        richText.setTextStyle(optIdx, optIdx + formattedTrans.length, italicStyle);
       }
     }
     
@@ -134,10 +137,11 @@ Trả về dữ liệu JSON theo đúng schema.
     
     // 男:, 女:, 问: -> In đậm (Trong phạm vi phụ đề)
     let tdIdx = fullText.indexOf(text_tamdich_label);
-    const scriptLabels = ["男:", "女:", "问:"];
+    const scriptLabels = ["男:", "女:", "问:", "男：", "女：", "问："];
     scriptLabels.forEach(label => {
-      let pos = fullText.indexOf(label, pdIdx);
-      while (pos !== -1 && pos < tdIdx) {
+      let searchStart = (pdIdx !== -1) ? pdIdx : 0;
+      let pos = fullText.indexOf(label, searchStart);
+      while (pos !== -1 && (tdIdx === -1 || pos < tdIdx)) {
         richText.setTextStyle(pos, pos + label.length, boldStyle);
         pos = fullText.indexOf(label, pos + label.length);
       }

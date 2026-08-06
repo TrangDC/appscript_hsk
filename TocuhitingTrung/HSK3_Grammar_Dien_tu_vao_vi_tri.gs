@@ -1,5 +1,6 @@
-function populateHSK3_Grammar_FillWordPosition(sheet, wordsInput, specificPrompt, pdfBlobs, maDVKT) {
+function populateHSK3_Grammar_FillWordPosition(sheet, wordsInput, specificPrompt, pdfBlobs, maDVKT, legacyReference) {
   Logger.log("--- BẮT ĐẦU: Xử lý dạng 'Điền từ vào vị trí (HSK3) (Grammar)' ---");
+  var legacyItems = getLegacyItemsByExerciseType_(legacyReference, "grammar_fill_word_position");
 
   // 1. Chuẩn bị Prompt
   const defaultPrompt = `
@@ -23,14 +24,15 @@ YÊU CẦU NỘI DUNG JSON:
 6. translation: Cung cấp bản dịch tiếng Việt của câu hoàn chỉnh.
 7. grammar_index: SỐ THỨ TỰ của điểm ngữ pháp trong bài (Ví dụ: 1 hoặc 2...). Số này lấy từ Bước 1, phải tương ứng chính xác với ngữ pháp được sử dụng trong câu này.
   `;
-  const finalPrompt = (specificPrompt && specificPrompt.trim() !== "") 
+  const basePrompt = (specificPrompt && specificPrompt.trim() !== "") 
     ? specificPrompt 
     : defaultPrompt;
+  const finalPrompt = basePrompt + buildGenericPromptSuffix_(legacyItems, "- Không được lặp lại câu điền vị trí A,B,C,D cũ hoặc chỉ đổi rất ít từ.\n");
 
   Logger.log("Prompt gửi cho AI: " + finalPrompt);
 
   // 2. Gọi API Gemini
-  const responseData = callGeminiWithSchema(finalPrompt, 16, pdfBlobs);
+  let responseData = callGeminiWithSchema(finalPrompt, 16, pdfBlobs);
 
   if (!responseData || !responseData.questions) {
     Logger.log("Lỗi: Không nhận được dữ liệu hợp lệ từ AI.");
@@ -38,7 +40,14 @@ YÊU CẦU NỘI DUNG JSON:
     return;
   }
 
-  const questions = responseData.questions;
+  let questions = responseData.questions;
+  let candidateItems = questions.map(q => buildComparableItem_("grammar_fill_word_position", `Điền từ ${q.target_word} vào vị trí A,B,C,D.`, q.sentence_with_blanks || "", "4", String(q.answer_index || "")));
+  let duplicates = findDuplicateComparableItems_(candidateItems, legacyItems);
+  if (duplicates.length > 0) {
+    Logger.log("Phát hiện trùng ở dạng điền vị trí grammar HSK3. Thử sinh lại 1 lần.");
+    responseData = callGeminiWithSchema(basePrompt + buildGenericPromptSuffix_(legacyItems, "- Đây là lần sinh lại. Không được lặp lại câu điền vị trí và đáp án cũ.\n"), 16, pdfBlobs);
+    questions = responseData.questions;
+  }
 
   // 3. Chuẩn bị mảng để fill dữ liệu
   let numRows = questions.length;

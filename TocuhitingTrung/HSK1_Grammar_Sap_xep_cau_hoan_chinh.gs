@@ -47,8 +47,9 @@ Phân tích thành phần câu (Chủ ngữ, vị ngữ, tân ngữ, từ để 
 Kết quả trả về JSON đúng Schema.`;
 }
 
-function populateHSK1_ArrangeSentences_Grammar(sheet, wordsString, specificPrompt, pdfBlobs, maDVKT) {
+function populateHSK1_ArrangeSentences_Grammar(sheet, wordsString, specificPrompt, pdfBlobs, maDVKT, legacyReference) {
   Logger.log("Bắt đầu Dạng 8: Sắp xếp câu (Grammar) cho sheet " + sheet.getName());
+  var legacyItems = getLegacyItemsByExerciseType_(legacyReference, "grammar_arrange_hsk1");
 
   // Trích xuất số bài
   var ssName = SpreadsheetApp.getActiveSpreadsheet().getName();
@@ -56,10 +57,17 @@ function populateHSK1_ArrangeSentences_Grammar(sheet, wordsString, specificPromp
   var lessonNumber = lessonMatch ? lessonMatch[1] : "1";
   
   // 1. XÂY DỰNG PROMPT
-  const prompt = getPrompt_HSK1_ArrangeSentences_Grammar(wordsString, lessonNumber);
+  const basePrompt = getPrompt_HSK1_ArrangeSentences_Grammar(wordsString, lessonNumber);
+  const prompt = basePrompt + buildGenericPromptSuffix_(legacyItems, "- Không được lặp lại bộ thành phần xáo trộn hoặc thứ tự đáp án cũ.\n");
 
   // 2. GỌI AI (Truyền mảng pdfBlobs)
-  const data = callGeminiWithSchema(prompt, 8, pdfBlobs);
+  let data = callGeminiWithSchema(prompt, 8, pdfBlobs);
+  let candidateItems = (data.questions || []).map(q => buildComparableItem_("grammar_arrange_hsk1", "Sắp xếp từ thành câu hoàn chỉnh", "", (q.scrambled_elements || "").replace(/;[,，];/g, ";"), q.correct_order || ""));
+  let duplicates = findDuplicateComparableItems_(candidateItems, legacyItems);
+  if (duplicates.length > 0) {
+    Logger.log("Phát hiện trùng ở dạng sắp xếp grammar HSK1/2. Thử sinh lại 1 lần.");
+    data = callGeminiWithSchema(basePrompt + buildGenericPromptSuffix_(legacyItems, "- Đây là lần sinh lại. Không được lặp lại chuỗi xáo trộn và đáp án cũ.\n"), 8, pdfBlobs);
+  }
 
   const startRow = 2;
   const numQuestions = 5;
