@@ -27,7 +27,7 @@ YÊU CẦU NỘI DUNG JSON:
   const basePrompt = (specificPrompt && specificPrompt.trim() !== "") 
     ? specificPrompt 
     : defaultPrompt;
-  const finalPrompt = basePrompt + buildGenericPromptSuffix_(legacyItems, "- Không được lặp lại câu điền vị trí A,B,C,D cũ hoặc chỉ đổi rất ít từ.\n");
+  const finalPrompt = basePrompt + buildGrammarFillWordPositionPromptSuffix_(legacyItems, false);
 
   Logger.log("Prompt gửi cho AI: " + finalPrompt);
 
@@ -45,7 +45,7 @@ YÊU CẦU NỘI DUNG JSON:
   let duplicates = findDuplicateComparableItems_(candidateItems, legacyItems);
   if (duplicates.length > 0) {
     Logger.log("Phát hiện trùng ở dạng điền vị trí grammar HSK3. Thử sinh lại 1 lần.");
-    responseData = callGeminiWithSchema(basePrompt + buildGenericPromptSuffix_(legacyItems, "- Đây là lần sinh lại. Không được lặp lại câu điền vị trí và đáp án cũ.\n"), 16, pdfBlobs);
+    responseData = callGeminiWithSchema(basePrompt + buildGrammarFillWordPositionPromptSuffix_(legacyItems, true), 16, pdfBlobs);
     questions = responseData.questions;
   }
 

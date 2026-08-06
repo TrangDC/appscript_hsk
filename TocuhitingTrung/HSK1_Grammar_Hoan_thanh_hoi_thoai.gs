@@ -76,7 +76,7 @@ function populateHSK1_Conversation_Grammar(sheet, wordsString, specificPrompt, p
   Logger.log("Đã trích xuất Bài số: " + lessonNumber);
 
   const basePrompt = getPrompt_HSK1_Conversation_Grammar(wordsString, lessonNumber);
-  const prompt = basePrompt + buildGenericPromptSuffix_(legacyItems, "- Không được lặp lại cặp hội thoại, câu khuyết hoặc đáp án cũ quá giống nhau.\n");
+  const prompt = basePrompt + buildGrammarConversationPromptSuffix_(legacyItems, false);
   
   // Lưu ý: callGeminiWithSchema giờ nhận mảng pdfBlobs chứa cả 2 file PDF
   let data = callGeminiWithSchema(prompt, 6, pdfBlobs);
@@ -91,7 +91,7 @@ function populateHSK1_Conversation_Grammar(sheet, wordsString, specificPrompt, p
   let duplicates = findDuplicateComparableItems_(candidateItems, legacyItems);
   if (duplicates.length > 0) {
     Logger.log("Phát hiện trùng ở dạng hội thoại grammar. Thử sinh lại 1 lần.");
-    data = callGeminiWithSchema(basePrompt + buildGenericPromptSuffix_(legacyItems, "- Đây là lần sinh lại. Không được lặp lại nội dung hội thoại và đáp án cũ.\n"), 6, pdfBlobs);
+    data = callGeminiWithSchema(basePrompt + buildGrammarConversationPromptSuffix_(legacyItems, true), 6, pdfBlobs);
   }
 
   const startRow = 2;

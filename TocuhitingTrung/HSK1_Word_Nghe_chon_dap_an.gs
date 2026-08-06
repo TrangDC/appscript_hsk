@@ -18,12 +18,26 @@ function getPrompt_HSK1_ListenSelect(wordsString) {
   Kết quả trả về JSON.`;
 }
 
-function populateHSK1_ListenSelect(sheet, wordsString, specificPrompt, maDVKT) {
+function populateHSK1_ListenSelect(sheet, wordsString, specificPrompt, maDVKT, legacyReference) {
   Logger.log("Đang tạo dữ liệu cho: " + sheet.getName());
+  var legacyItems = getLegacyItemsByExerciseType_(legacyReference, "word_listen_select");
   
   // 1. Gọi AI lấy dữ liệu
-  const prompt = getPrompt_HSK1_ListenSelect(wordsString);
-  const data = callGeminiWithSchema(prompt, 5); 
+  const basePrompt = getPrompt_HSK1_ListenSelect(wordsString);
+  const prompt = basePrompt + buildGenericPromptSuffix_(legacyItems, "- Không được lặp lại transcript nghe, phương án và đáp án cũ.\n");
+  let data = callGeminiWithSchema(prompt, 5);
+  let candidateItems = (data.questions || []).map((q, index) => buildComparableItem_(
+    "word_listen_select",
+    "Nghe và chọn đáp án đúng",
+    q.word || "",
+    index < 2 ? (q.options || []).join("\n") : (q.options || []).map(opt => opt.replace("|", "<br/>" )).join("\n"),
+    String(q.answer_index || "")
+  ));
+  let duplicates = findDuplicateComparableItems_(candidateItems, legacyItems);
+  if (duplicates.length > 0) {
+    Logger.log("Phát hiện trùng ở dạng nghe chọn từ vựng HSK1/2. Thử sinh lại 1 lần.");
+    data = callGeminiWithSchema(basePrompt + buildGenericPromptSuffix_(legacyItems, "- Đây là lần sinh lại. Không được lặp lại transcript, phương án và đáp án cũ.\n"), 5);
+  }
 
   const startRow = 2;
   const numQuestions = data.questions.length; // 4 câu

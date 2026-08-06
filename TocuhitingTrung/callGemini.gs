@@ -21,6 +21,7 @@ function getOpenAIKeyFromJwt_(jwtToken) {
       tokenToDecode = PropertiesService.getScriptProperties().getProperty(OPENAI_JWT_PROPERTY_NAME);
     }
 
+    if (!tokenToDecode || typeof tokenToDecode !== "string") {
       Logger.log("Lỗi: Không tìm thấy JWT trong tham số hoặc Script Properties.");
       return null;
     }

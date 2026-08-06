@@ -187,13 +187,15 @@ function processSelections(spreadsheetId, selectionData) {
     // Log danh sách các chuỗi từ vựng
     Logger.log(`Vocabulary List Found: ${JSON.stringify(vocabularyList, null, 2)}`);
 
+    var jwtToken = PropertiesService.getScriptProperties().getProperty(OPENAI_JWT_PROPERTY_NAME) || "";
+
     var legacyReference = null;
     if (selectionData.referenceSheetUrl) {
       try {
         legacyReference = extractLegacyReferenceSummary_(selectionData.referenceSheetUrl, {
           comboMode: selectionData.comboMode || 0,
           coreLevel: selectionData.cap || ""
-        });
+        }, jwtToken);
         Logger.log(`Legacy reference parsed: ${JSON.stringify(summarizeLegacyReferenceForLog_(legacyReference))}`);
       } catch (legacyError) {
         Logger.log(`Error parsing legacy reference sheet: ${legacyError.message}`);

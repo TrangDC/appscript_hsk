@@ -28,7 +28,7 @@ Trả về dữ liệu JSON theo schema.
   const basePrompt = (specificPrompt && specificPrompt.trim() !== "") 
     ? specificPrompt 
     : defaultPrompt;
-  const finalPrompt = basePrompt + buildGenericPromptSuffix_(legacyItems, "- Không được lặp lại bộ thành phần xáo trộn hoặc thứ tự ghép câu cũ.\n");
+  const finalPrompt = basePrompt + buildGrammarArrangePromptSuffix_(legacyItems, false);
 
   Logger.log("Prompt gửi cho AI: " + finalPrompt);
 
@@ -46,7 +46,7 @@ Trả về dữ liệu JSON theo schema.
   let duplicates = findDuplicateComparableItems_(candidateItems, legacyItems);
   if (duplicates.length > 0) {
     Logger.log("Phát hiện trùng ở dạng sắp xếp grammar HSK3. Thử sinh lại 1 lần.");
-    responseData = callGeminiWithSchema(basePrompt + buildGenericPromptSuffix_(legacyItems, "- Đây là lần sinh lại. Không được lặp lại câu xáo trộn và đáp án cũ.\n"), 15, pdfBlobs);
+    responseData = callGeminiWithSchema(basePrompt + buildGrammarArrangePromptSuffix_(legacyItems, true), 15, pdfBlobs);
     questions = responseData.questions;
   }
 

@@ -57,7 +57,7 @@ function populateHSK1_TrueFalse_Grammar(sheet, wordsString, specificPrompt, pdfB
   
   // 1. XÂY DỰNG PROMPT
   const basePrompt = getPrompt_HSK1_TrueFalse_Grammar(wordsString, lessonNumber);
-  const prompt = basePrompt + buildGenericPromptSuffix_(legacyItems, "- Không được lặp lại các câu khẳng định ngữ pháp cũ hoặc biến thể quá sát.\n");
+  const prompt = basePrompt + buildGrammarTrueFalsePromptSuffix_(legacyItems, false);
 
   // 2. GỌI AI (Truyền mảng pdfBlobs)
   let data = callGeminiWithSchema(prompt, 7, pdfBlobs);
@@ -65,7 +65,7 @@ function populateHSK1_TrueFalse_Grammar(sheet, wordsString, specificPrompt, pdfB
   let duplicates = findDuplicateComparableItems_(candidateItems, legacyItems);
   if (duplicates.length > 0) {
     Logger.log("Phát hiện trùng ở dạng đúng/sai grammar HSK1/2. Thử sinh lại 1 lần.");
-    data = callGeminiWithSchema(basePrompt + buildGenericPromptSuffix_(legacyItems, "- Đây là lần sinh lại. Không được lặp lại câu ngữ pháp và đáp án cũ.\n"), 7, pdfBlobs);
+    data = callGeminiWithSchema(basePrompt + buildGrammarTrueFalsePromptSuffix_(legacyItems, true), 7, pdfBlobs);
   }
 
   const startRow = 2;

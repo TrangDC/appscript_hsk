@@ -172,11 +172,11 @@ function populateAllSheets(spreadsheetId, wordsInput, nameInput, options) {
           populateHSK1_TrueFalse(sheet, wordsString, specificPrompt, maDVKT, legacyReference);
       }
       else if (sheetName.includes("Nghe và điền từ vào chỗ trống")) {
-          populateHSK1_ListenAndFill(sheet, wordsString, specificPrompt, maDVKT);
+          populateHSK1_ListenAndFill(sheet, wordsString, specificPrompt, maDVKT, legacyReference);
       }
       else if (sheetName.includes("Nghe và chọn đáp án đúng") && !sheetName.includes("Grammar") && !sheetName.includes("Word")) {
           // Nghe chọn đáp án HSK1/2
-          populateHSK1_ListenSelect(sheet, wordsString, specificPrompt, maDVKT);
+          populateHSK1_ListenSelect(sheet, wordsString, specificPrompt, maDVKT, legacyReference);
       }
       // --- CÁC DẠNG NGỮ PHÁP (Grammar) HSK1/HSK2 ---
       else if (sheetName.includes("Chọn đáp án phù hợp để hoàn thành hội thoại")) {
@@ -194,14 +194,14 @@ function populateAllSheets(spreadsheetId, wordsInput, nameInput, options) {
           populateHSK1_ArrangeSentences_Grammar(sheet, wordsString, specificPrompt, pdfBlobs, maDVKT, legacyReference);
       }
       else if (sheetName.includes("Nghe và chọn đáp án đúng (Grammar)")) {
-          populateHSK1_ListenSelect_Grammar(sheet, wordsString, specificPrompt, pdfBlobs, maDVKT);
+          populateHSK1_ListenSelect_Grammar(sheet, wordsString, specificPrompt, pdfBlobs, maDVKT, legacyReference);
       }
       // --- CÁC DẠNG MỚI HSK3 ---
       else if (sheetName.includes("Điền chữ Hán thích hợp") && sheetName.includes("(Word)")) {
           populateHSK3_Word_FillChineseChar(sheet, wordsString, specificPrompt, maDVKT, legacyReference);
       }
       else if (sheetName.includes("Nghe và chọn đáp án đúng") && sheetName.includes("(Word)")) {
-          populateHSK3_Word_ListenSelect(sheet, wordsString, specificPrompt, maDVKT);
+          populateHSK3_Word_ListenSelect(sheet, wordsString, specificPrompt, maDVKT, legacyReference);
       }
       else if (sheetName.includes("Nối câu tạo hội thoại hoàn chỉnh")) {
           populateHSK3_Word_ConnectConversation(sheet, wordsString, specificPrompt, maDVKT, legacyReference);

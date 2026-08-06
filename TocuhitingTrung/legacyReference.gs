@@ -286,10 +286,11 @@ function normalizeLegacyTextForComparison_(value) {
 }
 
 function buildLegacyItemFingerprint_(item) {
+  var comparableContent = item.transcriptText || item.content || "";
   var parts = [
     item.exerciseType || "",
     item.title || "",
-    item.content || "",
+    comparableContent,
     item.options || "",
     item.answer || ""
   ];
@@ -297,7 +298,7 @@ function buildLegacyItemFingerprint_(item) {
   return normalizeLegacyTextForComparison_(parts.join(" | "));
 }
 
-function extractLegacyItemsFromGroup_(sheetValues, block, group) {
+function extractLegacyItemsFromGroup_(sheetValues, block, group, jwtToken) {
   var items = [];
 
   for (var rowNumber = group.startRow; rowNumber <= group.endRow; rowNumber++) {
@@ -314,7 +315,22 @@ function extractLegacyItemsFromGroup_(sheetValues, block, group) {
       cognitiveLevel: getCellDisplayValue_(rowValues, block.headerMap.cognitiveLevel) || group.cognitiveLevel
     };
 
+    item.mp3Url = isListeningExerciseType_(item.exerciseType) ? extractMp3UrlFromLegacyContent_(item.content) : "";
+    item.transcriptText = "";
+    if (item.mp3Url) {
+      Logger.log("[Transcript] Phát hiện item nghe ở dòng " + rowNumber + ", exerciseType=" + item.exerciseType);
+      try {
+        item.transcriptText = getOrCreateAudioTranscript_(item.mp3Url, jwtToken);
+        if (item.transcriptText) {
+          Logger.log("[Transcript] Transcript sẵn sàng cho dòng " + rowNumber + ", dài " + item.transcriptText.length + " ký tự, preview: " + buildTranscriptPreview_(item.transcriptText));
+        }
+      } catch (transcriptError) {
+        Logger.log("Cảnh báo transcript mp3 thất bại ở dòng " + rowNumber + ": " + transcriptError.message);
+      }
+    }
+
     item.normalizedContent = normalizeLegacyTextForComparison_(item.content);
+    item.normalizedTranscript = normalizeLegacyTextForComparison_(item.transcriptText);
     item.normalizedOptions = normalizeLegacyTextForComparison_(item.options);
     item.fingerprint = buildLegacyItemFingerprint_(item);
 
@@ -500,7 +516,7 @@ function findLegacyHeaderRow_(sheet) {
   return bestCandidate;
 }
 
-function extractLegacyReferenceSummary_(referenceSheetUrl, context) {
+function extractLegacyReferenceSummary_(referenceSheetUrl, context, jwtToken) {
   if (!referenceSheetUrl) {
     return null;
   }
@@ -535,7 +551,7 @@ function extractLegacyReferenceSummary_(referenceSheetUrl, context) {
     for (var groupIndex = 0; groupIndex < groups.length; groupIndex++) {
       var group = groups[groupIndex];
       var block = blocks[group.blockIndex - 1];
-      groupItemsMap[groupIndex] = extractLegacyItemsFromGroup_(sheetValues, block, group);
+      groupItemsMap[groupIndex] = extractLegacyItemsFromGroup_(sheetValues, block, group, jwtToken);
       group.items = groupItemsMap[groupIndex];
       group.itemCount = group.items.length;
     }

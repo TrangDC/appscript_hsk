@@ -38,8 +38,9 @@ Ví dụ trường "explanation_logic" AI cần làm theo:
 Kết quả trả về JSON đúng Schema.`;
 }
 
-function populateHSK1_ListenSelect_Grammar(sheet, wordsString, specificPrompt, pdfBlobs, maDVKT) {
+function populateHSK1_ListenSelect_Grammar(sheet, wordsString, specificPrompt, pdfBlobs, maDVKT, legacyReference) {
   Logger.log("Bắt đầu Dạng 9: Nghe và chọn đáp án đúng (Grammar) cho sheet " + sheet.getName());
+  var legacyItems = getLegacyItemsByExerciseType_(legacyReference, "grammar_listen_select");
 
   // Trích xuất số bài
   var ssName = SpreadsheetApp.getActiveSpreadsheet().getName();
@@ -47,10 +48,23 @@ function populateHSK1_ListenSelect_Grammar(sheet, wordsString, specificPrompt, p
   var lessonNumber = lessonMatch ? lessonMatch[1] : "1";
   
   // 1. XÂY DỰNG PROMPT
-  const prompt = getPrompt_HSK1_ListenSelect_Grammar(wordsString, lessonNumber);
+  const basePrompt = getPrompt_HSK1_ListenSelect_Grammar(wordsString, lessonNumber);
+  const prompt = basePrompt + buildGrammarListenPromptSuffix_(legacyItems, false);
 
   // 2. GỌI AI (Truyền mảng pdfBlobs)
-  const data = callGeminiWithSchema(prompt, 9, pdfBlobs);
+  let data = callGeminiWithSchema(prompt, 9, pdfBlobs);
+  let candidateItems = (data.questions || []).map(q => buildComparableItem_(
+    "grammar_listen_select",
+    "Nghe và chọn đáp án đúng",
+    q.script_text || "",
+    (q.options || []).map(opt => opt.replace("|", "<br/>")).join("\n"),
+    String(q.answer_index || "")
+  ));
+  let duplicates = findDuplicateComparableItems_(candidateItems, legacyItems);
+  if (duplicates.length > 0) {
+    Logger.log("Phát hiện trùng ở dạng nghe chọn grammar HSK1/2. Thử sinh lại 1 lần.");
+    data = callGeminiWithSchema(basePrompt + buildGrammarListenPromptSuffix_(legacyItems, true), 9, pdfBlobs);
+  }
 
   const startRow = 2;
   const numQuestions = 5;

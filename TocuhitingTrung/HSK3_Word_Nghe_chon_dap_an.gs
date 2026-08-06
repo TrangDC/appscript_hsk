@@ -1,5 +1,6 @@
-function populateHSK3_Word_ListenSelect(sheet, wordsInput, specificPrompt, maDVKT) {
+function populateHSK3_Word_ListenSelect(sheet, wordsInput, specificPrompt, maDVKT, legacyReference) {
   Logger.log("--- BẮT ĐẦU: Xử lý dạng 'Nghe và chọn đáp án đúng (HSK3) (Word)' ---");
+  var legacyItems = getLegacyItemsByExerciseType_(legacyReference, "word_listen_select_hsk3");
 
   // 1. Chuẩn bị Prompt
   const defaultPrompt = `
@@ -19,14 +20,15 @@ Yêu cầu:
 5. Đảm bảo dùng dấu xuống dòng (\\n) trong đoạn script và translation. Các nhãn phải chính xác là: 男:, 女:, 问: đối với script và Nam:, Nữ:, Câu Hỏi: đối với translation.
 Trả về dữ liệu JSON theo đúng schema.
   `;
-  const finalPrompt = (specificPrompt && specificPrompt.trim() !== "") 
+  const basePrompt = (specificPrompt && specificPrompt.trim() !== "") 
     ? specificPrompt.replace("{WORDS}", wordsInput) 
     : defaultPrompt.replace("{WORDS}", wordsInput);
+  const finalPrompt = basePrompt + buildGenericPromptSuffix_(legacyItems, "- Không được lặp lại transcript hội thoại nghe, phương án hay đáp án cũ.\n");
 
   Logger.log("Prompt gửi cho AI: " + finalPrompt);
 
   // 2. Gọi API Gemini
-  const responseData = callGeminiWithSchema(finalPrompt, 12);
+  let responseData = callGeminiWithSchema(finalPrompt, 12);
 
   if (!responseData || !responseData.questions) {
     Logger.log("Lỗi: Không nhận được dữ liệu hợp lệ từ AI.");
@@ -34,7 +36,20 @@ Trả về dữ liệu JSON theo đúng schema.
     return;
   }
 
-  const questions = responseData.questions;
+  let questions = responseData.questions;
+  let candidateItems = questions.map(q => buildComparableItem_(
+    "word_listen_select_hsk3",
+    "Nghe và chọn đáp án đúng",
+    q.script || "",
+    (q.options || []).slice(0, 3).join("\n"),
+    String(q.answer_index || "")
+  ));
+  let duplicates = findDuplicateComparableItems_(candidateItems, legacyItems);
+  if (duplicates.length > 0) {
+    Logger.log("Phát hiện trùng ở dạng nghe chọn HSK3 word. Thử sinh lại 1 lần.");
+    responseData = callGeminiWithSchema(basePrompt + buildGenericPromptSuffix_(legacyItems, "- Đây là lần sinh lại. Không được lặp lại transcript, phương án và đáp án cũ.\n"), 12);
+    questions = responseData.questions;
+  }
 
   // 3. Chuẩn bị mảng để fill dữ liệu
   let numRows = questions.length;
