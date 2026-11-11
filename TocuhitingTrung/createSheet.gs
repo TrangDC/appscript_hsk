@@ -38,6 +38,17 @@ function getTargetSheetNames(coreLevel, mode) {
       `Sắp xếp thành câu hoàn chỉnh (${coreLevel}) (Grammar)`,
       `Điền từ vào vị trí (${coreLevel}) (Grammar)`
     ];
+  } else if (coreLevel === "HSK4" && mode === 1) {
+    return [
+      `Chọn từ cần điền vào chỗ trống (${coreLevel}) (Word)`,
+      `Nghe và chọn đáp án đúng (${coreLevel}) (Word)`
+    ];
+  } else if (coreLevel === "HSK4" && mode === 2) {
+    return [
+      `Phán đoán đúng sai (${coreLevel}) (Grammar)`,
+      `Sắp xếp thành câu hoàn chỉnh (${coreLevel}) (Grammar)`,
+      `Điền từ vào vị trí (${coreLevel}) (Grammar)`
+    ];
   } else if (coreLevel === "HSK5") {
     return [
       `Đọc (Chọn từ cần điền vào chỗ trống) (${coreLevel})`,

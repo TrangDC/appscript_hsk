@@ -12,7 +12,41 @@ function onOpen() {
     // HAI NÚT MỚI
     .addItem('4. Chạy Combo Từ vựng (Tự nhận diện HSK)', 'runComboVocabOnly')
     .addItem('5. Chạy Combo Ngữ pháp + Từ vựng (Tự nhận diện HSK)', 'runComboVocabAndPdf')
+    .addItem('6. Tạo file audio', 'generateAudioFilesFromPromptedSheetUrl')
     .addToUi();
+}
+
+function generateAudioFilesFromPromptedSheetUrl() {
+  var ui = SpreadsheetApp.getUi();
+
+  try {
+    var response = ui.prompt(
+      'Tạo file audio',
+      'Dán link Google Sheet chứa các sheet dạng nghe. Hệ thống sẽ lấy script ở cột F và tên file ở cột N.',
+      ui.ButtonSet.OK_CANCEL
+    );
+
+    if (response.getSelectedButton() !== ui.Button.OK) {
+      return;
+    }
+
+    var spreadsheetUrl = response.getResponseText().trim();
+    if (!spreadsheetUrl) {
+      ui.alert('Thiếu dữ liệu', 'Bạn chưa nhập link Google Sheet.', ui.ButtonSet.OK);
+      return;
+    }
+
+    var result = TocuhitingTrung.generateAudioFilesFromSpreadsheetUrl(spreadsheetUrl);
+    var html = HtmlService.createHtmlOutput(
+      '<div style="font-family:Arial,sans-serif;padding:12px;white-space:pre-wrap;line-height:1.5">' +
+      result.message.replace(/\n/g, '<br>') +
+      '</div>'
+    ).setWidth(520).setHeight(280);
+
+    ui.showModalDialog(html, 'Kết quả tạo audio');
+  } catch (e) {
+    ui.alert('Lỗi tạo audio', e.message, ui.ButtonSet.OK);
+  }
 }
 
 /**

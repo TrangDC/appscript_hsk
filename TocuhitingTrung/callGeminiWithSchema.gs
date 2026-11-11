@@ -464,6 +464,217 @@ function callGeminiWithSchema(prompt, number, pdfBlobs = null, jwtToken = null) 
     "required": ["questions"]
   };
 
+  const hsk4ExplanationItemSchema = {
+    "type": "object",
+    "properties": {
+      "subtitle": {
+        "type": "object",
+        "properties": {
+          "full_hanzi": { "type": "string", "description": "Câu hoặc đoạn chữ Hán hoàn chỉnh đã điền đáp án." },
+          "pinyin": { "type": "string", "description": "Phiên âm pinyin của toàn bộ câu/đoạn." },
+          "translation": { "type": "string", "description": "Bản dịch tiếng Việt hoàn chỉnh." }
+        },
+        "required": ["full_hanzi", "translation"]
+      },
+      "detailed_explanation": {
+        "type": "object",
+        "properties": {
+          "keywords": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "word": { "type": "string" },
+                "pinyin": { "type": "string" },
+                "pos": { "type": "string", "description": "Từ loại (danh từ, động từ, phó từ...)" },
+                "meaning": { "type": "string" }
+              },
+              "required": ["word", "pinyin", "meaning"]
+            }
+          },
+          "content_comparison": { "type": "string", "description": "Phân tích nội dung chi tiết lý do chọn đáp án." },
+          "correct_answer_text": { "type": "string", "description": "Nội dung đáp án đúng (VD: 'A' hoặc 'D. 印象' hoặc 'Đúng')." }
+        },
+        "required": ["keywords", "content_comparison", "correct_answer_text"]
+      },
+      "supplementary_vocab": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "word": { "type": "string" },
+            "pinyin": { "type": "string" },
+            "meaning": { "type": "string" }
+          },
+          "required": ["word", "pinyin", "meaning"]
+        },
+        "minItems": 2,
+        "maxItems": 4
+      },
+      "grammar_points": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "structure_name": { "type": "string", "description": "Tên cấu trúc ngữ pháp (VD: '不仅……而且……')." },
+            "usage": { "type": "string", "description": "Giải thích ngắn gọn ý nghĩa và cách dùng." },
+            "examples": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "hanzi": { "type": "string" },
+                  "pinyin": { "type": "string" },
+                  "meaning": { "type": "string" }
+                },
+                "required": ["hanzi", "pinyin", "meaning"]
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "note": { "type": "string", "description": "Lưu ý nếu có (hoặc để trống)." }
+          },
+          "required": ["structure_name", "usage", "examples"]
+        },
+        "minItems": 1
+      }
+    },
+    "required": ["subtitle", "detailed_explanation", "supplementary_vocab", "grammar_points"]
+  };
+
+  const responseSchema17 = {
+    "type": "object",
+    "properties": {
+      "hoc_lieu": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "label": { "type": "string", "enum": ["A", "B", "C", "D", "E", "F"] },
+            "word": { "type": "string" }
+          },
+          "required": ["label", "word"]
+        },
+        "minItems": 6,
+        "maxItems": 6
+      },
+      "questions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "dialogue_dropdown": { "type": "string", "description": "Cặp thoại có định dạng dropdown: ví dụ 'A: 你对小王的第一[D/A/B/C/E/F]怎么样？\\nB: 我觉得他很热情，也很聪明。'" },
+            "correct_label": { "type": "string", "enum": ["A", "B", "C", "D", "E", "F"] },
+            "correct_word": { "type": "string" },
+            "explanation_data": hsk4ExplanationItemSchema
+          },
+          "required": ["dialogue_dropdown", "correct_label", "correct_word", "explanation_data"]
+        },
+        "minItems": 6,
+        "maxItems": 6
+      }
+    },
+    "required": ["hoc_lieu", "questions"]
+  };
+
+  const responseSchema18 = {
+    "type": "object",
+    "properties": {
+      "questions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "script": { "type": "string", "description": "Script nghe 4 lượt lời (Nam-Nữ-Nam-Nữ hoặc Nữ-Nam-Nữ-Nam) kèm câu hỏi 问:. Dùng \\n xuống dòng." },
+            "options": {
+              "type": "array",
+              "items": { "type": "string" },
+              "description": "Đúng 4 phương án lựa chọn.",
+              "minItems": 4,
+              "maxItems": 4
+            },
+            "answer_index": { "type": "integer", "description": "Vị trí đáp án đúng (1, 2, 3, hoặc 4)." },
+            "explanation_data": hsk4ExplanationItemSchema
+          },
+          "required": ["script", "options", "answer_index", "explanation_data"]
+        },
+        "minItems": 5,
+        "maxItems": 5
+      }
+    },
+    "required": ["questions"]
+  };
+
+  const responseSchema19 = {
+    "type": "object",
+    "properties": {
+      "questions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "statement": { "type": "string", "description": "Câu tiếng Trung cần phán đoán." },
+            "is_correct": { "type": "integer", "description": "1 là Đúng, 0 là Sai." },
+            "corrected_sentence": { "type": "string", "description": "Nếu sai thì ghi câu đã sửa đúng, nếu đúng thì để chuỗi rỗng." },
+            "grammar_index": { "type": "integer", "description": "Số thứ tự điểm ngữ pháp tra cứu từ PDF." },
+            "explanation_data": hsk4ExplanationItemSchema
+          },
+          "required": ["statement", "is_correct", "grammar_index", "explanation_data"]
+        },
+        "minItems": 5,
+        "maxItems": 5
+      }
+    },
+    "required": ["questions"]
+  };
+
+  const responseSchema20 = {
+    "type": "object",
+    "properties": {
+      "questions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "scrambled_elements": { "type": "string", "description": "Chuỗi từ bị xáo trộn ngăn cách bằng dấu chấm phẩy (;). Có 1 thành phần là dấu kết thúc câu (。 hoặc ? hoặc !)." },
+            "correct_order": { "type": "integer", "description": "Chuỗi số thứ tự đúng liền nhau (VD: 315246)." },
+            "full_sentence": { "type": "string", "description": "Câu hoàn chỉnh sau khi sắp xếp." },
+            "grammar_index": { "type": "integer", "description": "Số thứ tự điểm ngữ pháp tra cứu từ PDF." },
+            "explanation_data": hsk4ExplanationItemSchema
+          },
+          "required": ["scrambled_elements", "correct_order", "full_sentence", "grammar_index", "explanation_data"]
+        },
+        "minItems": 5,
+        "maxItems": 5
+      }
+    },
+    "required": ["questions"]
+  };
+
+  const responseSchema21 = {
+    "type": "object",
+    "properties": {
+      "questions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "target_word": { "type": "string", "description": "Từ vựng ngữ pháp cần điền (VD: 不仅)." },
+            "sentence_with_blanks": { "type": "string", "description": "Câu có chứa 4 khoảng trống đánh dấu A, B, C, D (VD: 他______(A) 学习努力，______(B) 而且工作也很认真……)." },
+            "answer_index": { "type": "integer", "description": "Vị trí đúng (1 cho A, 2 cho B, 3 cho C, 4 cho D)." },
+            "full_sentence": { "type": "string", "description": "Câu gốc đã thay thế khoảng trống đúng bằng target_word và xóa 3 khoảng trống còn lại." },
+            "grammar_index": { "type": "integer", "description": "Số thứ tự điểm ngữ pháp tra cứu từ PDF." },
+            "explanation_data": hsk4ExplanationItemSchema
+          },
+          "required": ["target_word", "sentence_with_blanks", "answer_index", "full_sentence", "grammar_index", "explanation_data"]
+        },
+        "minItems": 5,
+        "maxItems": 5
+      }
+    },
+    "required": ["questions"]
+  };
+
   // Cập nhật switch case trong hàm callGeminiWithSchema
   switch (number) {
     case 1: schema = responseSchema; break;
@@ -482,6 +693,11 @@ function callGeminiWithSchema(prompt, number, pdfBlobs = null, jwtToken = null) 
     case 14: schema = responseSchema14; break;
     case 15: schema = responseSchema15; break;
     case 16: schema = responseSchema16; break;
+    case 17: schema = responseSchema17; break;
+    case 18: schema = responseSchema18; break;
+    case 19: schema = responseSchema19; break;
+    case 20: schema = responseSchema20; break;
+    case 21: schema = responseSchema21; break;
   }
 
   if (!schema) {

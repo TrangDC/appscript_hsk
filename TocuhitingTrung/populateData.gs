@@ -16,7 +16,9 @@ const PROMPT_COL_PROMPT = 2;   // Column C (index 2 in 0-based array)
 const TOC_PDF_LINKS = {
   HSK1: "https://drive.google.com/file/d/1KNWX7-HFRTQL-DRBUnGKWknsHJhxTrZm/view?usp=sharing",
   HSK2: "https://drive.google.com/file/d/1W3ZlwJT0M_3dmJyGGdvRMxqUzWJZtSxP/view?usp=drive_link",
-  HSK3: "https://drive.google.com/file/d/1ZbBUZ08GT-TXFHK_wre9xqCJh0PLdZgD/view?usp=drive_link"
+  HSK3: "https://drive.google.com/file/d/1ZbBUZ08GT-TXFHK_wre9xqCJh0PLdZgD/view?usp=drive_link",
+  HSK4_Q1: "https://drive.google.com/file/d/1sO-m35GsM9zkN2Fw-sxtMo5AXrhmwf4-/view?usp=sharing",
+  HSK4_Q2: "https://drive.google.com/file/d/1c3vR-Oa2sRYYRRV0qumAk_5ceYr9lab8/view?usp=sharing"
 };
 
 function extractCoreHskLevel_(value) {
@@ -24,20 +26,45 @@ function extractCoreHskLevel_(value) {
     return "";
   }
 
-  var match = value.match(/HSK\s*\d/i);
-  return match ? match[0].replace(/\s+/g, '').toUpperCase() : "";
+  var match = value.match(/HSK\s*(\d)/i);
+  return match ? "HSK" + match[1] : "";
+}
+
+/**
+ * Trích xuất key dùng để tra cứu PDF mục lục.
+ * Hỗ trợ phân biệt các tập/cuốn (ví dụ: HSK4 (3.0) Q1 -> HSK4_Q1).
+ */
+function extractTocKey_(value) {
+  if (!value || typeof value !== 'string') {
+    return "";
+  }
+
+  var hskMatch = value.match(/HSK\s*(\d)/i);
+  if (!hskMatch) {
+    return "";
+  }
+  var baseHsk = "HSK" + hskMatch[1];
+
+  var qMatch = value.match(/Q\s*([12])/i);
+  if (qMatch) {
+    return baseHsk + "_Q" + qMatch[1];
+  }
+
+  return baseHsk;
 }
 
 function getTocPdfLinkForLevel_(hskLevel) {
-  var coreLevel = extractCoreHskLevel_(hskLevel);
-  if (!coreLevel) {
+  var tocKey = extractTocKey_(hskLevel);
+  if (!tocKey) {
     Logger.log("Cảnh báo: Không xác định được cấp HSK để chọn PDF mục lục từ chuỗi '" + hskLevel + "'.");
     return "";
   }
 
-  var tocPdfLink = TOC_PDF_LINKS[coreLevel] || "";
+  var tocPdfLink = TOC_PDF_LINKS[tocKey] || TOC_PDF_LINKS[extractCoreHskLevel_(hskLevel)] || "";
   if (!tocPdfLink) {
-    Logger.log("Cảnh báo: Chưa cấu hình link PDF mục lục cho " + coreLevel + ".");
+    Logger.log("Cảnh báo: Chưa cấu hình link PDF mục lục cho key '" + tocKey + "'.");
+  } else {
+    Logger.log("Đã chọn PDF mục lục với key: " + tocKey);
   }
 
   return tocPdfLink;
@@ -200,17 +227,34 @@ function populateAllSheets(spreadsheetId, wordsInput, nameInput, options) {
       else if (sheetName.includes("Điền chữ Hán thích hợp") && sheetName.includes("(Word)")) {
           populateHSK3_Word_FillChineseChar(sheet, wordsString, specificPrompt, maDVKT, legacyReference);
       }
-      else if (sheetName.includes("Nghe và chọn đáp án đúng") && sheetName.includes("(Word)")) {
+      else if (sheetName.includes("Nghe và chọn đáp án đúng") && sheetName.includes("(Word)") && !sheetName.includes("HSK4")) {
           populateHSK3_Word_ListenSelect(sheet, wordsString, specificPrompt, maDVKT, legacyReference);
       }
       else if (sheetName.includes("Nối câu tạo hội thoại hoàn chỉnh")) {
           populateHSK3_Word_ConnectConversation(sheet, wordsString, specificPrompt, maDVKT, legacyReference);
       }
-      else if (sheetName.includes("Sắp xếp thành câu hoàn chỉnh")) {
+      else if (sheetName.includes("Sắp xếp thành câu hoàn chỉnh") && !sheetName.includes("HSK4")) {
           populateHSK3_Grammar_ArrangeSentences(sheet, wordsString, specificPrompt, pdfBlobs, maDVKT, legacyReference);
       }
-      else if (sheetName.includes("Điền từ vào vị trí")) {
+      else if (sheetName.includes("Điền từ vào vị trí") && !sheetName.includes("HSK4")) {
           populateHSK3_Grammar_FillWordPosition(sheet, wordsString, specificPrompt, pdfBlobs, maDVKT, legacyReference);
+      }
+      // --- CÁC DẠNG MỚI HSK4 ---
+      else if (sheetName.includes("(HSK4) (Word)")) {
+          if (sheetName.includes("Chọn từ cần điền vào chỗ trống")) {
+            populateHSK4_Word_FillInBlank(sheet, wordsString, specificPrompt, maDVKT, legacyReference);
+          } else if (sheetName.includes("Nghe và chọn đáp án đúng")) {
+            populateHSK4_Word_ListenSelect(sheet, wordsString, specificPrompt, maDVKT, legacyReference);
+          }
+      }
+      else if (sheetName.includes("(HSK4) (Grammar)")) {
+          if (sheetName.includes("Phán đoán đúng sai")) {
+            populateHSK4_Grammar_TrueFalse(sheet, wordsString, specificPrompt, pdfBlobs, maDVKT, legacyReference);
+          } else if (sheetName.includes("Sắp xếp thành câu hoàn chỉnh")) {
+            populateHSK4_Grammar_ArrangeSentences(sheet, wordsString, specificPrompt, pdfBlobs, maDVKT, legacyReference);
+          } else if (sheetName.includes("Điền từ vào vị trí")) {
+            populateHSK4_Grammar_FillWordPosition(sheet, wordsString, specificPrompt, pdfBlobs, maDVKT, legacyReference);
+          }
       }
       // --- HSK5 ---
       else if (sheetName.includes("Đọc (Chọn từ cần điền vào chỗ trống)")) {

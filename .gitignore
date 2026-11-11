@@ -1,0 +1,5 @@
+.venv/
+zns_pull/.venv/
+zns_pull/__pycache__/
+zns_pull/zns_pull_config.json
+zns_pull/zns_pull_state.json

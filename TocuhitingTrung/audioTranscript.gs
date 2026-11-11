@@ -2,6 +2,7 @@ const OPENAI_AUDIO_TRANSCRIPT_ENDPOINT = "https://api.openai.com/v1/audio/transc
 const OPENAI_AUDIO_TRANSCRIPT_MODEL = "gpt-transcribe";
 const AUDIO_TRANSCRIPT_CACHE_PREFIX = "legacy_audio_transcript__";
 const AUDIO_TRANSCRIPT_MAX_PROPERTY_LENGTH = 8000;
+const AUDIO_TRANSCRIPT_USE_SCRIPT_PROPERTIES = false;
 
 function buildShortMp3Label_(mp3Url) {
   if (!mp3Url) {
@@ -69,6 +70,11 @@ function getCachedAudioTranscript_(mp3Url) {
     return cachedValue;
   }
 
+  if (!AUDIO_TRANSCRIPT_USE_SCRIPT_PROPERTIES) {
+    Logger.log("[Transcript] Cache miss (không dùng ScriptProperties): " + buildShortMp3Label_(mp3Url));
+    return "";
+  }
+
   var storedValue = PropertiesService.getScriptProperties().getProperty(cacheKey);
   if (storedValue) {
     Logger.log("[Transcript] ScriptProperties hit: " + buildShortMp3Label_(mp3Url));
@@ -89,10 +95,52 @@ function setCachedAudioTranscript_(mp3Url, transcriptText) {
   var cacheKey = buildAudioTranscriptCacheKey_(mp3Url);
   var normalizedText = String(transcriptText).trim();
   CacheService.getScriptCache().put(cacheKey, normalizedText, 21600);
-  if (normalizedText.length <= AUDIO_TRANSCRIPT_MAX_PROPERTY_LENGTH) {
+  if (AUDIO_TRANSCRIPT_USE_SCRIPT_PROPERTIES && normalizedText.length <= AUDIO_TRANSCRIPT_MAX_PROPERTY_LENGTH) {
     PropertiesService.getScriptProperties().setProperty(cacheKey, normalizedText);
   }
   Logger.log("[Transcript] Đã lưu cache transcript: " + buildShortMp3Label_(mp3Url));
+}
+
+function deleteAudioTranscriptCacheProperties(limit) {
+  var scriptProperties = PropertiesService.getScriptProperties();
+  var allProperties = scriptProperties.getProperties();
+  var cacheKeys = Object.keys(allProperties).filter(function(key) {
+    return key.indexOf(AUDIO_TRANSCRIPT_CACHE_PREFIX) === 0;
+  });
+  var maxDelete = typeof limit === "number" && limit > 0 ? Math.floor(limit) : cacheKeys.length;
+  var deletedCount = 0;
+
+  cacheKeys.slice(0, maxDelete).forEach(function(key) {
+    scriptProperties.deleteProperty(key);
+    deletedCount++;
+  });
+
+  CacheService.getScriptCache().removeAll(cacheKeys.slice(0, maxDelete));
+
+  Logger.log("[Transcript] Đã xóa " + deletedCount + " property cache transcript.");
+
+  return {
+    deletedCount: deletedCount,
+    remainingCount: Math.max(cacheKeys.length - deletedCount, 0)
+  };
+}
+
+function deleteAllAudioTranscriptCacheProperties() {
+  return deleteAudioTranscriptCacheProperties();
+}
+
+function countAudioTranscriptCacheProperties() {
+  var allProperties = PropertiesService.getScriptProperties().getProperties();
+  var cacheKeys = Object.keys(allProperties).filter(function(key) {
+    return key.indexOf(AUDIO_TRANSCRIPT_CACHE_PREFIX) === 0;
+  });
+
+  Logger.log("[Transcript] Số property cache transcript hiện có: " + cacheKeys.length);
+
+  return {
+    count: cacheKeys.length,
+    sampleKeys: cacheKeys.slice(0, 10)
+  };
 }
 
 function downloadMp3BlobFromUrl_(mp3Url) {
