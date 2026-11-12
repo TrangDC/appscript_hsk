@@ -27,15 +27,20 @@ YÊU CẦU BẮT BUỘC:
 
 3. HƯỚNG DẪN GIẢI (explanation_data) theo chuẩn 4 mục HSK4:
    - subtitle:
-     + full_hanzi: Cặp thoại hoàn chỉnh đã điền từ đúng.
-     + pinyin: Pinyin đầy đủ cả cặp thoại.
-     + translation: Bản dịch tiếng Việt hoàn chỉnh của cặp thoại.
+     + dialogue_hanzi: Cặp thoại hoàn chỉnh đã điền từ đúng.
+     + target_word: Từ vựng được điền vào chỗ trống (để tô màu làm nổi bật).
+     + translation: Bản dịch tiếng Việt hoàn chỉnh của cặp thoại (in nghiêng).
+     (TUYỆT ĐỐI KHÔNG CÓ PINYIN ở Mục 1 này).
    - detailed_explanation:
-     + keywords: Danh sách từ khóa trong cặp thoại (word, pinyin, pos, meaning).
-     + content_comparison: Giải thích ngắn gọn, đủ ý vì sao chọn từ đó điền vào chỗ trống.
-     + correct_answer_text: Ghi rõ nhãn và từ, ví dụ "D. 印象".
-   - supplementary_vocab: 2 - 4 từ vựng mới liên quan bài học (word, pinyin, meaning).
-   - grammar_points: 1 - 2 cấu trúc ngữ pháp xuất hiện trong cặp thoại (structure_name, usage, 2 examples kèm pinyin và dịch nghĩa).
+     + keywords: Mảng các từ khóa (word, pinyin, meaning).
+     + content_comparison: Giải thích ngắn gọn lý do vì sao chọn điền từ đó, ngữ cảnh và sự kết hợp từ.
+     + correct_answer: Chữ cái đáp án đúng (ví dụ: "C.").
+   - supplementary_vocab: Đúng 2 từ vựng mới ngoài đề (word, pinyin, meaning).
+   - grammar_points: 1 cấu trúc ngữ pháp xuất hiện trong cặp thoại:
+     + structure_name: BẮT BUỘC ghi rõ tên cấu trúc (TUYỆT ĐỐI KHÔNG ĐỂ TRỐNG, ví dụ: "适应 + danh từ").
+     + usage: Cách dùng ngắn gọn trọng tâm.
+     + examples: Đúng 2 ví dụ (hanzi, pinyin, meaning).
+     + note: Lưu ý nếu có (không bắt buộc).
 
 Kết quả trả về JSON đúng Schema 17.`;
 }
@@ -43,12 +48,18 @@ Kết quả trả về JSON đúng Schema 17.`;
 function populateHSK4_Word_FillInBlank(sheet, wordsString, specificPrompt, maDVKT, legacyReference) {
   Logger.log("--- BẮT ĐẦU: Xử lý dạng 'Chọn từ cần điền vào chỗ trống (HSK4) (Word)' ---");
 
-  const prompt = (specificPrompt && specificPrompt.trim() !== "")
-    ? specificPrompt
-    : getPrompt_HSK4_Word_FillInBlank(wordsString);
+  const useSpecific = specificPrompt && specificPrompt.indexOf("Schema 17") !== -1;
+  const prompt = useSpecific ? specificPrompt : getPrompt_HSK4_Word_FillInBlank(wordsString);
 
   Logger.log("Gọi AI Schema 17 cho HSK4 Word Fill in Blank...");
-  let responseData = callGeminiWithSchema(prompt, 17);
+  let responseData = null;
+  try {
+    responseData = callGeminiWithSchema(prompt, 17);
+  } catch (apiError) {
+    Logger.log("Lỗi khi gọi AI cho HSK4 Word Fill in Blank: " + apiError.message);
+    sheet.getRange(2, 5).setValue("Lỗi gọi AI: " + apiError.message);
+    return;
+  }
 
   if (!responseData || !responseData.hoc_lieu || !responseData.questions) {
     Logger.log("Lỗi: Không nhận được dữ liệu hợp lệ từ AI cho HSK4 Word Fill in Blank.");
@@ -105,14 +116,14 @@ function populateHSK4_Word_FillInBlank(sheet, wordsString, specificPrompt, maDVK
       var richTextData = {
         subtitleHeader: "1. Tạm dịch",
         showHanziLabel: true,
-        hanziContent: subtitle.full_hanzi || "",
-        highlightWord: q.correct_word || "",
+        hanziContent: subtitle.dialogue_hanzi || subtitle.full_hanzi || "",
+        highlightWord: subtitle.target_word || q.correct_word || "",
         pinyinContent: subtitle.pinyin || "",
         showTranslationLabel: true,
         translationContent: subtitle.translation || "",
         keywords: detailedExp.keywords || [],
         contentComparison: detailedExp.content_comparison || "",
-        correctAnswerText: detailedExp.correct_answer_text || (q.correct_label + ". " + (q.correct_word || "")),
+        correctAnswerText: detailedExp.correct_answer || detailedExp.correct_answer_text || (q.correct_label + ". " + (q.correct_word || "")),
         supplementaryVocab: expData.supplementary_vocab || [],
         grammarPoints: expData.grammar_points || []
       };

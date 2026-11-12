@@ -24,15 +24,21 @@ QUY TRÌNH THỰC HIỆN:
    - Điền số thứ tự của điểm ngữ pháp vào trường grammar_index (chỉ điền 1 số nguyên như 1, 2, 3).
 3. HƯỚNG DẪN GIẢI (explanation_data) theo chuẩn 4 mục HSK4:
    - subtitle:
-     + full_hanzi: Câu tiếng Trung hoàn chỉnh sau khi sắp xếp đúng.
-     + pinyin: Pinyin của câu hoàn chỉnh.
-     + translation: Bản dịch tiếng Việt của câu hoàn chỉnh.
+     + full_sentence_hanzi: Câu tiếng Trung hoàn chỉnh sau khi sắp xếp đúng.
+     + translation: Bản dịch tiếng Việt của câu hoàn chỉnh (in nghiêng).
+     (TUYỆT ĐỐI KHÔNG CÓ PINYIN ở Mục 1 Tạm dịch này).
    - detailed_explanation:
-     + keywords: Danh sách từ vựng trong câu (word, pinyin, pos, meaning).
-     + content_comparison: Phân tích chi tiết quy tắc ngữ pháp, vai trò của từng thành phần (chủ ngữ, vị ngữ, liên từ, trạng ngữ, trợ từ...) để giải thích logic sắp xếp câu.
-     + correct_answer_text: Câu tiếng Trung hoàn chỉnh sau khi sắp xếp.
+     + keywords: Mảng các từ vựng/ngữ pháp quan trọng trong câu (word, pinyin, meaning).
+     + content_comparison: Phân tích chi tiết quy tắc ngữ pháp và trật tự các thành phần câu (vế điều kiện, vế kết quả, chủ ngữ, trạng ngữ, động từ, tân ngữ...).
+       QUY TẮC BẮT BUỘC: Khi dẫn chứng các từ/cụm từ tiếng Hán thì đặt trong ngoặc kép "", và ngay sau đó phần dịch nghĩa tiếng Việt tương ứng BẮT BUỘC phải đặt trong dấu ngoặc đơn (...) để hệ thống tự động in nghiêng.
+       Ví dụ: liên từ "要是" (nếu) kết hợp với chủ ngữ "你" (bạn), tiếp theo là cụm giới từ "根据自己的表现" (dựa vào biểu hiện của bản thân)...
+     + correct_answer: Câu tiếng Trung hoàn chỉnh sau khi sắp xếp đúng.
    - supplementary_vocab: 2 - 4 từ vựng mới liên quan (word, pinyin, meaning).
-   - grammar_points: Cấu trúc ngữ pháp trọng điểm được sử dụng (structure_name, usage, 2 ví dụ mới).
+   - grammar_points: Cấu trúc ngữ pháp trọng điểm được sử dụng:
+     + structure_name: BẮT BUỘC ghi rõ tên cấu trúc ngữ pháp (TUYỆT ĐỐI KHÔNG ĐỂ TRỐNG).
+     + usage: Cách dùng ngắn gọn trọng tâm.
+     + examples: Đúng 2 ví dụ mới (hanzi, pinyin, meaning).
+     + note: Lưu ý nếu có (không bắt buộc).
 
 Kết quả trả về JSON đúng Schema 20.`;
 }
@@ -49,7 +55,14 @@ function populateHSK4_Grammar_ArrangeSentences(sheet, wordsString, specificPromp
     : getPrompt_HSK4_Grammar_ArrangeSentences(wordsString, lessonNumber);
 
   Logger.log("Gọi AI Schema 20 cho HSK4 Grammar Arrange Sentences...");
-  let responseData = callGeminiWithSchema(prompt, 20, pdfBlobs);
+  let responseData = null;
+  try {
+    responseData = callGeminiWithSchema(prompt, 20, pdfBlobs);
+  } catch (apiError) {
+    Logger.log("Lỗi khi gọi AI cho HSK4 Grammar Arrange Sentences: " + apiError.message);
+    sheet.getRange(2, 5).setValue("Lỗi gọi AI: " + apiError.message);
+    return;
+  }
 
   if (!responseData || !responseData.questions) {
     Logger.log("Lỗi: Không nhận được dữ liệu hợp lệ từ AI cho HSK4 Grammar Arrange Sentences.");
@@ -97,14 +110,14 @@ function populateHSK4_Grammar_ArrangeSentences(sheet, wordsString, specificPromp
       var richTextData = {
         subtitleHeader: "1. Tạm dịch",
         showHanziLabel: true,
-        hanziContent: subtitle.full_hanzi || q.full_sentence,
+        hanziContent: subtitle.full_sentence_hanzi || subtitle.full_hanzi || q.full_sentence,
         highlightWord: "",
-        pinyinContent: subtitle.pinyin || "",
         showTranslationLabel: true,
         translationContent: subtitle.translation || "",
         keywords: detailedExp.keywords || [],
         contentComparison: detailedExp.content_comparison || "",
-        correctAnswerText: detailedExp.correct_answer_text || q.full_sentence,
+        italicizeParenthesesInComparison: true, // In nghiêng phần dịch nghĩa trong ngoặc (...)
+        correctAnswerText: detailedExp.correct_answer || detailedExp.correct_answer_text || q.full_sentence,
         supplementaryVocab: expData.supplementary_vocab || [],
         grammarPoints: expData.grammar_points || []
       };

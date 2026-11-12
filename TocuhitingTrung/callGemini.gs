@@ -159,15 +159,19 @@ function normalizeOpenAIJsonSchema_(schemaNode) {
   return normalizedNode;
 }
 
-function buildOpenAIPayload_(prompt, jsonSchema, pdfBlobs) {
+function buildOpenAIPayload_(prompt, jsonSchema, pdfBlobs, serviceTier) {
   const payload = {
     model: OPENAI_MODEL_NAME,
-    service_tier: OPENAI_SERVICE_TIER,
     input: [{
       role: "user",
       content: buildOpenAIInputContent_(prompt, pdfBlobs)
     }]
   };
+
+  // Nếu có serviceTier thì gắn vào (ví dụ "flex"), nếu null/undefined thì dùng standard mặc định
+  if (serviceTier) {
+    payload.service_tier = serviceTier;
+  }
 
   if (jsonSchema) {
     payload.text = {
@@ -190,16 +194,18 @@ function callOpenAIWithOptionalSchema_(prompt, jsonSchema, pdfBlobs, jwtToken) {
   }
 
   let lastError = null;
+  let currentServiceTier = OPENAI_SERVICE_TIER; // Mặc định thử "flex"
+  const maxAttempts = 3; // Cho phép thử tối đa 3 lần (đặc biệt khi fallback từ flex sang standard)
 
-  for (let attempt = 0; attempt < OPENAI_MAX_RETRIES_PER_KEY; attempt++) {
-    Logger.log("-> Đang thử gọi OpenAI với JWT đã decode, lần " + (attempt + 1) + "...");
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    Logger.log("-> Đang thử gọi OpenAI (tier: " + (currentServiceTier || "standard") + "), lần " + (attempt + 1) + "...");
 
     try {
       if (attempt > 0) {
         Utilities.sleep(OPENAI_RETRY_WAIT_MS);
       }
 
-      const payload = buildOpenAIPayload_(prompt, jsonSchema, pdfBlobs);
+      const payload = buildOpenAIPayload_(prompt, jsonSchema, pdfBlobs, currentServiceTier);
       const response = UrlFetchApp.fetch(OPENAI_API_ENDPOINT, {
         method: "post",
         contentType: "application/json",
@@ -244,6 +250,15 @@ function callOpenAIWithOptionalSchema_(prompt, jsonSchema, pdfBlobs, jwtToken) {
           };
           continue;
         }
+      }
+
+      // Xử lý fallback khi flex_unavailable
+      const errCode = (responseObject && responseObject.error && responseObject.error.code) || "";
+      const errMsg = (responseObject && responseObject.error && responseObject.error.message) || "";
+      if (errCode === "flex_unavailable" || errMsg.indexOf("Flex processing is temporarily unavailable") !== -1) {
+        Logger.log("⚠️ Phát hiện flex_unavailable! Tự động chuyển sang standard processing và thử lại ngay...");
+        currentServiceTier = null; // Bỏ service_tier để chạy standard processing
+        continue;
       }
 
       const structuredError = responseObject.error ? JSON.stringify(responseObject.error) : rawResponseText;

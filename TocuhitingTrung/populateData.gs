@@ -180,7 +180,8 @@ function populateAllSheets(spreadsheetId, wordsInput, nameInput, options) {
       // Get the specific prompt for this sheet type from the map
       const specificPrompt = prompts ? (prompts.get(sheetName) || "") : ""; // Get prompt or empty string if not found or map is null
       
-      // Use string matching (includes) to route to the correct handler function
+      try {
+        // Use string matching (includes) to route to the correct handler function
       // This avoids hardcoding the exact level like "HSK1" in the case strings.
       // Dùng hàm includes để bắt các dạng bài dùng chung giữa HSK1, HSK2
       if (sheetName.includes("Chọn từ cần điền vào chỗ trống (HL)")) {
@@ -274,6 +275,12 @@ function populateAllSheets(spreadsheetId, wordsInput, nameInput, options) {
       }
       else {
           Logger.log("  -> No specific population logic defined for this sheet: " + sheetName);
+      }
+      } catch (sheetErr) {
+        Logger.log("Lỗi khi xử lý sheet '" + sheetName + "': " + sheetErr.message + "\n" + sheetErr.stack);
+        try {
+          sheet.getRange(2, 5).setValue("Lỗi xử lý: " + sheetErr.message);
+        } catch (ignore) {}
       }
       
       // Áp dụng định dạng độ rộng cột

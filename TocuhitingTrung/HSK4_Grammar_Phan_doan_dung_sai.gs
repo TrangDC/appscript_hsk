@@ -23,15 +23,19 @@ QUY TRÌNH THỰC HIỆN:
    - Nếu câu Sai (is_correct = 0), cung cấp câu đã sửa chuẩn vào corrected_sentence; nếu Đúng thì để chuỗi rỗng.
 3. HƯỚNG DẪN GIẢI (explanation_data) theo chuẩn 4 mục HSK4:
    - subtitle:
-     + full_hanzi: Câu tiếng Trung cần phán đoán.
-     + pinyin: Pinyin của câu.
-     + translation: Bản dịch tiếng Việt chuẩn xác (nếu câu sai thì dịch câu đúng sau khi sửa).
+     + statement_hanzi: Câu tiếng Trung cần phán đoán.
+     + translation: Bản dịch tiếng Việt của câu (in nghiêng).
+     (TUYỆT ĐỐI KHÔNG CÓ PINYIN ở Mục 1 Tạm dịch này).
    - detailed_explanation:
-     + keywords: Danh sách từ vựng trong câu (word, pinyin, pos, meaning).
-     + content_comparison: Phân tích chi tiết quy tắc ngữ pháp, giải thích rõ ràng tại sao đúng hoặc tại sao sai (nêu cách sửa).
-     + correct_answer_text: Ghi rõ "Đúng" hoặc "Sai".
+     + keywords: Mảng các từ vựng/ngữ pháp quan trọng trong câu (word, pinyin, meaning).
+     + content_comparison: Phân tích chi tiết quy tắc ngữ pháp, giải thích rõ ràng tại sao đúng hoặc tại sao sai (nêu cách sửa cụ thể nếu sai).
+     + correct_answer: Ghi rõ "Đúng." hoặc "Sai.".
    - supplementary_vocab: 2 - 4 từ vựng mới liên quan (word, pinyin, meaning).
-   - grammar_points: Cấu trúc ngữ pháp trọng điểm của câu (structure_name, usage, 2 ví dụ mới kèm pinyin và dịch nghĩa).
+   - grammar_points: Cấu trúc ngữ pháp trọng điểm của câu:
+     + structure_name: BẮT BUỘC ghi rõ tên cấu trúc ngữ pháp (TUYỆT ĐỐI KHÔNG ĐỂ TRỐNG).
+     + usage: Cách dùng ngắn gọn trọng tâm.
+     + examples: Đúng 2 ví dụ mới (hanzi, pinyin, meaning).
+     + note: Lưu ý nếu có (không bắt buộc).
 
 Kết quả trả về JSON đúng Schema 19.`;
 }
@@ -43,12 +47,18 @@ function populateHSK4_Grammar_TrueFalse(sheet, wordsString, specificPrompt, pdfB
   var lessonMatch = ssName.match(/HSK\d+.*?\s*-\s*(\d+)/);
   var lessonNumber = lessonMatch ? lessonMatch[1] : "1";
 
-  const prompt = (specificPrompt && specificPrompt.trim() !== "")
-    ? specificPrompt
-    : getPrompt_HSK4_Grammar_TrueFalse(wordsString, lessonNumber);
+  const useSpecific = specificPrompt && specificPrompt.indexOf("Schema 19") !== -1;
+  const prompt = useSpecific ? specificPrompt : getPrompt_HSK4_Grammar_TrueFalse(wordsString, lessonNumber);
 
   Logger.log("Gọi AI Schema 19 cho HSK4 Grammar True/False...");
-  let responseData = callGeminiWithSchema(prompt, 19, pdfBlobs);
+  let responseData = null;
+  try {
+    responseData = callGeminiWithSchema(prompt, 19, pdfBlobs);
+  } catch (apiError) {
+    Logger.log("Lỗi khi gọi AI cho HSK4 Grammar True/False: " + apiError.message);
+    sheet.getRange(2, 5).setValue("Lỗi gọi AI: " + apiError.message);
+    return;
+  }
 
   if (!responseData || !responseData.questions) {
     Logger.log("Lỗi: Không nhận được dữ liệu hợp lệ từ AI cho HSK4 Grammar True/False.");
@@ -96,14 +106,14 @@ function populateHSK4_Grammar_TrueFalse(sheet, wordsString, specificPrompt, pdfB
       var richTextData = {
         subtitleHeader: "1. Tạm dịch",
         showHanziLabel: true,
-        hanziContent: subtitle.full_hanzi || q.statement,
+        hanziContent: subtitle.statement_hanzi || subtitle.full_hanzi || q.statement,
         highlightWord: "",
         pinyinContent: subtitle.pinyin || "",
         showTranslationLabel: true,
         translationContent: subtitle.translation || "",
         keywords: detailedExp.keywords || [],
         contentComparison: detailedExp.content_comparison || "",
-        correctAnswerText: detailedExp.correct_answer_text || (q.is_correct === 1 ? "Đúng" : "Sai"),
+        correctAnswerText: detailedExp.correct_answer || detailedExp.correct_answer_text || (q.is_correct === 1 ? "Đúng" : "Sai"),
         supplementaryVocab: expData.supplementary_vocab || [],
         grammarPoints: expData.grammar_points || []
       };

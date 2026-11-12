@@ -7,7 +7,7 @@ const TARGET_LISTENING_SHEET_PATTERNS = [
   /^nghe và điền từ vào chỗ trống \(hsk[12]\)$/,
   /^nghe và chọn đáp án đúng \(hsk[12]\)$/,
   /^nghe và chọn đáp án đúng \(grammar\) \(hsk[12]\)$/,
-  /^nghe và chọn đáp án đúng \(hsk3\) \(word\)$/
+  /^nghe và chọn đáp án đúng \(hsk[34]\) \(word\)$/
 ];
 
 // Cấu hình mã giọng Chirp 3 HD theo từng vai đọc

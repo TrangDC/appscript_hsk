@@ -49,7 +49,26 @@ function buildHsk4RichTextExplanation_(data) {
     }
   }
 
+  function appendTextWithParenthesesItalic(rawText) {
+    if (!rawText) return;
+    var str = String(rawText);
+    var regex = /(\([^\)]+\)|（[^）]+）)/g;
+    var lastIdx = 0;
+    var match;
+    while ((match = regex.exec(str)) !== null) {
+      if (match.index > lastIdx) {
+        appendText(str.substring(lastIdx, match.index));
+      }
+      appendText(match[0], italicStyle);
+      lastIdx = regex.lastIndex;
+    }
+    if (lastIdx < str.length) {
+      appendText(str.substring(lastIdx));
+    }
+  }
+
   // --- MỤC 1: PHỤ ĐỀ / TẠM DỊCH ---
+  // Theo quy chuẩn mới: LOẠI BỎ hoàn toàn Pinyin ở Mục 1
   var subHeader = data.subtitleHeader || "1. Tạm dịch";
   appendText(subHeader + "\n\n", boldStyle);
 
@@ -63,13 +82,6 @@ function buildHsk4RichTextExplanation_(data) {
   }
   appendText("\n\n");
 
-  if (data.pinyinContent && String(data.pinyinContent).trim() !== "") {
-    if (data.showPinyinLabel) {
-      appendText("Pinyin:\n", boldStyle);
-    }
-    appendText(String(data.pinyinContent).trim() + "\n\n");
-  }
-
   if (data.showTranslationLabel !== false) {
     appendText("Nghĩa tiếng Việt:\n", boldStyle);
   }
@@ -81,14 +93,24 @@ function buildHsk4RichTextExplanation_(data) {
 
   // 2.1 Từ khóa
   appendText("- Từ khóa:\n", boldStyle);
-  if (Array.isArray(data.keywords) && data.keywords.length > 0) {
+  if (data.keyword && typeof data.keyword === 'object') {
+    var kwLine = data.keyword.word + " /" + (data.keyword.pinyin || "") + "/";
+    if (data.keyword.pos) {
+      kwLine += " (" + data.keyword.pos + ")";
+    }
+    kwLine += ": ";
+    appendText(kwLine);
+    appendText((data.keyword.meaning || "").trim(), italicStyle);
+    appendText("\n");
+  } else if (Array.isArray(data.keywords) && data.keywords.length > 0) {
     data.keywords.forEach(function(kw) {
-      var kwLine = kw.word + " /" + kw.pinyin + "/: ";
+      var kwLine = kw.word + " /" + kw.pinyin + "/";
       if (kw.pos) {
-        kwLine = kw.word + " /" + kw.pinyin + "/ (" + kw.pos + "): ";
+        kwLine += " (" + kw.pos + ")";
       }
+      kwLine += ": ";
       appendText(kwLine);
-      appendText(kw.meaning || "", italicStyle);
+      appendText((kw.meaning || "").trim(), italicStyle);
       appendText("\n");
     });
   } else if (typeof data.keywords === 'string' && data.keywords.trim() !== "") {
@@ -98,7 +120,22 @@ function buildHsk4RichTextExplanation_(data) {
 
   // 2.2 Đối chiếu nội dung
   appendText("- Đối chiếu nội dung:\n", boldStyle);
-  appendText((data.contentComparison || "Đang cập nhật phân tích.").trim() + "\n\n");
+  if (data.positionsAnalysis && typeof data.positionsAnalysis === 'object') {
+    var pA = data.positionsAnalysis.analysis_A ? "Vị trí A: " + data.positionsAnalysis.analysis_A : "";
+    var pB = data.positionsAnalysis.analysis_B ? "Vị trí B: " + data.positionsAnalysis.analysis_B : "";
+    var pC = data.positionsAnalysis.analysis_C ? "Vị trí C: " + data.positionsAnalysis.analysis_C : "";
+    var pD = data.positionsAnalysis.analysis_D ? "Vị trí D: " + data.positionsAnalysis.analysis_D : "";
+    var posLines = [pA, pB, pC, pD].filter(function(l) { return !!l; }).join("\n");
+    appendText(posLines + "\n\n");
+  } else {
+    var comparisonText = (data.contentComparison || "Đang cập nhật phân tích.").trim();
+    if (data.italicizeParenthesesInComparison) {
+      appendTextWithParenthesesItalic(comparisonText);
+    } else {
+      appendText(comparisonText);
+    }
+    appendText("\n\n");
+  }
 
   // 2.3 Đáp án đúng
   var ansStr = "- Đáp án đúng: " + (data.correctAnswerText || "");
@@ -122,7 +159,8 @@ function buildHsk4RichTextExplanation_(data) {
   if (Array.isArray(data.grammarPoints) && data.grammarPoints.length > 0) {
     data.grammarPoints.forEach(function(gp, gIndex) {
       var structIdx = gp.structureIndex || (gIndex + 1);
-      appendText("Cấu trúc " + structIdx + ": " + (gp.structureName || "") + "\n", boldStyle);
+      var sName = (gp.structureName || "").toString().trim();
+      appendText("Cấu trúc " + structIdx + ": " + sName + "\n", boldStyle);
       appendText("Cách dùng: ", boldStyle);
       appendText((gp.usage || "").trim() + "\n\n");
 
@@ -134,9 +172,10 @@ function buildHsk4RichTextExplanation_(data) {
           appendText("\n");
         });
       }
-      if (gp.note && String(gp.note).trim() !== "") {
+      var noteText = (gp.note || "").toString().trim();
+      if (noteText !== "" && !/^(không|không có|none|null|n\/a)$/i.test(noteText)) {
         appendText("\nLưu ý: ", boldStyle);
-        appendText(String(gp.note).trim() + "\n");
+        appendText(noteText + "\n");
       }
       appendText("\n");
     });

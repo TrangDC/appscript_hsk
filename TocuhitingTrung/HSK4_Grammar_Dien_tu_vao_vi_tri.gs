@@ -26,15 +26,20 @@ QUY TẮC XỬ LÝ BẮT BUỘC:
      + grammar_index: Số thứ tự điểm ngữ pháp tra cứu từ PDF (chỉ điền 1 số nguyên như 1, 2, 3).
 3. HƯỚNG DẪN GIẢI (explanation_data) theo chuẩn 4 mục HSK4:
    - subtitle:
-     + full_hanzi: Câu tiếng Trung hoàn chỉnh (đã điền từ vào vị trí đúng).
-     + pinyin: Pinyin của câu hoàn chỉnh.
-     + translation: Bản dịch tiếng Việt hoàn chỉnh của câu.
+     + full_sentence_hanzi: Câu tiếng Trung hoàn chỉnh (đã điền từ vào vị trí đúng).
+     + target_word: Từ vựng được điền vào vị trí đúng (để tô màu nổi bật).
+     + translation: Bản dịch tiếng Việt hoàn chỉnh của câu (in nghiêng).
+     (TUYỆT ĐỐI KHÔNG CÓ PINYIN ở Mục 1 Tạm dịch này).
    - detailed_explanation:
-     + keywords: Danh sách từ khóa (word, pinyin, pos, meaning).
-     + content_comparison: Phân tích cụ thể từng vị trí A, B, C, D (giải thích tại sao vị trí này phù hợp hoặc không phù hợp với cấu trúc ngữ pháp).
-     + correct_answer_text: Chỉ ghi chữ cái vị trí đúng (VD: "A" hoặc "B" hoặc "C" hoặc "D").
-   - supplementary_vocab: Đúng 4 từ/cụm từ mới liên quan chủ điểm (word, pinyin, meaning).
-   - grammar_points: Cấu trúc ngữ pháp trọng điểm của câu (structure_name, usage, 2 ví dụ mới kèm pinyin và dịch nghĩa).
+     + keyword: Thông tin từ cần điền (word, pinyin, pos, meaning).
+     + positions_analysis: Phân tích chi tiết 4 vị trí A, B, C, D (analysis_A, analysis_B, analysis_C, analysis_D - giải thích tại sao vị trí này phù hợp hoặc không phù hợp với ngữ pháp).
+     + correct_answer: Chỉ ghi chữ cái vị trí đúng (VD: "A" hoặc "B" hoặc "C" hoặc "D").
+   - supplementary_vocab: Đúng 4 từ/cụm từ mới liên quan bài học (word, pinyin, meaning).
+   - grammar_points: Cấu trúc ngữ pháp trọng điểm của câu:
+     + structure_name: BẮT BUỘC ghi rõ tên cấu trúc ngữ pháp (TUYỆT ĐỐI KHÔNG ĐỂ TRỐNG, ví dụ: "另外 + danh từ/phân câu").
+     + usage: Cách dùng ngắn gọn trọng tâm.
+     + examples: Đúng 2 ví dụ mới (hanzi, pinyin, meaning).
+     + note: Lưu ý nếu có (không bắt buộc).
 
 Kết quả trả về JSON đúng Schema 21.`;
 }
@@ -51,7 +56,14 @@ function populateHSK4_Grammar_FillWordPosition(sheet, wordsString, specificPromp
     : getPrompt_HSK4_Grammar_FillWordPosition(wordsString, lessonNumber);
 
   Logger.log("Gọi AI Schema 21 cho HSK4 Grammar Fill Word Position...");
-  let responseData = callGeminiWithSchema(prompt, 21, pdfBlobs);
+  let responseData = null;
+  try {
+    responseData = callGeminiWithSchema(prompt, 21, pdfBlobs);
+  } catch (apiError) {
+    Logger.log("Lỗi khi gọi AI cho HSK4 Grammar Fill Word Position: " + apiError.message);
+    sheet.getRange(2, 5).setValue("Lỗi gọi AI: " + apiError.message);
+    return;
+  }
 
   if (!responseData || !responseData.questions) {
     Logger.log("Lỗi: Không nhận được dữ liệu hợp lệ từ AI cho HSK4 Grammar Fill Word Position.");
@@ -103,16 +115,17 @@ function populateHSK4_Grammar_FillWordPosition(sheet, wordsString, specificPromp
       var correctLabel = labelMap[q.answer_index] || String(q.answer_index || "");
 
       var richTextData = {
-        subtitleHeader: "1. Phụ đề",
+        subtitleHeader: "1. Tạm dịch",
         showHanziLabel: true,
-        hanziContent: subtitle.full_hanzi || q.full_sentence,
-        highlightWord: q.target_word || "", // Tô màu xanh lá cây #399a1e cho từ cần điền
-        pinyinContent: subtitle.pinyin || "",
+        hanziContent: subtitle.full_sentence_hanzi || subtitle.full_hanzi || q.full_sentence,
+        highlightWord: subtitle.target_word || q.target_word || "", // Tô màu xanh lá cây #399a1e cho từ cần điền
         showTranslationLabel: true,
         translationContent: subtitle.translation || "",
+        keyword: detailedExp.keyword || null,
         keywords: detailedExp.keywords || [],
+        positionsAnalysis: detailedExp.positions_analysis || null,
         contentComparison: detailedExp.content_comparison || "",
-        correctAnswerText: detailedExp.correct_answer_text || correctLabel,
+        correctAnswerText: detailedExp.correct_answer || detailedExp.correct_answer_text || correctLabel,
         supplementaryVocab: expData.supplementary_vocab || [],
         grammarPoints: expData.grammar_points || []
       };

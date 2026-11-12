@@ -464,17 +464,18 @@ function callGeminiWithSchema(prompt, number, pdfBlobs = null, jwtToken = null) 
     "required": ["questions"]
   };
 
-  const hsk4ExplanationItemSchema = {
+  // 1. Schema HDG cho Dạng 1 Từ vựng: Điền từ Dropdown
+  const hsk4WordFillInBlankExpSchema = {
     "type": "object",
     "properties": {
       "subtitle": {
         "type": "object",
         "properties": {
-          "full_hanzi": { "type": "string", "description": "Câu hoặc đoạn chữ Hán hoàn chỉnh đã điền đáp án." },
-          "pinyin": { "type": "string", "description": "Phiên âm pinyin của toàn bộ câu/đoạn." },
-          "translation": { "type": "string", "description": "Bản dịch tiếng Việt hoàn chỉnh." }
+          "dialogue_hanzi": { "type": "string", "description": "Cặp thoại hoàn chỉnh A: ...\\nB: ... (đã điền từ đúng)." },
+          "target_word": { "type": "string", "description": "Từ vựng được chọn điền vào chỗ trống." },
+          "translation": { "type": "string", "description": "Bản dịch tiếng Việt hoàn chỉnh của cặp thoại." }
         },
-        "required": ["full_hanzi", "translation"]
+        "required": ["dialogue_hanzi", "target_word", "translation"]
       },
       "detailed_explanation": {
         "type": "object",
@@ -486,16 +487,15 @@ function callGeminiWithSchema(prompt, number, pdfBlobs = null, jwtToken = null) 
               "properties": {
                 "word": { "type": "string" },
                 "pinyin": { "type": "string" },
-                "pos": { "type": "string", "description": "Từ loại (danh từ, động từ, phó từ...)" },
                 "meaning": { "type": "string" }
               },
               "required": ["word", "pinyin", "meaning"]
             }
           },
-          "content_comparison": { "type": "string", "description": "Phân tích nội dung chi tiết lý do chọn đáp án." },
-          "correct_answer_text": { "type": "string", "description": "Nội dung đáp án đúng (VD: 'A' hoặc 'D. 印象' hoặc 'Đúng')." }
+          "content_comparison": { "type": "string", "description": "Giải thích ngắn gọn, đủ ý vì sao lại chọn điền từ đó." },
+          "correct_answer": { "type": "string", "description": "Gồm chữ cái và từ đúng, ví dụ: 'D. 印象'." }
         },
-        "required": ["keywords", "content_comparison", "correct_answer_text"]
+        "required": ["keywords", "content_comparison", "correct_answer"]
       },
       "supplementary_vocab": {
         "type": "array",
@@ -508,16 +508,16 @@ function callGeminiWithSchema(prompt, number, pdfBlobs = null, jwtToken = null) 
           },
           "required": ["word", "pinyin", "meaning"]
         },
-        "minItems": 2,
-        "maxItems": 4
+        "minItems": 1,
+        "maxItems": 3
       },
       "grammar_points": {
         "type": "array",
         "items": {
           "type": "object",
           "properties": {
-            "structure_name": { "type": "string", "description": "Tên cấu trúc ngữ pháp (VD: '不仅……而且……')." },
-            "usage": { "type": "string", "description": "Giải thích ngắn gọn ý nghĩa và cách dùng." },
+            "structure_name": { "type": "string", "description": "Tên cấu trúc ngữ pháp bắt buộc, KHÔNG ĐƯỢC để trống (ví dụ: '根据 + danh từ/cụm danh từ + động từ' hoặc '不仅……而且……')." },
+            "usage": { "type": "string", "description": "Ngắn gọn trọng tâm cách dùng." },
             "examples": {
               "type": "array",
               "items": {
@@ -532,7 +532,323 @@ function callGeminiWithSchema(prompt, number, pdfBlobs = null, jwtToken = null) 
               "minItems": 2,
               "maxItems": 2
             },
-            "note": { "type": "string", "description": "Lưu ý nếu có (hoặc để trống)." }
+            "note": { "type": "string", "description": "Lưu ý nếu có (tùy chọn, không bắt buộc)." }
+          },
+          "required": ["structure_name", "usage", "examples"]
+        },
+        "minItems": 1
+      }
+    },
+    "required": ["subtitle", "detailed_explanation", "supplementary_vocab", "grammar_points"]
+  };
+
+  // 2. Schema HDG cho Dạng 2 Từ vựng: Nghe và chọn đáp án đúng
+  const hsk4WordListenExpSchema = {
+    "type": "object",
+    "properties": {
+      "subtitle": {
+        "type": "object",
+        "properties": {
+          "full_hanzi_script": { "type": "string", "description": "Nội dung đoạn thoại 4 lượt lời + câu hỏi 问: + 4 phương án A, B, C, D bằng chữ Hán." },
+          "full_vietnamese_script": { "type": "string", "description": "Bản dịch tiếng Việt của toàn bộ đoạn thoại (Nam:, Nữ:), câu hỏi và 4 phương án." }
+        },
+        "required": ["full_hanzi_script", "full_vietnamese_script"]
+      },
+      "detailed_explanation": {
+        "type": "object",
+        "properties": {
+          "keywords": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "word": { "type": "string" },
+                "pinyin": { "type": "string" },
+                "meaning": { "type": "string" }
+              },
+              "required": ["word", "pinyin", "meaning"]
+            }
+          },
+          "content_comparison": { "type": "string", "description": "Phân tích rõ lượt lời người đàn ông và người phụ nữ, giải thích lý do chọn đáp án và loại trừ phương án nhiễu." },
+          "correct_answer": { "type": "string", "description": "Gồm chữ cái và nội dung đáp án đúng, ví dụ: 'A. 国际贸易'." }
+        },
+        "required": ["keywords", "content_comparison", "correct_answer"]
+      },
+      "supplementary_vocab": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "word": { "type": "string" },
+            "pinyin": { "type": "string" },
+            "meaning": { "type": "string" }
+          },
+          "required": ["word", "pinyin", "meaning"]
+        },
+        "minItems": 1,
+        "maxItems": 3
+      },
+      "grammar_points": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "structure_name": { "type": "string", "description": "Tên cấu trúc ngữ pháp bắt buộc, KHÔNG ĐƯỢC để trống (ví dụ: '根据 + danh từ', '除了……以外，还……')." },
+            "usage": { "type": "string", "description": "Ngắn gọn trọng tâm cách dùng." },
+            "examples": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "hanzi": { "type": "string" },
+                  "pinyin": { "type": "string" },
+                  "meaning": { "type": "string" }
+                },
+                "required": ["hanzi", "pinyin", "meaning"]
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "note": { "type": "string", "description": "Lưu ý nếu có (tùy chọn, không bắt buộc)." }
+          },
+          "required": ["structure_name", "usage", "examples"]
+        },
+        "minItems": 1
+      }
+    },
+    "required": ["subtitle", "detailed_explanation", "supplementary_vocab", "grammar_points"]
+  };
+
+  // 3. Schema HDG cho Dạng 1 Ngữ pháp: Phán đoán đúng sai
+  const hsk4GrammarTrueFalseExpSchema = {
+    "type": "object",
+    "properties": {
+      "subtitle": {
+        "type": "object",
+        "properties": {
+          "statement_hanzi": { "type": "string", "description": "Câu chữ Hán cần phán đoán." },
+          "translation": { "type": "string", "description": "Bản dịch tiếng Việt của câu." }
+        },
+        "required": ["statement_hanzi", "translation"]
+      },
+      "detailed_explanation": {
+        "type": "object",
+        "properties": {
+          "keywords": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "word": { "type": "string" },
+                "pinyin": { "type": "string" },
+                "meaning": { "type": "string" }
+              },
+              "required": ["word", "pinyin", "meaning"]
+            }
+          },
+          "content_comparison": { "type": "string", "description": "Giải thích ngắn gọn lý do đúng/sai theo ngữ pháp (nêu cách sửa nếu câu sai)." },
+          "correct_answer": { "type": "string", "enum": ["Đúng", "Sai"], "description": "Chỉ ghi 'Đúng' hoặc 'Sai'." }
+        },
+        "required": ["keywords", "content_comparison", "correct_answer"]
+      },
+      "supplementary_vocab": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "word": { "type": "string" },
+            "pinyin": { "type": "string" },
+            "meaning": { "type": "string" }
+          },
+          "required": ["word", "pinyin", "meaning"]
+        },
+        "minItems": 1,
+        "maxItems": 4
+      },
+      "grammar_points": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "structure_name": { "type": "string", "description": "Tên cấu trúc ngữ pháp bắt buộc, KHÔNG ĐƯỢC để trống (ví dụ: '根据 + danh từ', '除了……以外，还……')." },
+            "usage": { "type": "string", "description": "Ngắn gọn trọng tâm cách dùng." },
+            "examples": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "hanzi": { "type": "string" },
+                  "pinyin": { "type": "string" },
+                  "meaning": { "type": "string" }
+                },
+                "required": ["hanzi", "pinyin", "meaning"]
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "note": { "type": "string", "description": "Lưu ý nếu có (tùy chọn, không bắt buộc)." }
+          },
+          "required": ["structure_name", "usage", "examples"]
+        },
+        "minItems": 1
+      }
+    },
+    "required": ["subtitle", "detailed_explanation", "supplementary_vocab", "grammar_points"]
+  };
+
+  // 4. Schema HDG cho Dạng 2 Ngữ pháp: Sắp xếp thành câu hoàn chỉnh
+  const hsk4GrammarArrangeExpSchema = {
+    "type": "object",
+    "properties": {
+      "subtitle": {
+        "type": "object",
+        "properties": {
+          "full_sentence_hanzi": { "type": "string", "description": "Câu chữ Hán hoàn chỉnh sau khi sắp xếp đúng." },
+          "translation": { "type": "string", "description": "Bản dịch tiếng Việt của câu hoàn chỉnh." }
+        },
+        "required": ["full_sentence_hanzi", "translation"]
+      },
+      "detailed_explanation": {
+        "type": "object",
+        "properties": {
+          "keywords": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "word": { "type": "string" },
+                "pinyin": { "type": "string" },
+                "meaning": { "type": "string" }
+              },
+              "required": ["word", "pinyin", "meaning"]
+            }
+          },
+          "content_comparison": { "type": "string", "description": "Phân tích trật tự ngữ pháp các thành phần câu (vế điều kiện, vế kết quả, chủ ngữ, trạng ngữ...)." },
+          "correct_answer": { "type": "string", "description": "Câu chữ Hán hoàn chỉnh sắp xếp đúng." }
+        },
+        "required": ["keywords", "content_comparison", "correct_answer"]
+      },
+      "supplementary_vocab": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "word": { "type": "string" },
+            "pinyin": { "type": "string" },
+            "meaning": { "type": "string" }
+          },
+          "required": ["word", "pinyin", "meaning"]
+        },
+        "minItems": 1,
+        "maxItems": 4
+      },
+      "grammar_points": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "structure_name": { "type": "string", "description": "Tên cấu trúc ngữ pháp bắt buộc, KHÔNG ĐƯỢC để trống (ví dụ: '根据 + danh từ', '除了……以外，还……')." },
+            "usage": { "type": "string", "description": "Ngắn gọn trọng tâm cách dùng." },
+            "examples": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "hanzi": { "type": "string" },
+                  "pinyin": { "type": "string" },
+                  "meaning": { "type": "string" }
+                },
+                "required": ["hanzi", "pinyin", "meaning"]
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "note": { "type": "string", "description": "Lưu ý nếu có (tùy chọn, không bắt buộc)." }
+          },
+          "required": ["structure_name", "usage", "examples"]
+        },
+        "minItems": 1
+      }
+    },
+    "required": ["subtitle", "detailed_explanation", "supplementary_vocab", "grammar_points"]
+  };
+
+  // 5. Schema HDG cho Dạng 3 Ngữ pháp: Điền từ vào vị trí A, B, C, D
+  const hsk4GrammarFillPositionExpSchema = {
+    "type": "object",
+    "properties": {
+      "subtitle": {
+        "type": "object",
+        "properties": {
+          "full_sentence_hanzi": { "type": "string", "description": "Câu tiếng Trung hoàn chỉnh sau khi điền từ." },
+          "target_word": { "type": "string", "description": "Từ vựng được điền vào vị trí đúng." },
+          "translation": { "type": "string", "description": "Bản dịch tiếng Việt của câu hoàn chỉnh." }
+        },
+        "required": ["full_sentence_hanzi", "target_word", "translation"]
+      },
+      "detailed_explanation": {
+        "type": "object",
+        "properties": {
+          "keyword": {
+            "type": "object",
+            "properties": {
+              "word": { "type": "string" },
+              "pinyin": { "type": "string" },
+              "pos": { "type": "string", "description": "Từ loại (phó từ, liên từ, giới từ...)" },
+              "meaning": { "type": "string" }
+            },
+            "required": ["word", "pinyin", "pos", "meaning"]
+          },
+          "positions_analysis": {
+            "type": "object",
+            "properties": {
+              "analysis_A": { "type": "string", "description": "Phân tích vị trí A (phù hợp/không phù hợp và lý do)." },
+              "analysis_B": { "type": "string", "description": "Phân tích vị trí B (phù hợp/không phù hợp và lý do)." },
+              "analysis_C": { "type": "string", "description": "Phân tích vị trí C (phù hợp/không phù hợp và lý do)." },
+              "analysis_D": { "type": "string", "description": "Phân tích vị trí D (phù hợp/không phù hợp và lý do)." }
+            },
+            "required": ["analysis_A", "analysis_B", "analysis_C", "analysis_D"]
+          },
+          "correct_answer": { "type": "string", "enum": ["A", "B", "C", "D"], "description": "Chỉ ghi chữ cái của vị trí được chọn (A, B, C hoặc D)." }
+        },
+        "required": ["keyword", "positions_analysis", "correct_answer"]
+      },
+      "supplementary_vocab": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "word": { "type": "string" },
+            "pinyin": { "type": "string" },
+            "meaning": { "type": "string" }
+          },
+          "required": ["word", "pinyin", "meaning"]
+        },
+        "minItems": 4,
+        "maxItems": 4
+      },
+      "grammar_points": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "structure_name": { "type": "string", "description": "Tên cấu trúc ngữ pháp bắt buộc, KHÔNG ĐƯỢC để trống (ví dụ: '另外 + phân câu/cụm từ', '不仅……而且……')." },
+            "usage": { "type": "string", "description": "Ngắn gọn trọng tâm cách dùng." },
+            "examples": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "hanzi": { "type": "string" },
+                  "pinyin": { "type": "string" },
+                  "meaning": { "type": "string" }
+                },
+                "required": ["hanzi", "pinyin", "meaning"]
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "note": { "type": "string", "description": "Lưu ý nếu có (tùy chọn, không bắt buộc)." }
           },
           "required": ["structure_name", "usage", "examples"]
         },
@@ -566,7 +882,7 @@ function callGeminiWithSchema(prompt, number, pdfBlobs = null, jwtToken = null) 
             "dialogue_dropdown": { "type": "string", "description": "Cặp thoại có định dạng dropdown: ví dụ 'A: 你对小王的第一[D/A/B/C/E/F]怎么样？\\nB: 我觉得他很热情，也很聪明。'" },
             "correct_label": { "type": "string", "enum": ["A", "B", "C", "D", "E", "F"] },
             "correct_word": { "type": "string" },
-            "explanation_data": hsk4ExplanationItemSchema
+            "explanation_data": hsk4WordFillInBlankExpSchema
           },
           "required": ["dialogue_dropdown", "correct_label", "correct_word", "explanation_data"]
         },
@@ -594,7 +910,7 @@ function callGeminiWithSchema(prompt, number, pdfBlobs = null, jwtToken = null) 
               "maxItems": 4
             },
             "answer_index": { "type": "integer", "description": "Vị trí đáp án đúng (1, 2, 3, hoặc 4)." },
-            "explanation_data": hsk4ExplanationItemSchema
+            "explanation_data": hsk4WordListenExpSchema
           },
           "required": ["script", "options", "answer_index", "explanation_data"]
         },
@@ -617,7 +933,7 @@ function callGeminiWithSchema(prompt, number, pdfBlobs = null, jwtToken = null) 
             "is_correct": { "type": "integer", "description": "1 là Đúng, 0 là Sai." },
             "corrected_sentence": { "type": "string", "description": "Nếu sai thì ghi câu đã sửa đúng, nếu đúng thì để chuỗi rỗng." },
             "grammar_index": { "type": "integer", "description": "Số thứ tự điểm ngữ pháp tra cứu từ PDF." },
-            "explanation_data": hsk4ExplanationItemSchema
+            "explanation_data": hsk4GrammarTrueFalseExpSchema
           },
           "required": ["statement", "is_correct", "grammar_index", "explanation_data"]
         },
@@ -640,7 +956,7 @@ function callGeminiWithSchema(prompt, number, pdfBlobs = null, jwtToken = null) 
             "correct_order": { "type": "integer", "description": "Chuỗi số thứ tự đúng liền nhau (VD: 315246)." },
             "full_sentence": { "type": "string", "description": "Câu hoàn chỉnh sau khi sắp xếp." },
             "grammar_index": { "type": "integer", "description": "Số thứ tự điểm ngữ pháp tra cứu từ PDF." },
-            "explanation_data": hsk4ExplanationItemSchema
+            "explanation_data": hsk4GrammarArrangeExpSchema
           },
           "required": ["scrambled_elements", "correct_order", "full_sentence", "grammar_index", "explanation_data"]
         },
@@ -664,7 +980,7 @@ function callGeminiWithSchema(prompt, number, pdfBlobs = null, jwtToken = null) 
             "answer_index": { "type": "integer", "description": "Vị trí đúng (1 cho A, 2 cho B, 3 cho C, 4 cho D)." },
             "full_sentence": { "type": "string", "description": "Câu gốc đã thay thế khoảng trống đúng bằng target_word và xóa 3 khoảng trống còn lại." },
             "grammar_index": { "type": "integer", "description": "Số thứ tự điểm ngữ pháp tra cứu từ PDF." },
-            "explanation_data": hsk4ExplanationItemSchema
+            "explanation_data": hsk4GrammarFillPositionExpSchema
           },
           "required": ["target_word", "sentence_with_blanks", "answer_index", "full_sentence", "grammar_index", "explanation_data"]
         },
