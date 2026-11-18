@@ -22,14 +22,24 @@ YÊU CẦU BẮT BUỘC:
      问: ...
 
 2. PHƯƠNG ÁN LỰA CHỌN (options):
-   - Đúng 4 phương án tiếng Trung (tương ứng A, B, C, D).
-   - Các phương án nhiễu phải hợp lý, tự nhiên, liên quan đến ngữ cảnh của đoạn thoại.
-   - answer_index: Vị trí đáp án đúng (1, 2, 3, hoặc 4). Cần xáo trộn đều vị trí đáp án giữa 5 câu.
+   - Đúng 4 phương án tiếng Trung (tương ứng A, B, C, D) cho mỗi câu hỏi.
+   - Các phương án nhiễu phải hợp lý, tự nhiên, liên quan chặt chẽ đến ngữ cảnh của đoạn thoại.
+   - answer_index: Vị trí số của đáp án đúng (1 cho A, 2 cho B, 3 cho C, 4 cho D).
 
-3. HƯỚNG DẪN GIẢI (explanation_data) theo chuẩn 4 mục HSK4:
+3. QUY TẮC BẮT BUỘC VỀ PHÂN BỔ ĐÁP ÁN ĐÚNG (CHỐNG TRÙNG LẶP & TUẦN TỰ):
+   - Vị trí đáp án đúng (answer_index) giữa 5 câu BẮT BUỘC PHẢI ĐA DẠNG VÀ NGẪU NHIÊN:
+     + Trong 5 câu hỏi PHẢI XUẤT HIỆN ít nhất 3 đến 4 vị trí khác nhau (ví dụ: [2, 4, 1, 3, 2], [3, 1, 4, 2, 1], [4, 2, 3, 1, 3], [1, 3, 2, 4, 2]).
+   - CÁC ĐIỀU TUYỆT ĐỐI CẤM:
+     + TUYỆT ĐỐI CẤM tất cả các câu cùng chọn 1 đáp án (ví dụ CẤM toàn bộ 5 câu đều là 1, hoặc toàn bộ là 2...).
+     + TUYỆT ĐỐI CẤM một vị trí đáp án xuất hiện quá 2 lần trong bài 5 câu.
+     + TUYỆT ĐỐI CẤM 2 câu liên tiếp có cùng một đáp án (ví dụ không được để câu 1 là 2 và câu 2 cũng là 2).
+     + TUYỆT ĐỐI CẤM sinh đáp án theo thứ tự tuần tự tăng dần (như 1, 2, 3, 4, 1) hoặc giảm dần (như 4, 3, 2, 1, 4).
+
+4. HƯỚNG DẪN GIẢI (explanation_data) theo chuẩn 4 mục HSK4:
+   - LƯU Ý ĐẶC BIỆT: TUYỆT ĐỐI KHÔNG dùng ký tự markdown như * hoặc ** hoặc _ trong bất kỳ chuỗi văn bản nào (đặc biệt là translation và meaning) vì hệ thống đã tự động định dạng font chữ.
    - subtitle:
      + full_hanzi_script: Đầy đủ chữ Hán của đoạn thoại (4 lượt lời 男: ... 女: ...), câu hỏi (问: ...) và các phương án (A. ... B. ... C. ...).
-     + full_vietnamese_script: Bản dịch tiếng Việt đầy đủ tương ứng (dùng Nam:, Nữ:, Câu hỏi:, các phương án in nghiêng).
+     + full_vietnamese_script: Bản dịch tiếng Việt đầy đủ tương ứng (dùng Nam:, Nữ:, Câu hỏi:, không dùng dấu *).
      (TUYỆT ĐỐI KHÔNG CÓ PINYIN ở Mục 1 Phụ đề này).
    - detailed_explanation:
      + keywords: Mảng từ khóa xuất hiện trong bài nghe (word, pinyin, meaning).
@@ -126,6 +136,12 @@ function populateHSK4_Word_ListenSelect(sheet, wordsString, specificPrompt, maDV
       sheet.getRange("I" + row).setValue(JSON.stringify(q.explanation_data));
     }
   });
+
+  // Định dạng căn dọc đầu ô (top) và tự động xuống dòng (wrap) cho toàn bộ dữ liệu
+  var numCols = Math.max(sheet.getLastColumn(), 9);
+  sheet.getRange(startRow, 1, questions.length, numCols)
+    .setVerticalAlignment("top")
+    .setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP);
 
   Logger.log("Hoàn thành điền dữ liệu dạng Nghe và chọn đáp án đúng HSK4.");
 }

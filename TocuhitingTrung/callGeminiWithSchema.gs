@@ -879,7 +879,7 @@ function callGeminiWithSchema(prompt, number, pdfBlobs = null, jwtToken = null) 
         "items": {
           "type": "object",
           "properties": {
-            "dialogue_dropdown": { "type": "string", "description": "Cặp thoại có định dạng dropdown: ví dụ 'A: 你对小王的第一[D/A/B/C/E/F]怎么样？\\nB: 我觉得他很热情，也很聪明。'" },
+            "dialogue_dropdown": { "type": "string", "description": "Cặp thoại có chỗ trống chứa dropdown nhãn: ví dụ 'A: 你对小王的第一[D/A/B/C/E/F]怎么样？\\nB: 我觉得他很热情，也很聪明。' TUYỆT ĐỐI CẤM ghi từ vựng vào trong ngoặc vuông như [房东], bắt buộc dùng định dạng [Đáp_án_đúng/Các_đáp_án_khác]." },
             "correct_label": { "type": "string", "enum": ["A", "B", "C", "D", "E", "F"] },
             "correct_word": { "type": "string" },
             "explanation_data": hsk4WordFillInBlankExpSchema
@@ -952,7 +952,7 @@ function callGeminiWithSchema(prompt, number, pdfBlobs = null, jwtToken = null) 
         "items": {
           "type": "object",
           "properties": {
-            "scrambled_elements": { "type": "string", "description": "Chuỗi từ bị xáo trộn ngăn cách bằng dấu chấm phẩy (;). Có 1 thành phần là dấu kết thúc câu (。 hoặc ? hoặc !)." },
+            "scrambled_elements": { "type": "string", "description": "Chuỗi từ bị xáo trộn ngăn cách bằng dấu chấm phẩy (;). TỔNG CỘNG TỐI ĐA 7 THÀNH PHẦN (gồm 4 - 6 cụm từ ngữ tự nhiên + đúng 1 thành phần dấu kết thúc câu 。 hoặc ? hoặc !). Các thành phần từ ngữ TUYỆT ĐỐI không chứa dấu chấm phẩy ; hoặc ； bên trong." },
             "correct_order": { "type": "integer", "description": "Chuỗi số thứ tự đúng liền nhau (VD: 315246)." },
             "full_sentence": { "type": "string", "description": "Câu hoàn chỉnh sau khi sắp xếp." },
             "grammar_index": { "type": "integer", "description": "Số thứ tự điểm ngữ pháp tra cứu từ PDF." },
@@ -976,7 +976,7 @@ function callGeminiWithSchema(prompt, number, pdfBlobs = null, jwtToken = null) 
           "type": "object",
           "properties": {
             "target_word": { "type": "string", "description": "Từ vựng ngữ pháp cần điền (VD: 不仅)." },
-            "sentence_with_blanks": { "type": "string", "description": "Câu có chứa 4 khoảng trống đánh dấu A, B, C, D (VD: 他______(A) 学习努力，______(B) 而且工作也很认真……)." },
+            "sentence_with_blanks": { "type": "string", "description": "Câu hỏi BẮT BUỘC PHẢI CHỨA ĐẦY ĐỦ CẢ 4 KHOẢNG TRỐNG theo đúng thứ tự: ______(A), ______(B), ______(C), ______(D) (mỗi khoảng trống gồm 6 dấu gạch dưới và chữ cái trong ngoặc đơn). TUYỆT ĐỐI KHÔNG ĐƯỢC THIẾU B, C, D. TUYỆT ĐỐI KHÔNG chứa target_word bên trong câu hỏi này để tránh lộ đáp án." },
             "answer_index": { "type": "integer", "description": "Vị trí đúng (1 cho A, 2 cho B, 3 cho C, 4 cho D)." },
             "full_sentence": { "type": "string", "description": "Câu gốc đã thay thế khoảng trống đúng bằng target_word và xóa 3 khoảng trống còn lại." },
             "grammar_index": { "type": "integer", "description": "Số thứ tự điểm ngữ pháp tra cứu từ PDF." },

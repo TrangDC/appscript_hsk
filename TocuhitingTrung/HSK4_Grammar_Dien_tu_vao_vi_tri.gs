@@ -19,16 +19,41 @@ QUY TẮC XỬ LÝ BẮT BUỘC:
 2. TẠO CÂU HỎI:
    - Tạo 5 câu hỏi "Điền từ vào vị trí A, B, C, D", phân bổ đa dạng các điểm ngữ pháp trong bài.
    - Mỗi câu gồm:
-     + target_word: Chọn một từ/cụm từ là trọng tâm của điểm ngữ pháp trong bài.
-     + sentence_with_blanks: Câu hỏi chứa 4 khoảng trống đánh dấu A, B, C, D (ví dụ: ______(A), ______(B), ______(C), ______(D)). Các khoảng trống KHÔNG đặt liền kề nhau mà xen kẽ với các từ khác.
+     + target_word: Chọn một từ/cụm từ là trọng tâm của điểm ngữ pháp trong bài (ví dụ: 任何).
+     + sentence_with_blanks: Câu hỏi chứa ĐẦY ĐỦ CẢ 4 KHOẢNG TRỐNG theo thứ tự: "______(A)", "______(B)", "______(C)", "______(D)".
+       QUY TẮC CỰC KỲ QUAN TRỌNG (BẮT BUỘC TUÂN THỦ):
+       - Câu văn phải dài từ 3 đến 5 vế câu (ngăn cách bởi dấu phẩy hoặc chấm phẩy).
+       - BẮT BUỘC PHẢI CHỨA ĐẦY ĐỦ CẢ 4 KHOẢNG TRỐNG: "______(A)", "______(B)", "______(C)", "______(D)" (gồm đúng 6 dấu gạch dưới liên tiếp "______" và chữ cái trong ngoặc tròn).
+       - TUYỆT ĐỐI KHÔNG ĐƯỢC CHỈ TẠO MỖI "______(A)" MÀ QUÊN B, C, D! (1 khoảng trống là vị trí ĐÚNG để điền target_word, 3 khoảng trống CÒN LẠI là các vị trí GÂY NHIỄU bắt buộc phải chèn vào trước các vế câu hoặc cụm từ khác trong câu).
+       - TUYỆT ĐỐI CẤM chỉ viết mỗi chữ cái A, B, C, D đơn lẻ mà thiếu phần blank "______".
+       - TUYỆT ĐỐI KHÔNG đưa target_word vào bên trong câu hỏi sentence_with_blanks (vì target_word sẽ hiển thị ở tiêu đề "Điền từ {target_word} vào vị trí A,B,C,D.", nếu chèn vào câu hỏi sẽ làm lộ đáp án).
+       - Câu hỏi PHẢI nằm trên 1 dòng duy nhất, TUYỆT ĐỐI KHÔNG chứa ký tự xuống dòng.
+       Ví dụ đúng chuẩn 1:
+       "这套房子离地铁很近，______(A)人都可以来看房，______(B)房租要提前付，______(C)入住手续很简单，______(D)周围也很热闹。"
+       Ví dụ đúng chuẩn 2:
+       "老师说，______(A)请大家在提交申请材料以前认真检查自己的证件，______(B)小错误都可能影响签证结果，______(C)同学都不能大意，______(D)要提前准备好通知和入学证。"
      + answer_index: Số thứ tự của vị trí đúng (1 cho A, 2 cho B, 3 cho C, 4 cho D).
+       QUY TẮC BẮT BUỘC VỀ PHÂN BỔ ĐÁP ÁN ĐÚNG (CHỐNG TRÙNG LẶP & TUẦN TỰ):
+       - 5 câu hỏi BẮT BUỘC PHẢI PHÂN BỔ ĐA DẠNG VÀ ĐỀU KHẮP CẢ 4 VỊ TRÍ A, B, C, D:
+         + Trong 5 câu hỏi, PHẢI XUẤT HIỆN ĐỦ CẢ 4 CHỮ CÁI A, B, C, D (ví dụ: 1 chữ cái xuất hiện 2 lần, 3 chữ cái còn lại mỗi chữ cái xuất hiện đúng 1 lần).
+         + Phân bổ phải xáo trộn ngẫu nhiên, ví dụ hợp lệ:
+           * [3, 1, 4, 2, 3] (tương ứng C, A, D, B, C)
+           * [2, 4, 1, 3, 4] (tương ứng B, D, A, C, D)
+           * [4, 2, 3, 1, 2] (tương ứng D, B, C, A, B)
+           * [1, 3, 2, 4, 1] (tương ứng A, C, B, D, A)
+       - CÁC ĐIỀU TUYỆT ĐỐI CẤM:
+         + TUYỆT ĐỐI CẤM tất cả 5 câu cùng chọn 1 vị trí (ví dụ CẤM toàn bộ 5 câu đều là A (1), hoặc đều là B (2)...).
+         + TUYỆT ĐỐI CẤM một vị trí xuất hiện quá 2 lần trong 5 câu.
+         + TUYỆT ĐỐI CẤM 2 câu liên tiếp có cùng một đáp án (ví dụ không được để câu 1 là A và câu 2 cũng là A).
+         + TUYỆT ĐỐI CẤM sinh đáp án theo thứ tự tuần tự tăng dần: CẤM [1, 2, 3, 4, 1] (A, B, C, D, A) hoặc giảm dần: CẤM [4, 3, 2, 1, 4] (D, C, B, A, D).
      + full_sentence: Câu gốc đã thay thế khoảng trống đúng bằng target_word và loại bỏ 3 khoảng trống còn lại.
      + grammar_index: Số thứ tự điểm ngữ pháp tra cứu từ PDF (chỉ điền 1 số nguyên như 1, 2, 3).
 3. HƯỚNG DẪN GIẢI (explanation_data) theo chuẩn 4 mục HSK4:
+   - LƯU Ý ĐẶC BIỆT: TUYỆT ĐỐI KHÔNG dùng ký tự markdown như * hoặc ** hoặc _ trong bất kỳ chuỗi văn bản nào (đặc biệt là translation và meaning) vì hệ thống đã tự động định dạng font chữ.
    - subtitle:
      + full_sentence_hanzi: Câu tiếng Trung hoàn chỉnh (đã điền từ vào vị trí đúng).
      + target_word: Từ vựng được điền vào vị trí đúng (để tô màu nổi bật).
-     + translation: Bản dịch tiếng Việt hoàn chỉnh của câu (in nghiêng).
+     + translation: Bản dịch tiếng Việt hoàn chỉnh của câu (không dùng dấu *).
      (TUYỆT ĐỐI KHÔNG CÓ PINYIN ở Mục 1 Tạm dịch này).
    - detailed_explanation:
      + keyword: Thông tin từ cần điền (word, pinyin, pos, meaning).
@@ -51,7 +76,8 @@ function populateHSK4_Grammar_FillWordPosition(sheet, wordsString, specificPromp
   var lessonMatch = ssName.match(/HSK\d+.*?\s*-\s*(\d+)/);
   var lessonNumber = lessonMatch ? lessonMatch[1] : "1";
 
-  const prompt = (specificPrompt && specificPrompt.trim() !== "")
+  const useSpecific = specificPrompt && specificPrompt.indexOf("Schema 21") !== -1;
+  const prompt = useSpecific
     ? specificPrompt
     : getPrompt_HSK4_Grammar_FillWordPosition(wordsString, lessonNumber);
 
@@ -89,12 +115,20 @@ function populateHSK4_Grammar_FillWordPosition(sheet, wordsString, specificPromp
     // Cột D: TH
     sheet.getRange("D" + row).setValue("TH");
 
-    // Cột E: Tiêu đề dạng bài
-    sheet.getRange("E" + row).setValue("Điền từ vào vị trí");
+    // Cột E: Đề bài theo cấu trúc "Điền từ {từ cần điền} vào vị trí A,B,C,D."
+    var cleanTarget = (q.target_word || "").trim();
+    var colEText = cleanTarget ? ("Điền từ " + cleanTarget + " vào vị trí A,B,C,D.") : "Điền từ vào vị trí A,B,C,D.";
+    sheet.getRange("E" + row).setValue(colEText);
 
-    // Cột F: Từ đích + Câu chứa 4 khoảng trống
-    var qContent = (q.target_word || "") + "\n" + (q.sentence_with_blanks || "");
-    sheet.getRange("F" + row).setValue(qContent);
+    // Cột F: Câu chứa 4 khoảng trống (TUYỆT ĐỐI không chèn từ cần điền vào Cột F)
+    var rawSentence = (q.sentence_with_blanks || "").replace(/[\r\n]+/g, " ").trim();
+    // Tự động khôi phục / chuẩn hóa dạng blank: đảm bảo LUÔN LUÔN CÓ ĐỦ CẢ 4 VỊ TRÍ ______(A), ______(B), ______(C), ______(D)
+    var cleanSentence = ensureAllFourBlanks_(rawSentence);
+    // Nếu AI vô tình gắn target_word vào đầu câu hỏi, gỡ bỏ để tránh lộ đáp án
+    if (cleanTarget && cleanSentence.indexOf(cleanTarget) === 0) {
+      cleanSentence = cleanSentence.substring(cleanTarget.length).trim();
+    }
+    sheet.getRange("F" + row).setValue(cleanSentence);
 
     // Cột G: 4 (số lượng phương án)
     sheet.getRange("G" + row).setValue(4);
@@ -138,5 +172,68 @@ function populateHSK4_Grammar_FillWordPosition(sheet, wordsString, specificPromp
     }
   });
 
+  // Định dạng căn dọc đầu ô (top) và tự động xuống dòng (wrap) cho toàn bộ dữ liệu
+  var numCols = Math.max(sheet.getLastColumn(), 11);
+  sheet.getRange(startRow, 1, questions.length, numCols)
+    .setVerticalAlignment("top")
+    .setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP);
+
   Logger.log("Hoàn thành điền dữ liệu dạng Điền từ vào vị trí HSK4.");
+}
+
+/**
+ * Đảm bảo câu hỏi điền từ vào vị trí luôn có đầy đủ cả 4 khoảng trống: ______(A), ______(B), ______(C), ______(D).
+ * Nếu AI thiếu bất kỳ nhãn nào (ví dụ chỉ sinh A mà thiếu B, C, D), hàm tự động phân tích và chèn bổ sung các khoảng trống
+ * còn thiếu vào các vế câu sau dấu phẩy/chấm phẩy một cách tự nhiên.
+ */
+function ensureAllFourBlanks_(sentence) {
+  if (!sentence) return "";
+  var s = String(sentence);
+
+  // 1. Chuẩn hóa bất kỳ định dạng nào (A, (A), （A）, [A], ___A) về chuẩn ______(A)
+  s = s.replace(/(?:_{1,10})?[（\(\[]?([A-D])[）\)\]]?/g, function(match, label) {
+    return "______(" + label + ")";
+  });
+
+  // 2. Tìm danh sách các nhãn bị thiếu
+  var missing = [];
+  ["A", "B", "C", "D"].forEach(function(label) {
+    if (s.indexOf("______(" + label + ")") === -1) {
+      missing.push(label);
+    }
+  });
+
+  // Nếu đã đủ cả 4 nhãn thì trả về ngay
+  if (missing.length === 0) {
+    return s;
+  }
+
+  // 3. Nếu thiếu các nhãn: chèn vào sau các dấu phẩy hoặc chấm phẩy chưa có khoảng trống
+  var parts = s.split(/([，,；;])/);
+  var newParts = [];
+  for (var i = 0; i < parts.length; i++) {
+    newParts.push(parts[i]);
+    if (/^[，,；;]$/.test(parts[i]) && missing.length > 0) {
+      var nextClause = parts[i + 1] || "";
+      if (nextClause.indexOf("______(") === -1) {
+        var nextBlank = missing.shift();
+        newParts.push("______(" + nextBlank + ")");
+      }
+    }
+  }
+
+  // 4. Nếu sau khi duyệt hết dấu câu mà vẫn còn nhãn bị thiếu (câu quá ngắn ít dấu câu)
+  while (missing.length > 0) {
+    var nextBlank = missing.shift();
+    var cur = newParts.join("");
+    if (cur.length > 6) {
+      var insertPos = cur.length - 4;
+      cur = cur.substring(0, insertPos) + "______(" + nextBlank + ")" + cur.substring(insertPos);
+      return cur;
+    } else {
+      newParts.push("______(" + nextBlank + ")");
+    }
+  }
+
+  return newParts.join("");
 }

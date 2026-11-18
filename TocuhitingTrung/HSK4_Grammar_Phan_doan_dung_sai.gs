@@ -16,15 +16,25 @@ QUY TRÌNH THỰC HIỆN:
 1. TRA CỨU MỤC LỤC & BÀI HỌC:
    - Đọc PDF Mục lục tìm đến Bài số ${lessonNumber} để xác định các cấu trúc ngữ pháp trọng tâm và số thứ tự của chúng (1, 2, 3...).
    - Đọc PDF Bài học (mục Xiaoyu's Classroom) để nắm chính xác quy tắc sử dụng ngữ pháp.
-2. TẠO CÂU HỎI:
-   - Tạo 5 câu tiếng Trung (tỉ lệ Đúng/Sai ngẫu nhiên, ví dụ: 2 đúng 3 sai hoặc 3 đúng 2 sai).
-   - Phân bổ đa dạng các điểm ngữ pháp khác nhau của bài cho 5 câu.
+2. TẠO CÂU HỎI VÀ PHÂN BỔ ĐÚNG/SAI (is_correct):
+   - Tạo 5 câu tiếng Trung chuẩn ngữ pháp HSK4, phân bổ đa dạng các điểm ngữ pháp khác nhau của bài.
+   - Mỗi câu điền is_correct: 1 (Đúng) hoặc 0 (Sai).
+   - QUY TẮC BẮT BUỘC VỀ PHÂN BỔ ĐÁP ÁN ĐÚNG/SAI (CHỐNG TRÙNG LẶP & TUẦN TỰ):
+     + Tỉ lệ Đúng/Sai giữa 5 câu BẮT BUỘC PHẢI CÂN BẰNG: đúng 3 câu Đúng và 2 câu Sai (3 Đúng - 2 Sai) HOẶC 2 câu Đúng và 3 câu Sai (2 Đúng - 3 Sai).
+     + TUYỆT ĐỐI CẤM tất cả 5 câu đều là Đúng (100% Đúng: [1, 1, 1, 1, 1]) hoặc tất cả 5 câu đều là Sai (100% Sai: [0, 0, 0, 0, 0]).
+     + TUYỆT ĐỐI CẤM để quá 2 câu có cùng trạng thái đứng liền kề nhau (ví dụ: TUYỆT ĐỐI CẤM [1, 1, 1, 0, 0] hoặc [0, 0, 0, 1, 1]).
+     + Phải phân bổ và xáo trộn xen kẽ tự nhiên, ví dụ hợp lệ:
+       * [1, 0, 1, 1, 0]
+       * [0, 1, 0, 1, 1]
+       * [1, 1, 0, 1, 0]
+       * [0, 1, 1, 0, 1]
    - Với mỗi câu, điền số thứ tự của điểm ngữ pháp vào trường grammar_index (chỉ điền 1 số nguyên như 1, 2, 3).
    - Nếu câu Sai (is_correct = 0), cung cấp câu đã sửa chuẩn vào corrected_sentence; nếu Đúng thì để chuỗi rỗng.
 3. HƯỚNG DẪN GIẢI (explanation_data) theo chuẩn 4 mục HSK4:
+   - LƯU Ý ĐẶC BIỆT: TUYỆT ĐỐI KHÔNG dùng ký tự markdown như * hoặc ** hoặc _ trong bất kỳ chuỗi văn bản nào (đặc biệt là translation và meaning) vì hệ thống đã tự động định dạng font chữ.
    - subtitle:
      + statement_hanzi: Câu tiếng Trung cần phán đoán.
-     + translation: Bản dịch tiếng Việt của câu (in nghiêng).
+     + translation: Bản dịch tiếng Việt của câu (không dùng dấu *).
      (TUYỆT ĐỐI KHÔNG CÓ PINYIN ở Mục 1 Tạm dịch này).
    - detailed_explanation:
      + keywords: Mảng các từ vựng/ngữ pháp quan trọng trong câu (word, pinyin, meaning).
@@ -125,6 +135,12 @@ function populateHSK4_Grammar_TrueFalse(sheet, wordsString, specificPrompt, pdfB
       sheet.getRange("I" + row).setValue(JSON.stringify(q.explanation_data));
     }
   });
+
+  // Định dạng căn dọc đầu ô (top) và tự động xuống dòng (wrap) cho toàn bộ dữ liệu
+  var numCols = Math.max(sheet.getLastColumn(), 11);
+  sheet.getRange(startRow, 1, questions.length, numCols)
+    .setVerticalAlignment("top")
+    .setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP);
 
   Logger.log("Hoàn thành điền dữ liệu dạng Phán đoán đúng sai HSK4.");
 }

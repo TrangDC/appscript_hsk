@@ -16,16 +16,33 @@ QUY TRÌNH THỰC HIỆN:
 1. TRA CỨU MỤC LỤC & BÀI HỌC:
    - Tra cứu PDF Mục lục Bài ${lessonNumber} để xem các cấu trúc ngữ pháp trọng tâm và số thứ tự của chúng (1, 2, 3...).
    - Đọc PDF Bài học (Xiaoyu's Classroom) để nắm chính xác cấu trúc ngữ pháp cần sử dụng.
-2. TẠO CÂU HỎI:
+2. TẠO CÂU HỎI & QUY TẮC XÁO TRỘN THÀNH PHẦN CÂU:
    - Tạo 5 câu tiếng Trung chuẩn ngữ pháp HSK4, phân bổ đa dạng các điểm ngữ pháp trong bài.
-   - Xáo trộn các thành phần trong câu (từ 5 đến 8 thành phần), cách nhau bằng dấu chấm phẩy (;). Đặt vào trường scrambled_elements.
-     LƯU Ý: Luôn có 1 thành phần duy nhất là dấu kết thúc câu (。 hoặc ? hoặc !).
-   - Chỉ ra số thứ tự ghép câu đúng dưới dạng chuỗi số viết liền (VD: 315246 hoặc 42135). Đặt vào correct_order. CẤM viết chữ Hán vào trường này.
+   - Chia câu thành các cụm từ ngữ tự nhiên, hợp lý (như chủ ngữ, trạng ngữ, cụm giới từ, cụm vị ngữ/tân ngữ, liên từ) và đúng 1 thành phần là dấu kết thúc câu (。 hoặc ? hoặc !).
+   - QUY TẮC BẮT BUỘC VỀ SỐ LƯỢNG VÀ ĐỊNH DẠNG THÀNH PHẦN:
+     + TỔNG SỐ THÀNH PHẦN TỐI ĐA LÀ 7 (chỉ dao động từ 5 đến 7 thành phần, bao gồm cả 1 thành phần dấu kết thúc câu).
+     + Mỗi thành phần từ ngữ phải là một cụm từ có nghĩa tự nhiên, không chia quá vụn vặt.
+     + TUYỆT ĐỐI KHÔNG để dấu chấm phẩy (; hoặc ；) bên trong bất kỳ thành phần nào.
+     + Các thành phần ngăn cách nhau bằng duy nhất 1 dấu chấm phẩy (;). Đặt vào trường scrambled_elements.
+   - QUY TẮC BẮT BUỘC VỀ XÁO TRỘN VÀ CHUỖI THỨ TỰ (CHỐNG DỄ ĐOÁN, CHỐNG TUẦN TỰ):
+     + Trong scrambled_elements: Các thành phần từ ngữ BẮT BUỘC PHẢI ĐƯỢC XÁO TRỘN MẠNH MẼ, ĐẢO LỘN HOÀN TOÀN so với trật tự câu đúng.
+     + Dấu kết thúc câu (。 hoặc ? hoặc !) cũng phải nằm ở vị trí ngẫu nhiên trong danh sách xáo trộn (ví dụ ở giữa hoặc đầu, tuyệt đối KHÔNG phải lúc nào cũng nằm ở cuối danh sách).
+     + correct_order: Chuỗi các chữ số biểu thị thứ tự ghép câu đúng (ví dụ: "31524", "426153", "25143"). TUYỆT ĐỐI CẤM viết chữ Hán vào trường này.
+     + CÁC ĐIỀU TUYỆT ĐỐI CẤM VỀ correct_order:
+       * TUYỆT ĐỐI CẤM correct_order là dãy số tuần tự tăng dần: CẤM 12345, 123456, 1234567.
+       * TUYỆT ĐỐI CẤM correct_order là dãy số tuần tự giảm dần: CẤM 54321, 654321, 7654321.
+       * TUYỆT ĐỐI CẤM correct_order chỉ hoán đổi đơn giản 1 hoặc 2 vị trí liền kề (như CẤM 21345, 12354, 13245, 123465...).
+       * Cả 5 câu hỏi BẮT BUỘC phải có kiểu xáo trộn khác nhau hoàn toàn, không lặp lại mô thức sắp xếp.
+     + Ví dụ correct_order hợp lệ chuẩn khảo thí:
+       * Câu 5 thành phần: 31524, 42513, 25143...
+       * Câu 6 thành phần: 426153, 351624, 524163...
+       * Câu 7 thành phần: 5371426, 4271536, 6241735...
    - Điền số thứ tự của điểm ngữ pháp vào trường grammar_index (chỉ điền 1 số nguyên như 1, 2, 3).
 3. HƯỚNG DẪN GIẢI (explanation_data) theo chuẩn 4 mục HSK4:
+   - LƯU Ý ĐẶC BIỆT: TUYỆT ĐỐI KHÔNG dùng ký tự markdown như * hoặc ** hoặc _ trong bất kỳ chuỗi văn bản nào (đặc biệt là translation và meaning) vì hệ thống đã tự động định dạng font chữ.
    - subtitle:
      + full_sentence_hanzi: Câu tiếng Trung hoàn chỉnh sau khi sắp xếp đúng.
-     + translation: Bản dịch tiếng Việt của câu hoàn chỉnh (in nghiêng).
+     + translation: Bản dịch tiếng Việt của câu hoàn chỉnh (không dùng dấu *).
      (TUYỆT ĐỐI KHÔNG CÓ PINYIN ở Mục 1 Tạm dịch này).
    - detailed_explanation:
      + keywords: Mảng các từ vựng/ngữ pháp quan trọng trong câu (word, pinyin, meaning).
@@ -50,7 +67,8 @@ function populateHSK4_Grammar_ArrangeSentences(sheet, wordsString, specificPromp
   var lessonMatch = ssName.match(/HSK\d+.*?\s*-\s*(\d+)/);
   var lessonNumber = lessonMatch ? lessonMatch[1] : "1";
 
-  const prompt = (specificPrompt && specificPrompt.trim() !== "")
+  const useSpecific = specificPrompt && specificPrompt.indexOf("Schema 20") !== -1;
+  const prompt = useSpecific
     ? specificPrompt
     : getPrompt_HSK4_Grammar_ArrangeSentences(wordsString, lessonNumber);
 
@@ -90,8 +108,14 @@ function populateHSK4_Grammar_ArrangeSentences(sheet, wordsString, specificPromp
     // Cột E: Tiêu đề dạng bài
     sheet.getRange("E" + row).setValue("Sắp xếp từ thành câu hoàn chỉnh");
 
-    // Cột F: Các thành phần từ bị xáo trộn ngăn cách bởi dấu chấm phẩy
-    sheet.getRange("F" + row).setValue(q.scrambled_elements);
+    // Cột F: Các thành phần từ bị xáo trộn (tối đa 7 thành phần, làm sạch dấu chấm phẩy)
+    var cleanScrambled = (q.scrambled_elements || "")
+      .replace(/；;/g, ";")
+      .replace(/；/g, ";")
+      .replace(/;+/g, ";")
+      .replace(/^;|;$/g, "")
+      .trim();
+    sheet.getRange("F" + row).setValue(cleanScrambled);
 
     // Cột H: Chuỗi số thứ tự đúng (VD: 315246)
     sheet.getRange("H" + row).setValue(q.correct_order);
@@ -129,6 +153,12 @@ function populateHSK4_Grammar_ArrangeSentences(sheet, wordsString, specificPromp
       sheet.getRange("I" + row).setValue(JSON.stringify(q.explanation_data));
     }
   });
+
+  // Định dạng căn dọc đầu ô (top) và tự động xuống dòng (wrap) cho toàn bộ dữ liệu
+  var numCols = Math.max(sheet.getLastColumn(), 11);
+  sheet.getRange(startRow, 1, questions.length, numCols)
+    .setVerticalAlignment("top")
+    .setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP);
 
   Logger.log("Hoàn thành điền dữ liệu dạng Sắp xếp thành câu hoàn chỉnh HSK4.");
 }

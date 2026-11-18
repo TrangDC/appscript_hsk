@@ -391,6 +391,14 @@ function formatSheetColumns(sheet) {
       let calculatedWidth = Math.min(600, Math.max(200, maxLineLength * 7));
       sheet.setColumnWidth(colIndex, calculatedWidth);
     });
+
+    // Định dạng dữ liệu từ hàng 2: Căn dọc đầu ô (top) và Tự động xuống dòng (wrap)
+    const dataCols = Math.min(sheet.getLastColumn() || 11, sheet.getMaxColumns());
+    if (numRows > 0 && dataCols > 0) {
+      sheet.getRange(2, 1, numRows, dataCols)
+        .setVerticalAlignment("top")
+        .setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP);
+    }
   } catch (e) {
     Logger.log("Error formatting columns for sheet " + sheet.getName() + ": " + e);
   }

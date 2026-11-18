@@ -1,7 +1,7 @@
 // --- Shared AI Adapter Functions ---
 
 const OPENAI_API_ENDPOINT = "https://api.openai.com/v1/responses";
-const OPENAI_MODEL_NAME = "gpt-5.4";
+const OPENAI_MODEL_NAME = "gpt-6-luna";
 const OPENAI_SERVICE_TIER = "flex";
 const OPENAI_JWT_PROPERTY_NAME = "OPENAI_JWT_TOKEN";
 const OPENAI_MAX_RETRIES_PER_KEY = 2;

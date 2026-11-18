@@ -27,6 +27,14 @@ function buildHsk4RichTextExplanation_(data) {
     }
   }
 
+  function cleanMarkdownText(str) {
+    if (!str && str !== "") return "";
+    var s = String(str).trim();
+    // Loại bỏ các ký tự markdown bọc ngoài: *text*, **text**, _text_, __text__
+    s = s.replace(/^[\*\s_]+|[\*\s_]+$/g, "").trim();
+    return s;
+  }
+
   function appendHighlightedHanzi(fullHanzi, targetWord) {
     if (!fullHanzi) return;
     if (!targetWord || fullHanzi.indexOf(targetWord) === -1) {
@@ -85,7 +93,7 @@ function buildHsk4RichTextExplanation_(data) {
   if (data.showTranslationLabel !== false) {
     appendText("Nghĩa tiếng Việt:\n", boldStyle);
   }
-  appendText(data.translationContent || "", italicStyle);
+  appendText(cleanMarkdownText(data.translationContent) || "", italicStyle);
   appendText("\n\n");
 
   // --- MỤC 2: GIẢI THÍCH CHI TIẾT ---
@@ -100,7 +108,7 @@ function buildHsk4RichTextExplanation_(data) {
     }
     kwLine += ": ";
     appendText(kwLine);
-    appendText((data.keyword.meaning || "").trim(), italicStyle);
+    appendText(cleanMarkdownText(data.keyword.meaning), italicStyle);
     appendText("\n");
   } else if (Array.isArray(data.keywords) && data.keywords.length > 0) {
     data.keywords.forEach(function(kw) {
@@ -110,11 +118,11 @@ function buildHsk4RichTextExplanation_(data) {
       }
       kwLine += ": ";
       appendText(kwLine);
-      appendText((kw.meaning || "").trim(), italicStyle);
+      appendText(cleanMarkdownText(kw.meaning), italicStyle);
       appendText("\n");
     });
   } else if (typeof data.keywords === 'string' && data.keywords.trim() !== "") {
-    appendText(data.keywords.trim() + "\n");
+    appendText(cleanMarkdownText(data.keywords) + "\n");
   }
   appendText("\n");
 
@@ -146,11 +154,11 @@ function buildHsk4RichTextExplanation_(data) {
   if (Array.isArray(data.supplementaryVocab) && data.supplementaryVocab.length > 0) {
     data.supplementaryVocab.forEach(function(item) {
       appendText(item.word + " /" + item.pinyin + "/: ");
-      appendText(item.meaning || "", italicStyle);
+      appendText(cleanMarkdownText(item.meaning), italicStyle);
       appendText("\n");
     });
   } else if (typeof data.supplementaryVocab === 'string' && data.supplementaryVocab.trim() !== "") {
-    appendText(data.supplementaryVocab.trim() + "\n");
+    appendText(cleanMarkdownText(data.supplementaryVocab) + "\n");
   }
   appendText("\n");
 
@@ -158,8 +166,8 @@ function buildHsk4RichTextExplanation_(data) {
   appendText("4. Ngữ pháp cần nhớ\n\n", boldStyle);
   if (Array.isArray(data.grammarPoints) && data.grammarPoints.length > 0) {
     data.grammarPoints.forEach(function(gp, gIndex) {
-      var structIdx = gp.structureIndex || (gIndex + 1);
-      var sName = (gp.structureName || "").toString().trim();
+      var structIdx = gp.structureIndex || gp.structure_index || (gIndex + 1);
+      var sName = cleanMarkdownText(gp.structure_name || gp.structureName || gp.structure || "");
       appendText("Cấu trúc " + structIdx + ": " + sName + "\n", boldStyle);
       appendText("Cách dùng: ", boldStyle);
       appendText((gp.usage || "").trim() + "\n\n");
@@ -168,7 +176,7 @@ function buildHsk4RichTextExplanation_(data) {
       if (Array.isArray(gp.examples) && gp.examples.length > 0) {
         gp.examples.forEach(function(ex) {
           appendText("- " + ex.hanzi + " /" + ex.pinyin + "/: ");
-          appendText((ex.meaning || "").trim(), italicStyle);
+          appendText(cleanMarkdownText(ex.meaning), italicStyle);
           appendText("\n");
         });
       }
