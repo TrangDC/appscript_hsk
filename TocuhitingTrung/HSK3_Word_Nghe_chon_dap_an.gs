@@ -66,7 +66,7 @@ Trả về dữ liệu JSON theo đúng schema.
     let columnE = "Nghe và chọn đáp án đúng";
     
     // Cột F: Script tiếng Trung (chuẩn hóa xuống dòng và dấu hai chấm)
-    let columnF = q.script.replace(/\s*(男|女|问)[:：]/g, '\n$1:').trim();
+    let columnF = (q.script || "").replace(/\\n/g, '\n').replace(/\s*(男|女|问)[:：]/g, '\n$1:').trim();
     
     // Cột G: 3 Phương án
     let columnG = "";

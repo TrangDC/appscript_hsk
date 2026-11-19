@@ -165,6 +165,7 @@ function buildHsk4RichTextExplanation_(data) {
   // --- MỤC 4: NGỮ PHÁP CẦN NHỚ ---
   appendText("4. Ngữ pháp cần nhớ\n\n", boldStyle);
   if (Array.isArray(data.grammarPoints) && data.grammarPoints.length > 0) {
+    var globalExampleIndex = 1;
     data.grammarPoints.forEach(function(gp, gIndex) {
       var structIdx = gp.structureIndex || gp.structure_index || (gIndex + 1);
       var sName = cleanMarkdownText(gp.structure_name || gp.structureName || gp.structure || "");
@@ -172,12 +173,22 @@ function buildHsk4RichTextExplanation_(data) {
       appendText("Cách dùng: ", boldStyle);
       appendText((gp.usage || "").trim() + "\n\n");
 
-      appendText("Ví dụ:\n", boldStyle);
       if (Array.isArray(gp.examples) && gp.examples.length > 0) {
         gp.examples.forEach(function(ex) {
-          appendText("- " + ex.hanzi + " /" + ex.pinyin + "/: ");
-          appendText(cleanMarkdownText(ex.meaning), italicStyle);
-          appendText("\n");
+          var exNum = globalExampleIndex++;
+          appendText("Ví dụ " + exNum + ": ", boldStyle);
+          appendText((ex.hanzi || "").trim() + "\n");
+
+          var pinyinText = (ex.pinyin || "").trim().replace(/^\/+|\/+$/g, "").trim();
+          if (pinyinText) {
+            appendText("/" + pinyinText + "/\n");
+          }
+
+          var meaningText = cleanMarkdownText(ex.meaning || "");
+          if (meaningText) {
+            appendText(meaningText, italicStyle);
+            appendText("\n");
+          }
         });
       }
       var noteText = (gp.note || "").toString().trim();

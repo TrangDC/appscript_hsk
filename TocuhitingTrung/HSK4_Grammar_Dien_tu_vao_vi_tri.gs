@@ -21,17 +21,28 @@ QUY TẮC XỬ LÝ BẮT BUỘC:
    - Mỗi câu gồm:
      + target_word: Chọn một từ/cụm từ là trọng tâm của điểm ngữ pháp trong bài (ví dụ: 任何).
      + sentence_with_blanks: Câu hỏi chứa ĐẦY ĐỦ CẢ 4 KHOẢNG TRỐNG theo thứ tự: "______(A)", "______(B)", "______(C)", "______(D)".
-       QUY TẮC CỰC KỲ QUAN TRỌNG (BẮT BUỘC TUÂN THỦ):
-       - Câu văn phải dài từ 3 đến 5 vế câu (ngăn cách bởi dấu phẩy hoặc chấm phẩy).
-       - BẮT BUỘC PHẢI CHỨA ĐẦY ĐỦ CẢ 4 KHOẢNG TRỐNG: "______(A)", "______(B)", "______(C)", "______(D)" (gồm đúng 6 dấu gạch dưới liên tiếp "______" và chữ cái trong ngoặc tròn).
-       - TUYỆT ĐỐI KHÔNG ĐƯỢC CHỈ TẠO MỖI "______(A)" MÀ QUÊN B, C, D! (1 khoảng trống là vị trí ĐÚNG để điền target_word, 3 khoảng trống CÒN LẠI là các vị trí GÂY NHIỄU bắt buộc phải chèn vào trước các vế câu hoặc cụm từ khác trong câu).
-       - TUYỆT ĐỐI CẤM chỉ viết mỗi chữ cái A, B, C, D đơn lẻ mà thiếu phần blank "______".
-       - TUYỆT ĐỐI KHÔNG đưa target_word vào bên trong câu hỏi sentence_with_blanks (vì target_word sẽ hiển thị ở tiêu đề "Điền từ {target_word} vào vị trí A,B,C,D.", nếu chèn vào câu hỏi sẽ làm lộ đáp án).
-       - Câu hỏi PHẢI nằm trên 1 dòng duy nhất, TUYỆT ĐỐI KHÔNG chứa ký tự xuống dòng.
-       Ví dụ đúng chuẩn 1:
-       "这套房子离地铁很近，______(A)人都可以来看房，______(B)房租要提前付，______(C)入住手续很简单，______(D)周围也很热闹。"
-       Ví dụ đúng chuẩn 2:
-       "老师说，______(A)请大家在提交申请材料以前认真检查自己的证件，______(B)小错误都可能影响签证结果，______(C)同学都不能大意，______(D)要提前准备好通知和入学证。"
+       QUY TẮC CỰC KỲ QUAN TRỌNG VỀ ĐỘ DÀI, CẤP ĐỘ VÀ VỊ TRÍ KHOẢNG TRỐNG (BẮT BUỘC TUÂN THỦ):
+       - ĐỘ DÀI VÀ CẤP ĐỘ CÂU (CHỈNH CÂU VỪA SỨC, KHÔNG DÀI VÀ KHÓ):
+         + Câu phải NGẮN GỌN, DỄ HIỂU, TỰ NHIÊN, VỪA SỨC TRÌNH ĐỘ HSK4: Câu chỉ gồm 2 đến 3 vế câu ngắn (tổng độ dài toàn câu chỉ từ 18 đến 28 chữ Hán, TUYỆT ĐỐI KHÔNG viết câu dài lê thê trên 35 chữ Hán).
+         + Ngữ cảnh câu: Gần gũi với đời sống hàng ngày, giao tiếp thường nhật, sinh hoạt, học tập, công việc cơ bản.
+         + TUYỆT ĐỐI TRÁNH: Các câu hành chính học thuật, thông báo tuyển sinh, các câu văn dài dòng phức tạp với 4 - 5 vế câu lồng ghép (như câu: "学校已经公布申请要求，国际学生先准备好证件，工作人员会核对申请材料...").
+       - CÁCH ĐẶT 4 KHOẢNG TRỐNG "______(A)", "______(B)", "______(C)", "______(D)":
+         + BẮT BUỘC PHẢI CHỨA ĐẦY ĐỦ CẢ 4 KHOẢNG TRỐNG theo thứ tự chữ cái: "______(A)", "______(B)", "______(C)", "______(D)" (gồm đúng 6 dấu gạch dưới liên tiếp "______" và chữ cái in hoa trong ngoặc tròn).
+         + 1 khoảng trống là vị trí ĐÚNG để điền target_word.
+         + 3 khoảng trống CÒN LẠI là các vị trí GÂY NHIỄU hợp lý, được chèn khéo léo vào các vị trí ngữ pháp tự nhiên trong câu (ví dụ: ở đầu câu, trước/sau chủ ngữ, trước động từ/tính từ, trước liên từ, hoặc đầu vế câu thứ hai).
+         + TUYỆT ĐỐI KHÔNG ĐƯỢC CHỈ TẠO MỖI "______(A)" MÀ QUÊN B, C, D!
+         + TUYỆT ĐỐI CẤM chỉ viết mỗi chữ cái A, B, C, D đơn lẻ mà thiếu phần blank "______".
+         + TUYỆT ĐỐI KHÔNG đưa target_word vào bên trong câu hỏi sentence_with_blanks (vì target_word sẽ hiển thị ở tiêu đề "Điền từ {target_word} vào vị trí A,B,C,D.", nếu chèn vào câu hỏi sẽ làm lộ đáp án).
+         + Câu hỏi PHẢI nằm trên 1 dòng duy nhất, TUYỆT ĐỐI KHÔNG chứa ký tự xuống dòng.
+       Ví dụ đúng chuẩn HSK4 (ngắn gọn, tự nhiên, vừa sức):
+       * Ví dụ 1 (target_word: "尤其"):
+         "我喜欢______(A)各种运动，______(B)踢足球，______(C)每周六______(D)都去踢球。"
+       * Ví dụ 2 (target_word: "并且"):
+         "他不仅______(A)工作认真，______(B)经验丰富，______(C)经常热心______(D)帮助新同事。"
+       * Ví dụ 3 (target_word: "根据"):
+         "______(A)大家的要求，______(B)经理______(C)重新调整了______(D)开会时间。"
+       * Ví dụ 4 (target_word: "其实"):
+         "这道题______(A)看起来很难，______(B)只要认真思考，______(C)一点儿也______(D)不复杂。"
      + answer_index: Số thứ tự của vị trí đúng (1 cho A, 2 cho B, 3 cho C, 4 cho D).
        QUY TẮC BẮT BUỘC VỀ PHÂN BỔ ĐÁP ÁN ĐÚNG (CHỐNG TRÙNG LẶP & TUẦN TỰ):
        - 5 câu hỏi BẮT BUỘC PHẢI PHÂN BỔ ĐA DẠNG VÀ ĐỀU KHẮP CẢ 4 VỊ TRÍ A, B, C, D:

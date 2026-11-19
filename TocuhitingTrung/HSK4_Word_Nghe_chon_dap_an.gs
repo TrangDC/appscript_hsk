@@ -14,7 +14,7 @@ YÊU CẦU BẮT BUỘC:
 1. NỘI DUNG NGHE (script):
    - Mỗi câu hỏi gồm một đoạn hội thoại đúng 4 LƯỢT LỜI (Nam - Nữ - Nam - Nữ hoặc Nữ - Nam - Nữ - Nam) và kèm 1 CÂU HỎI (问:).
    - Hội thoại tự nhiên, thực tế theo đúng ngữ cảnh đề thi HSK4.
-   - Định dạng bắt buộc xuống dòng:
+   - Định dạng bắt buộc xuống dòng (TUYỆT ĐỐI KHÔNG viết dính liền trên 1 dòng, BẮT BUỘC mỗi lượt lời và câu hỏi nằm trên 1 dòng riêng biệt bằng ký tự xuống dòng):
      男: ...
      女: ...
      男: ...
@@ -98,11 +98,14 @@ function populateHSK4_Word_ListenSelect(sheet, wordsString, specificPrompt, maDV
     // Cột E: Tiêu đề dạng bài
     sheet.getRange("E" + row).setValue("Nghe và chọn đáp án đúng");
 
-    // Cột F: Script thoại 4 lượt lời + câu hỏi
-    sheet.getRange("F" + row).setValue(q.script);
+    // Cột F: Script thoại 4 lượt lời + câu hỏi (đã chuẩn hóa xuống dòng chuẩn)
+    var cleanedScript = normalizeListeningScript_(q.script);
+    sheet.getRange("F" + row).setValue(cleanedScript);
 
     // Cột G: 4 phương án (nối bằng xuống dòng)
-    var optionsText = Array.isArray(q.options) ? q.options.join("\n") : String(q.options || "");
+    var optionsText = Array.isArray(q.options)
+      ? q.options.map(function(opt) { return String(opt).replace(/\\n/g, "\n").trim(); }).join("\n")
+      : String(q.options || "").replace(/\\n/g, "\n");
     sheet.getRange("G" + row).setValue(optionsText);
 
     // Cột H: Vị trí đáp án đúng (1-4)
@@ -117,11 +120,11 @@ function populateHSK4_Word_ListenSelect(sheet, wordsString, specificPrompt, maDV
       var richTextData = {
         subtitleHeader: "1. Phụ đề",
         showHanziLabel: true,
-        hanziContent: subtitle.full_hanzi_script || subtitle.full_hanzi || q.script,
+        hanziContent: normalizeListeningScript_(subtitle.full_hanzi_script || subtitle.full_hanzi || q.script),
         highlightWord: "",
         pinyinContent: subtitle.pinyin || "",
         showTranslationLabel: true,
-        translationContent: subtitle.full_vietnamese_script || subtitle.translation || "",
+        translationContent: normalizeVietnameseScript_(subtitle.full_vietnamese_script || subtitle.translation || ""),
         keywords: detailedExp.keywords || [],
         contentComparison: detailedExp.content_comparison || "",
         correctAnswerText: detailedExp.correct_answer || detailedExp.correct_answer_text || ("Đáp án " + q.answer_index),
@@ -144,4 +147,46 @@ function populateHSK4_Word_ListenSelect(sheet, wordsString, specificPrompt, maDV
     .setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP);
 
   Logger.log("Hoàn thành điền dữ liệu dạng Nghe và chọn đáp án đúng HSK4.");
+}
+
+/**
+ * Chuẩn hóa kịch bản nghe tiếng Trung:
+ * 1. Chuyển đổi literal "\n" hoặc "\\n" thành ký tự xuống dòng thực tế.
+ * 2. Đảm bảo ngắt dòng trước các vai nói 男:, 女:, 问: nếu AI viết dính liền trên 1 dòng.
+ * 3. Chuẩn hóa khoảng trắng đầu/cuối mỗi dòng và loại bỏ dòng rỗng thừa.
+ */
+function normalizeListeningScript_(rawScript) {
+  if (!rawScript) return "";
+  var s = String(rawScript);
+  // Thay thế chuỗi text "\n" do JSON escape hoặc AI sinh thành ký tự xuống dòng thực tế
+  s = s.replace(/\\n/g, "\n");
+  // Tách dòng trước các vai nói 男: / 女: / 问: nếu bị dính liền trên cùng 1 dòng
+  s = s.replace(/([^\n])\s*(男\s*[:：])/g, "$1\n$2")
+       .replace(/([^\n])\s*(女\s*[:：])/g, "$1\n$2")
+       .replace(/([^\n])\s*(问\s*[:：])/g, "$1\n$2");
+  // Tách dòng trước các nhãn phương án A. B. C. D. nếu có trong kịch bản
+  s = s.replace(/([^\n])\s*([A-D]\s*[\.\:、])/g, "$1\n$2");
+  // Loại bỏ khoảng trắng thừa từng dòng
+  return s.split("\n")
+          .map(function(line) { return line.trim(); })
+          .filter(function(line) { return line !== ""; })
+          .join("\n");
+}
+
+/**
+ * Chuẩn hóa bản dịch tiếng Việt kịch bản nghe:
+ */
+function normalizeVietnameseScript_(rawScript) {
+  if (!rawScript) return "";
+  var s = String(rawScript);
+  s = s.replace(/\\n/g, "\n");
+  // Tách dòng trước các vai nói Nam: / Nữ: / Câu hỏi: nếu bị dính liền
+  s = s.replace(/([^\n])\s*(Nam\s*[:：])/gi, "$1\n$2")
+       .replace(/([^\n])\s*(Nữ\s*[:：])/gi, "$1\n$2")
+       .replace(/([^\n])\s*(Câu hỏi\s*[:：])/gi, "$1\n$2");
+  s = s.replace(/([^\n])\s*([A-D]\s*[\.\:、])/g, "$1\n$2");
+  return s.split("\n")
+          .map(function(line) { return line.trim(); })
+          .filter(function(line) { return line !== ""; })
+          .join("\n");
 }

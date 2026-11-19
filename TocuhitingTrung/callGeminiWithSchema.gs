@@ -879,14 +879,15 @@ function callGeminiWithSchema(prompt, number, pdfBlobs = null, jwtToken = null) 
         "items": {
           "type": "object",
           "properties": {
-            "dialogue_dropdown": { "type": "string", "description": "Cặp thoại có chỗ trống chứa dropdown nhãn: ví dụ 'A: 你对小王的第一[D/A/B/C/E/F]怎么样？\\nB: 我觉得他很热情，也很聪明。' TUYỆT ĐỐI CẤM ghi từ vựng vào trong ngoặc vuông như [房东], bắt buộc dùng định dạng [Đáp_án_đúng/Các_đáp_án_khác]." },
+            "dialogue": { "type": "string", "description": "Cặp thoại có chỗ trống chứa dấu ngoặc tròn ( ), ví dụ: 'A: 你女儿毕业了吗？\\nB: 她今年大学( )了，现在在找工作。'" },
+            "answer_index": { "type": "integer", "description": "Vị trí số nguyên của đáp án đúng từ 1 đến 6 (1 cho A, 2 cho B, ..., 6 cho F)." },
             "correct_label": { "type": "string", "enum": ["A", "B", "C", "D", "E", "F"] },
             "correct_word": { "type": "string" },
             "explanation_data": hsk4WordFillInBlankExpSchema
           },
-          "required": ["dialogue_dropdown", "correct_label", "correct_word", "explanation_data"]
+          "required": ["dialogue", "answer_index", "correct_label", "correct_word", "explanation_data"]
         },
-        "minItems": 6,
+        "minItems": 5,
         "maxItems": 6
       }
     },
@@ -991,6 +992,206 @@ function callGeminiWithSchema(prompt, number, pdfBlobs = null, jwtToken = null) 
     "required": ["questions"]
   };
 
+  // 6. Schema HDG cho Dạng 3 Từ vựng HSK4: Sắp xếp 3 phân câu A, B, C
+  const hsk4WordArrangeExpSchema = {
+    "type": "object",
+    "properties": {
+      "subtitle": {
+        "type": "object",
+        "properties": {
+          "full_sentence_hanzi": { "type": "string", "description": "Câu chữ Hán hoàn chỉnh sau khi sắp xếp đúng 3 phân câu theo thứ tự logic." },
+          "translation": { "type": "string", "description": "Bản dịch tiếng Việt hoàn chỉnh của câu." }
+        },
+        "required": ["full_sentence_hanzi", "translation"]
+      },
+      "detailed_explanation": {
+        "type": "object",
+        "properties": {
+          "keywords": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "word": { "type": "string" },
+                "pinyin": { "type": "string" },
+                "meaning": { "type": "string" }
+              },
+              "required": ["word", "pinyin", "meaning"]
+            }
+          },
+          "content_comparison": { "type": "string", "description": "Phân tích logic ngữ nghĩa và trật tự liên kết giữa 3 phân câu A, B, C (ví dụ giải thích tại sao câu này đứng đầu làm nguyên nhân, câu tiếp theo là chuyển ý, câu cuối là kết quả)." },
+          "correct_answer": { "type": "string", "description": "Thứ tự sắp xếp đúng, ví dụ: '[CBA]' hoặc 'CBA'." }
+        },
+        "required": ["keywords", "content_comparison", "correct_answer"]
+      },
+      "supplementary_vocab": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "word": { "type": "string" },
+            "pinyin": { "type": "string" },
+            "meaning": { "type": "string" }
+          },
+          "required": ["word", "pinyin", "meaning"]
+        }
+      },
+      "grammar_points": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "structure_name": { "type": "string", "description": "Tên cấu trúc ngữ pháp liên kết câu xuất hiện trong bài." },
+            "usage": { "type": "string", "description": "Cách dùng ngắn gọn trọng tâm." },
+            "examples": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "hanzi": { "type": "string" },
+                  "pinyin": { "type": "string" },
+                  "meaning": { "type": "string" }
+                },
+                "required": ["hanzi", "pinyin", "meaning"]
+              }
+            }
+          },
+          "required": ["structure_name", "usage", "examples"]
+        }
+      }
+    },
+    "required": ["subtitle", "detailed_explanation", "supplementary_vocab", "grammar_points"]
+  };
+
+  const responseSchema22 = {
+    "type": "object",
+    "properties": {
+      "questions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "sentence_A": { "type": "string", "description": "Nội dung phân câu A (không bao gồm nhãn 'A. ')." },
+            "sentence_B": { "type": "string", "description": "Nội dung phân câu B (không bao gồm nhãn 'B. ')." },
+            "sentence_C": { "type": "string", "description": "Nội dung phân câu C (không bao gồm nhãn 'C. ')." },
+            "correct_order": { "type": "string", "description": "Thứ tự sắp xếp đúng gồm 3 chữ cái A, B, C viết liền (ví dụ: 'CBA', 'BAC', 'BCA', 'ACB', 'CAB'). TUYỆT ĐỐI KHÔNG phải là 'ABC'." },
+            "full_sentence": { "type": "string", "description": "Câu hoàn chỉnh ghép theo thứ tự logic đúng." },
+            "explanation_data": hsk4WordArrangeExpSchema
+          },
+          "required": ["sentence_A", "sentence_B", "sentence_C", "correct_order", "full_sentence", "explanation_data"]
+        },
+        "minItems": 5,
+        "maxItems": 5
+      }
+    },
+    "required": ["questions"]
+  };
+
+  // 7. Schema HDG cho Dạng 4 Từ vựng HSK4: Nối câu tạo hội thoại hoàn chỉnh
+  const hsk4WordConnectExpSchema = {
+    "type": "object",
+    "properties": {
+      "subtitle": {
+        "type": "object",
+        "properties": {
+          "dialogues_hanzi": { "type": "string", "description": "5 cặp thoại câu hỏi - câu trả lời hoàn chỉnh đã ghép nối theo thứ tự đúng." },
+          "translation": { "type": "string", "description": "Bản dịch tiếng Việt tương ứng của 5 cặp thoại." }
+        },
+        "required": ["dialogues_hanzi", "translation"]
+      },
+      "detailed_explanation": {
+        "type": "object",
+        "properties": {
+          "keywords": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "word": { "type": "string" },
+                "pinyin": { "type": "string" },
+                "meaning": { "type": "string" }
+              },
+              "required": ["word", "pinyin", "meaning"]
+            }
+          },
+          "content_comparison": { "type": "string", "description": "Giải thích ngắn gọn lý do vì sao ghép các cặp câu hỏi - trả lời với nhau dựa vào ngữ cảnh và từ khóa." },
+          "correct_answer": { "type": "string", "description": "Chuỗi đáp án nối, ví dụ: '15,24,33,42,51'." }
+        },
+        "required": ["keywords", "content_comparison", "correct_answer"]
+      },
+      "supplementary_vocab": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "word": { "type": "string" },
+            "pinyin": { "type": "string" },
+            "meaning": { "type": "string" }
+          },
+          "required": ["word", "pinyin", "meaning"]
+        }
+      },
+      "grammar_points": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "structure_name": { "type": "string", "description": "Tên cấu trúc ngữ pháp xuất hiện trong các cặp thoại." },
+            "usage": { "type": "string", "description": "Cách dùng ngắn gọn trọng tâm." },
+            "examples": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "hanzi": { "type": "string" },
+                  "pinyin": { "type": "string" },
+                  "meaning": { "type": "string" }
+                },
+                "required": ["hanzi", "pinyin", "meaning"]
+              }
+            }
+          },
+          "required": ["structure_name", "usage", "examples"]
+        }
+      }
+    },
+    "required": ["subtitle", "detailed_explanation", "supplementary_vocab", "grammar_points"]
+  };
+
+  const responseSchema23 = {
+    "type": "object",
+    "properties": {
+      "pairs": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "q_sentence": { "type": "string", "description": "Câu hỏi (A: ...)" },
+            "q_translation": { "type": "string", "description": "Dịch nghĩa câu hỏi" },
+            "a_sentence": { "type": "string", "description": "Câu trả lời tương ứng (B: ...)" },
+            "a_translation": { "type": "string", "description": "Dịch nghĩa câu trả lời" }
+          },
+          "required": ["q_sentence", "q_translation", "a_sentence", "a_translation"]
+        },
+        "minItems": 5,
+        "maxItems": 5
+      },
+      "shuffled_answers": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "5 câu trả lời a_sentence ở trên nhưng BẮT BUỘC ĐẢO LỘN thứ tự hoàn toàn ngẫu nhiên.",
+        "minItems": 5,
+        "maxItems": 5
+      },
+      "answer_string": {
+        "type": "string",
+        "description": "Chuỗi chỉ định quy tắc nối 5 cặp câu hỏi và câu trả lời xáo trộn, ví dụ: '15,24,33,42,51' (câu hỏi 1 nối câu trả lời thứ 5 trong shuffled_answers)."
+      },
+      "explanation_data": hsk4WordConnectExpSchema
+    },
+    "required": ["pairs", "shuffled_answers", "answer_string", "explanation_data"]
+  };
+
   // Cập nhật switch case trong hàm callGeminiWithSchema
   switch (number) {
     case 1: schema = responseSchema; break;
@@ -1014,6 +1215,8 @@ function callGeminiWithSchema(prompt, number, pdfBlobs = null, jwtToken = null) 
     case 19: schema = responseSchema19; break;
     case 20: schema = responseSchema20; break;
     case 21: schema = responseSchema21; break;
+    case 22: schema = responseSchema22; break;
+    case 23: schema = responseSchema23; break;
   }
 
   if (!schema) {

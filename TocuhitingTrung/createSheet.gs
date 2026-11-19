@@ -40,8 +40,10 @@ function getTargetSheetNames(coreLevel, mode) {
     ];
   } else if (coreLevel === "HSK4" && mode === 1) {
     return [
-      `Chọn từ cần điền vào chỗ trống (${coreLevel}) (Word)`,
-      `Nghe và chọn đáp án đúng (${coreLevel}) (Word)`
+      `Chọn từ cần điền vào chỗ trống (HL) (${coreLevel}) (Word)`,
+      `Nghe và chọn đáp án đúng (${coreLevel}) (Word)`,
+      `Sắp xếp thành câu hoàn chỉnh (${coreLevel}) (Word)`,
+      `Nối câu tạo hội thoại hoàn chỉnh (${coreLevel}) (Word)`
     ];
   } else if (coreLevel === "HSK4" && mode === 2) {
     return [

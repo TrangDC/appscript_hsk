@@ -1,11 +1,12 @@
 /**
  * File: HSK4_Word_Chon_tu_can_dien_cho_trong.gs
- * Dạng 1 Từ vựng HSK4: Chọn từ cần điền vào chỗ trống (Dropdown 6 câu)
+ * Dạng 1 Từ vựng HSK4: Chọn từ cần điền vào chỗ trống (HL) (HSK4) (Word)
+ * Định dạng: Học liệu B merge 6 từ A-F, Cột C: TN, Cột D: TH, Cột F: Hội thoại có ( ), Cột G: 6, Cột H: Vị trí 1-6
  */
 
 function getPrompt_HSK4_Word_FillInBlank(wordsString) {
   return `Bạn là chuyên gia khảo thí Tiếng Trung HSK4.
-Nhiệm vụ: Dựa vào danh sách từ vựng được cung cấp, hãy tạo bài tập "Chọn từ cần điền vào chỗ trống" gồm 6 câu hỏi (dạng Dropdown).
+Nhiệm vụ: Dựa vào danh sách từ vựng được cung cấp, hãy tạo bài tập "Chọn từ cần điền vào chỗ trống" gồm 5 câu hỏi (dạng Trắc nghiệm theo học liệu Cột B).
 
 DANH SÁCH TỪ VỰNG ĐẦU VÀO:
 ${wordsString}
@@ -13,30 +14,24 @@ ${wordsString}
 YÊU CẦU BẮT BUỘC:
 1. HỌC LIỆU (hoc_lieu):
    - Chọn đúng 6 từ vựng tiêu biểu từ danh sách từ vựng trên và gán nhãn A, B, C, D, E, F.
-   - Mỗi phương án chỉ được sử dụng DUY NHẤT 1 LẦN cho 1 câu hỏi (không trùng lặp từ được điền giữa 6 câu).
+   - 5 từ sẽ được chọn làm đáp án đúng cho 5 câu hỏi (mỗi từ dùng duy nhất 1 lần, không trùng lặp giữa các câu).
+   - 1 từ còn lại đóng vai trò là phương án gây nhiễu hợp lý.
 
-2. CÂU HỎI (questions) & ĐỊNH DẠNG DROPDOWN:
-   - Tạo đúng 6 câu hỏi, mỗi câu là một cặp hội thoại tự nhiên, thực tế (A: ... \\n B: ...).
-   - Một trong hai lượt thoại chứa chỗ trống cần điền theo ĐỊNH DẠNG DROPDOWN:
-     Cú pháp: [Đáp_án_đúng/Phương_án_sai_1/Phương_án_sai_2/...]
-     Trong đó: Chữ cái đáp án đúng luôn đứng đầu, các chữ cái còn lại xếp theo thứ tự bảng chữ cái.
-     Ví dụ: Nếu đáp án đúng là D, trong ngoặc vuông viết: [D/A/B/C/E/F].
-     Ví dụ: Nếu đáp án đúng là B, trong ngoặc vuông viết: [B/A/C/D/E/F].
-     TUYỆT ĐỐI CẤM điền từ vựng chữ Hán vào trong ngoặc vuông như [房东], CHỈ ĐƯỢC DÙNG CÁC CHỮ CÁI NHÃN [D/A/B/C/E/F].
-     Ví dụ mẫu chuẩn:
-     A: 你对小王的第一[D/A/B/C/E/F]怎么样？
-     B: 我觉得他很热情，也很聪明。
+2. CÂU HỎI (questions):
+   - Tạo đúng 5 câu hỏi, mỗi câu là một cặp hội thoại tự nhiên, thực tế (A: ... \\n B: ...).
+   - Một trong hai lượt thoại chứa CHỖ TRỐNG CẦN ĐIỀN ĐƯỢC ĐÁNH DẤU BẰNG CẶP NGOẶC ĐƠN ( ), ví dụ:
+     A: 你女儿毕业了吗？
+     B: 她今年大学( )了，现在在找工作。
+   - TUYỆT ĐỐI KHÔNG dùng dấu gạch dưới hay ngoặc vuông, BẮT BUỘC dùng ngoặc đơn ( ) làm chỗ trống.
+   - answer_index: Vị trí số nguyên của đáp án đúng (từ 1 đến 6 tương ứng với A=1, B=2, C=3, D=4, E=5, F=6).
+   - correct_label: Nhãn chữ cái của đáp án đúng (A, B, C, D, E, hoặc F).
+   - correct_word: Từ vựng được điền vào chỗ trống.
 
 3. QUY TẮC PHÂN BỔ ĐÁP ÁN ĐÚNG (CHỐNG TUẦN TỰ & DỄ ĐOÁN):
-   - 6 câu hỏi BẮT BUỘC phải dùng đủ 6 chữ cái A, B, C, D, E, F làm đáp án đúng (mỗi chữ cái xuất hiện đúng 1 lần).
-   - THỨ TỰ ĐÁP ÁN ĐÚNG CỦA 6 CÂU PHẢI ĐƯỢC XÁO TRỘN HOÀN TOÀN NGẪU NHIÊN, PHI TUẦN TỰ.
-     Ví dụ thứ tự đáp án đúng hợp lệ của 6 câu:
-     + D -> B -> F -> A -> C -> E
-     + C -> E -> A -> D -> B -> F
-     + E -> A -> D -> F -> B -> C
-   - TUYỆT ĐỐI CẤM sinh đáp án đúng theo thứ tự bảng chữ cái tuần tự tăng dần: A, B, C, D, E, F (tức Câu 1 là A, Câu 2 là B, Câu 3 là C, Câu 4 là D, Câu 5 là E, Câu 6 là F).
-   - TUYỆT ĐỐI CẤM sinh đáp án đúng theo thứ tự giảm dần: F, E, D, C, B, A.
-   - TUYỆT ĐỐI CẤM 2 câu liền kề có đáp án theo thứ tự bảng chữ cái trực tiếp (như câu trước là A thì câu sau là B, hoặc B rồi C). Hãy xáo trộn ngẫu nhiên hoàn toàn.
+   - 5 câu hỏi BẮT BUỘC phải có đáp án đúng xáo trộn ngẫu nhiên, phân bổ đa dạng (ví dụ: [6, 3, 5, 4, 1] tương ứng F, C, E, D, A).
+   - TUYỆT ĐỐI CẤM sinh đáp án đúng theo thứ tự tuần tự tăng dần: 1, 2, 3, 4, 5 (tức A, B, C, D, E) hoặc giảm dần: 6, 5, 4, 3, 2.
+   - TUYỆT ĐỐI CẤM 2 câu liền kề có đáp án theo thứ tự bảng chữ cái trực tiếp (như câu trước là 1 thì câu sau là 2).
+   - TUYỆT ĐỐI CẤM trùng lặp đáp án (mỗi câu 1 từ khác nhau).
 
 4. HƯỚNG DẪN GIẢI (explanation_data) theo chuẩn 4 mục HSK4:
    - LƯU Ý ĐẶC BIỆT: TUYỆT ĐỐI KHÔNG dùng ký tự markdown như * hoặc ** hoặc _ trong bất kỳ chuỗi văn bản nào (đặc biệt là translation và meaning) vì hệ thống đã tự động định dạng font chữ.
@@ -48,7 +43,7 @@ YÊU CẦU BẮT BUỘC:
    - detailed_explanation:
      + keywords: Mảng các từ khóa (word, pinyin, meaning).
      + content_comparison: Giải thích ngắn gọn lý do vì sao chọn điền từ đó, ngữ cảnh và sự kết hợp từ.
-     + correct_answer: Chữ cái đáp án đúng (ví dụ: "C.").
+     + correct_answer: Ghi rõ chữ cái và từ đúng, ví dụ: "F. 毕业".
    - supplementary_vocab: Đúng 2 từ vựng mới ngoài đề (word, pinyin, meaning).
    - grammar_points: 1 cấu trúc ngữ pháp xuất hiện trong cặp thoại:
      + structure_name: BẮT BUỘC ghi rõ tên cấu trúc (TUYỆT ĐỐI KHÔNG ĐỂ TRỐNG, ví dụ: "适应 + danh từ").
@@ -60,7 +55,7 @@ Kết quả trả về JSON đúng Schema 17.`;
 }
 
 function populateHSK4_Word_FillInBlank(sheet, wordsString, specificPrompt, maDVKT, legacyReference) {
-  Logger.log("--- BẮT ĐẦU: Xử lý dạng 'Chọn từ cần điền vào chỗ trống (HSK4) (Word)' ---");
+  Logger.log("--- BẮT ĐẦU: Xử lý dạng 'Chọn từ cần điền vào chỗ trống (HL) (HSK4) (Word)' ---");
 
   const useSpecific = specificPrompt && specificPrompt.indexOf("Schema 17") !== -1;
   const prompt = useSpecific ? specificPrompt : getPrompt_HSK4_Word_FillInBlank(wordsString);
@@ -82,11 +77,12 @@ function populateHSK4_Word_FillInBlank(sheet, wordsString, specificPrompt, maDVK
   }
 
   const startRow = 2;
-  const numQuestions = 6;
   const hocLieuList = responseData.hoc_lieu; // Mảng 6 phần tử { label, word }
-  const questions = responseData.questions;   // Mảng 6 câu hỏi
+  const questions = responseData.questions;   // Mảng 5 (hoặc 6) câu hỏi
+  const numQuestions = questions.length;
+  const labelIndexMap = { "A": 1, "B": 2, "C": 3, "D": 4, "E": 5, "F": 6 };
 
-  // 1. Điền Cột B (Học liệu merge 6 dòng)
+  // 1. Điền Cột B (Học liệu merge numQuestions dòng)
   var hocLieuText = hocLieuList.map(function(item) {
     return item.label + ". " + item.word;
   }).join("\n");
@@ -100,7 +96,7 @@ function populateHSK4_Word_FillInBlank(sheet, wordsString, specificPrompt, maDVK
   // 2. Điền Cột E (Tiêu đề ở ô đầu tiên dòng 2)
   sheet.getRange("E" + startRow).setValue("Chọn từ cần điền vào chỗ trống (mỗi 1 từ chỉ sử dụng 1 lần)");
 
-  // 3. Lặp điền 6 câu hỏi
+  // 3. Lặp điền các câu hỏi
   questions.forEach(function(q, index) {
     var row = startRow + index;
 
@@ -109,35 +105,44 @@ function populateHSK4_Word_FillInBlank(sheet, wordsString, specificPrompt, maDVK
       sheet.getRange("A" + row).setValue(maDVKT);
     }
 
-    // Cột C: DD (Dropdown)
-    sheet.getRange("C" + row).setValue("DD");
+    // Cột C: TN (Trắc Nghiệm)
+    sheet.getRange("C" + row).setValue("TN");
 
     // Cột D: TH (Thông hiểu)
     sheet.getRange("D" + row).setValue("TH");
 
-    // Cột G: Phương án câu hỏi dạng [D/A/B/C/E/F]
-    var cleanDialogue = buildDialogueDropdown_(q.dialogue_dropdown, q.correct_label, q.correct_word);
-    sheet.getRange("G" + row).setValue(cleanDialogue);
+    // Cột F: Nội dung câu hỏi cặp thoại chứa chỗ trống ( )
+    var rawDialogue = q.dialogue || q.dialogue_dropdown || "";
+    var cleanDialogue = cleanDialogueWithParentheses_(rawDialogue, q.correct_word);
+    sheet.getRange("F" + row).setValue(cleanDialogue);
 
-    // Cột H: Đáp án đúng (chữ cái A-F) không cần đặt đáp án đúng, bỏ trống
+    // Cột G: Số lượng phương án lựa chọn (số 6)
+    sheet.getRange("G" + row).setValue(hocLieuList.length || 6);
+
+    // Cột H: Vị trí đáp án đúng (số nguyên 1 đến 6)
+    var answerIdx = q.answer_index;
+    if (!answerIdx && q.correct_label) {
+      answerIdx = labelIndexMap[q.correct_label.toUpperCase()] || 1;
+    }
+    sheet.getRange("H" + row).setValue(answerIdx);
 
     // Cột I: Hướng dẫn giải (Rich Text 4 mục)
     try {
       var expData = q.explanation_data || {};
       var subtitle = expData.subtitle || {};
       var detailedExp = expData.detailed_explanation || {};
+      var labelText = q.correct_label ? (q.correct_label + ". " + (q.correct_word || "")) : "";
 
       var richTextData = {
         subtitleHeader: "1. Tạm dịch",
         showHanziLabel: true,
         hanziContent: subtitle.dialogue_hanzi || subtitle.full_hanzi || "",
         highlightWord: subtitle.target_word || q.correct_word || "",
-        pinyinContent: subtitle.pinyin || "",
         showTranslationLabel: true,
         translationContent: subtitle.translation || "",
         keywords: detailedExp.keywords || [],
         contentComparison: detailedExp.content_comparison || "",
-        correctAnswerText: detailedExp.correct_answer || detailedExp.correct_answer_text || (q.correct_label + ". " + (q.correct_word || "")),
+        correctAnswerText: detailedExp.correct_answer || detailedExp.correct_answer_text || labelText,
         supplementaryVocab: expData.supplementary_vocab || [],
         grammarPoints: expData.grammar_points || []
       };
@@ -160,41 +165,35 @@ function populateHSK4_Word_FillInBlank(sheet, wordsString, specificPrompt, maDVK
 }
 
 /**
- * Chuẩn hóa thẻ dropdown trong cặp thoại: [Đáp_án_đúng/Các_đáp_án_khác...]
- * Xử lý mọi trường hợp AI trả về [房东], [D], ______ hoặc chữ Hán chưa đục lỗ.
+ * Chuẩn hóa cặp thoại chứa chỗ trống thành định dạng ( )
  */
-function buildDialogueDropdown_(dialogueText, correctLabel, correctWord) {
+function cleanDialogueWithParentheses_(dialogueText, correctWord) {
   if (!dialogueText) return "";
-  var label = (correctLabel || "").toString().trim().toUpperCase();
-  var allLabels = ["A", "B", "C", "D", "E", "F"];
-  var others = allLabels.filter(function(l) { return l !== label; });
-  var expectedTag = "[" + label + "/" + others.join("/") + "]";
-
   var text = String(dialogueText);
 
-  // 1. Nếu đã có sẵn đúng định dạng [X/A/B/C...], chuẩn hóa lại chữ cái đầu là correctLabel
-  if (/\[[A-F](?:\/[A-F])+\]/i.test(text)) {
-    return text.replace(/\[[A-F](?:\/[A-F])+\]/i, expectedTag);
-  }
+  // 0. Chuẩn hóa xuống dòng giữa lượt thoại A và B
+  text = text.replace(/\\n/g, "\n");
+  text = text.replace(/([^\n])\s*(B\s*[:：])/gi, "$1\n$2");
 
-  // 2. Nếu AI bọc từ trong ngoặc vuông [từ_đúng] (ví dụ: [房东])
+  // 1. Thay thế các dạng dropdown tag [X/A/B...] hoặc [X] thành ( )
+  text = text.replace(/\[[A-F](?:\/[A-F])+\]/gi, "( )");
+  text = text.replace(/\[[A-F]\]/gi, "( )");
+  text = text.replace(/\([A-F]\)/gi, "( )");
+
+  // 2. Thay thế các dạng gạch dưới ____ thành ( )
+  text = text.replace(/_{2,}|\[_+\]/g, "( )");
+
+  // 3. Chuẩn hóa khoảng cách trong ngoặc đơn (   ) -> ( )
+  text = text.replace(/\(\s*\)/g, "( )");
+
+  // 4. Nếu AI bọc từ trong ngoặc vuông [từ_đúng]
   if (correctWord && text.indexOf("[" + correctWord + "]") !== -1) {
-    return text.replace("[" + correctWord + "]", expectedTag);
+    text = text.replace("[" + correctWord + "]", "( )");
   }
 
-  // 3. Nếu AI viết [X] hoặc (X) với X là chữ cái nhãn
-  if (/\[[A-F]\]/i.test(text)) {
-    return text.replace(/\[[A-F]\]/i, expectedTag);
-  }
-
-  // 4. Nếu AI viết ______ hoặc [___]
-  if (/_{2,}|\[_+\]/.test(text)) {
-    return text.replace(/_{2,}|\[_+\]/, expectedTag);
-  }
-
-  // 5. Nếu trong thoại chứa correctWord (chưa đục lỗ), thay thế lần xuất hiện đầu tiên của correctWord bằng expectedTag
-  if (correctWord && text.indexOf(correctWord) !== -1) {
-    return text.replace(correctWord, expectedTag);
+  // 5. Nếu trong thoại vẫn chưa có ( ) và còn chứa từ đúng, thay từ đúng bằng ( )
+  if (correctWord && text.indexOf("( )") === -1 && text.indexOf(correctWord) !== -1) {
+    text = text.replace(correctWord, "( )");
   }
 
   return text;

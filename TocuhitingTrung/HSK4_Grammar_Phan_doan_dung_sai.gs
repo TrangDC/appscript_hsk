@@ -90,8 +90,8 @@ function populateHSK4_Grammar_TrueFalse(sheet, wordsString, specificPrompt, pdfB
     // Cột C: DS (Đúng/Sai)
     sheet.getRange("C" + row).setValue("DS");
 
-    // Cột D: TH
-    sheet.getRange("D" + row).setValue("TH");
+    // Cột D: VD (Vận dụng)
+    sheet.getRange("D" + row).setValue("VD");
 
     // Cột E: Tiêu đề
     sheet.getRange("E" + row).setValue("Phán đoán đúng sai");
@@ -99,8 +99,8 @@ function populateHSK4_Grammar_TrueFalse(sheet, wordsString, specificPrompt, pdfB
     // Cột F: Câu tiếng Trung cần phán đoán
     sheet.getRange("F" + row).setValue(q.statement);
 
-    // Cột H: 1 (Đúng) hoặc 0 (Sai)
-    sheet.getRange("H" + row).setValue(q.is_correct);
+    // Cột H: Format chuẩn "đúng sai: 0/1"
+    sheet.getRange("H" + row).setValue("đúng sai: " + q.is_correct);
 
     // Cột K: Số thứ tự ngữ pháp
     if (q.grammar_index !== undefined) {

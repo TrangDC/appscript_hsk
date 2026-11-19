@@ -1,0 +1,172 @@
+/**
+ * File: HSK4_Word_Sap_xep_cau_hoan_chinh.gs
+ * Dạng 3 Từ vựng HSK4: Sắp xếp thành câu hoàn chỉnh (HSK4) (Word)
+ * Định dạng: Cột C: DT, Cột D: TH, Cột E: Sắp xếp thành câu hoàn chỉnh, Cột F: trống, Cột G: A.\nB.\nC.\n\n[CBA], Cột H: trống
+ */
+
+function getPrompt_HSK4_Word_ArrangeSentences(wordsString) {
+  return `Bạn là chuyên gia soạn đề thi Tiếng Trung HSK4.
+Nhiệm vụ: Dựa vào danh sách từ vựng, hãy tạo 5 câu hỏi "Sắp xếp 3 phân câu thành đoạn văn/câu hoàn chỉnh" (dạng bài thi chuẩn HSK4 Phần Đọc hiểu).
+
+DANH SÁCH TỪ VỰNG ĐẦU VÀO:
+${wordsString}
+
+YÊU CẦU BẮT BUỘC:
+1. NỘI DUNG CÂU HỎI:
+   - Tạo đúng 5 câu hỏi độc lập. Mỗi câu hỏi gồm 3 phân câu được gắn nhãn A, B, C và có sử dụng từ vựng trong danh sách trên.
+   - 3 phân câu này khi ghép lại theo một thứ tự logic nhất định sẽ tạo thành một câu phức hoặc một đoạn văn ngắn hoàn chỉnh, mạch lạc về ngữ pháp và ý nghĩa (ví dụ: quan hệ nguyên nhân - kết quả, điều kiện - kết quả, trình tự thời gian, chuyển ý...).
+   - sentence_A: Nội dung phân câu A (chỉ đưa chữ Hán, KHÔNG gắn nhãn "A. ").
+   - sentence_B: Nội dung phân câu B (chỉ đưa chữ Hán, KHÔNG gắn nhãn "B. ").
+   - sentence_C: Nội dung phân câu C (chỉ đưa chữ Hán, KHÔNG gắn nhãn "C. ").
+   - correct_order: Thứ tự đúng của 3 phân câu viết liền nhau bằng 3 chữ cái in hoa (ví dụ: "CBA", "BAC", "BCA", "ACB", "CAB").
+     Ví dụ mẫu chuẩn:
+     A: 天已经黑了
+     B: 所以当我回家的时候
+     C: 今天在公司有很多工作
+     Thứ tự đúng: CBA (Hôm nay ở công ty có nhiều việc, cho nên khi tôi về đến nhà thì trời đã tối rồi).
+   - TUYỆT ĐỐI CẤM để correct_order là "ABC" (không được để sẵn thứ tự ban đầu).
+   - full_sentence: Câu tiếng Trung hoàn chỉnh sau khi ghép theo đúng thứ tự logic.
+
+2. QUY TẮC PHÂN BỔ ĐÁP ÁN (CHỐNG DỄ ĐOÁN):
+   - 5 câu hỏi BẮT BUỘC phải xáo trộn các trật tự khác nhau, không được cả 5 câu cùng một thứ tự (ví dụ đa dạng các kiểu: CBA, BAC, BCA, ACB, CAB).
+
+3. HƯỚNG DẪN GIẢI (explanation_data) THEO CHUẨN 4 MỤC HSK4:
+   - LƯU Ý ĐẶC BIỆT: TUYỆT ĐỐI KHÔNG dùng ký tự markdown như * hoặc ** hoặc _ trong bất kỳ chuỗi văn bản nào (đặc biệt là translation và meaning) vì hệ thống đã tự động định dạng font chữ.
+   - subtitle:
+     + full_sentence_hanzi: ĐÚNG 3 PHÂN CÂU CHỮ HÁN THEO THỨ TỰ ĐÚNG TỪ TRÊN XUỐNG, mỗi phân câu nằm trên 1 dòng riêng biệt (ngắt bằng ký tự xuống dòng), KHÔNG ghép thành 1 đoạn, KHÔNG ghi nhãn A, B, C hay gạch đầu dòng.
+     + translation: Bản dịch tiếng Việt tương ứng của 3 phân câu theo đúng thứ tự đó từ trên xuống, mỗi phân câu nằm trên 1 dòng riêng biệt (ngắt bằng ký tự xuống dòng), KHÔNG ghép thành 1 đoạn, KHÔNG ghi nhãn A, B, C hay gạch đầu dòng (không dùng dấu *).
+     (TUYỆT ĐỐI KHÔNG CÓ PINYIN ở Mục 1 này).
+   - detailed_explanation:
+     + keywords: Mảng các từ vựng quan trọng trong câu (word, pinyin, meaning).
+     + content_comparison: BẮT BUỘC PHÂN TÍCH CHI TIẾT VÀ SÂU SẮC vai trò của từng phân câu và mạch liên kết logic (tối thiểu 3 - 5 câu), không được viết ngắn hay qua loa.
+       Cấu trúc phân tích chuẩn bắt buộc:
+       * Nêu rõ phân câu nào mở đoạn và đóng vai trò gì (ví dụ: "Câu B mở đoạn bằng thông tin nền: trước khi đến Trung Quốc học tập, anh ấy đã xác định định hướng phát triển của mình.").
+       * Nêu rõ phân câu tiếp theo đóng vai trò tiếp nối/chuyển ý ra sao (ví dụ: "Câu C tiếp nối bằng cách nêu rõ mối quan tâm cụ thể của anh ấy là thương mại quốc tế và lý do muốn học thêm kiến thức.").
+       * Nêu rõ phân câu kết lại vấn đề như thế nào (ví dụ: "Câu A kết lại bằng lựa chọn chuyên ngành liên quan đến thương mại, phù hợp với sở thích và nhu cầu đã nêu.").
+       * Khẳng định tổng kết mạch logic: "Vì vậy, thứ tự BCA tạo thành mạch logic từ định hướng chung, đến sở thích và mong muốn học tập, rồi đến quyết định chọn chuyên ngành; thứ tự này khớp với đoạn văn tự nhiên."
+     + correct_answer: Ghi rõ thứ tự 3 chữ cái viết hoa (ví dụ: "BCA", "CBA", KHÔNG cần ngoặc vuông []).
+   - supplementary_vocab: Đúng 2 đến 3 từ vựng mới liên quan ngoài đề (word, pinyin, meaning).
+   - grammar_points: 1 cấu trúc ngữ pháp liên kết câu xuất hiện trong bài:
+     + structure_name: BẮT BUỘC ghi rõ tên cấu trúc (TUYỆT ĐỐI KHÔNG ĐỂ TRỐNG, ví dụ: "来……以前，……", "对……感兴趣", "不仅……而且……").
+     + usage: Cách dùng ngắn gọn trọng tâm.
+     + examples: Đúng 2 ví dụ mới (hanzi, pinyin, meaning).
+
+Kết quả trả về JSON đúng Schema 22.`;
+}
+
+function populateHSK4_Word_ArrangeSentences(sheet, wordsString, specificPrompt, maDVKT, legacyReference) {
+  Logger.log("--- BẮT ĐẦU: Xử lý dạng 'Sắp xếp thành câu hoàn chỉnh (HSK4) (Word)' ---");
+
+  const useSpecific = specificPrompt && specificPrompt.indexOf("Schema 22") !== -1;
+  const prompt = useSpecific ? specificPrompt : getPrompt_HSK4_Word_ArrangeSentences(wordsString);
+
+  Logger.log("Gọi AI Schema 22 cho HSK4 Word Arrange Sentences...");
+  let responseData = null;
+  try {
+    responseData = callGeminiWithSchema(prompt, 22);
+  } catch (apiError) {
+    Logger.log("Lỗi khi gọi AI cho HSK4 Word Arrange Sentences: " + apiError.message);
+    sheet.getRange(2, 5).setValue("Lỗi gọi AI: " + apiError.message);
+    return;
+  }
+
+  if (!responseData || !responseData.questions) {
+    Logger.log("Lỗi: Không nhận được dữ liệu questions hợp lệ từ AI.");
+    sheet.getRange(2, 5).setValue("Lỗi: Không nhận được dữ liệu hợp lệ từ AI.");
+    return;
+  }
+
+  const startRow = 2;
+  const questions = responseData.questions;
+
+  questions.forEach(function(q, index) {
+    var row = startRow + index;
+
+    // Cột A: Mã ĐVKT
+    if (maDVKT) {
+      sheet.getRange("A" + row).setValue(maDVKT);
+    }
+
+    // Cột C: DT (Điền Từ)
+    sheet.getRange("C" + row).setValue("DT");
+
+    // Cột D: TH (Thông hiểu)
+    sheet.getRange("D" + row).setValue("TH");
+
+    // Cột E: Đề bài câu hỏi
+    sheet.getRange("E" + row).setValue("Sắp xếp thành câu hoàn chỉnh");
+
+    // Cột F: Nội dung câu hỏi (để trống)
+    sheet.getRange("F" + row).setValue("");
+
+    // Cột G: Phương án câu hỏi gồm 3 phân câu A, B, C và tag [CBA]
+    var sA = (q.sentence_A || "").replace(/^[A-C][\.\:\s、]+/, "").trim();
+    var sB = (q.sentence_B || "").replace(/^[A-C][\.\:\s、]+/, "").trim();
+    var sC = (q.sentence_C || "").replace(/^[A-C][\.\:\s、]+/, "").trim();
+    var orderTag = (q.correct_order || "").replace(/[\[\]]/g, "").trim().toUpperCase();
+
+    var colGText = "A. " + sA + "\n" +
+                   "B. " + sB + "\n" +
+                   "C. " + sC + "\n\n" +
+                   "[" + orderTag + "]";
+    sheet.getRange("G" + row).setValue(colGText);
+
+    // Cột H: Đáp án đúng (để trống vì đã gộp trong tag [CBA] ở Cột G)
+    sheet.getRange("H" + row).setValue("");
+
+    // Cột I: Hướng dẫn giải (Rich Text 4 mục)
+    try {
+      var expData = q.explanation_data || {};
+      var subtitle = expData.subtitle || {};
+      var detailedExp = expData.detailed_explanation || {};
+
+      // Sắp xếp 3 phân câu Chữ Hán theo thứ tự đúng từ trên xuống (mỗi câu 1 dòng)
+      var sentencesMap = { "A": sA, "B": sB, "C": sC };
+      var orderedHanziList = [];
+      for (var k = 0; k < orderTag.length; k++) {
+        var letter = orderTag[k];
+        if (sentencesMap[letter]) {
+          orderedHanziList.push(sentencesMap[letter]);
+        }
+      }
+      var hanziContent = orderedHanziList.length === 3
+        ? orderedHanziList.join("\n")
+        : (subtitle.full_sentence_hanzi || q.full_sentence || "").replace(/\\n/g, "\n");
+
+      // Chuẩn hóa nghĩa tiếng Việt theo từng dòng tương ứng từ trên xuống
+      var rawTrans = (subtitle.translation || "").replace(/\\n/g, "\n").trim();
+      var cleanTransLines = rawTrans.split("\n").map(function(line) {
+        return line.replace(/^[A-C1-3][\.\:\s、\-]+/, "").trim();
+      }).filter(function(line) { return line !== ""; });
+      var translationContent = cleanTransLines.length > 0 ? cleanTransLines.join("\n") : rawTrans;
+
+      var richTextData = {
+        subtitleHeader: "1. Phụ đề",
+        showHanziLabel: true,
+        hanziContent: hanziContent,
+        highlightWord: "",
+        showTranslationLabel: true,
+        translationContent: translationContent,
+        keywords: detailedExp.keywords || [],
+        contentComparison: detailedExp.content_comparison || "",
+        correctAnswerText: orderTag || (detailedExp.correct_answer || "").replace(/[\[\]]/g, "").trim(),
+        supplementaryVocab: expData.supplementary_vocab || [],
+        grammarPoints: expData.grammar_points || []
+      };
+
+      var richTextValue = buildHsk4RichTextExplanation_(richTextData);
+      sheet.getRange("I" + row).setRichTextValue(richTextValue);
+    } catch (err) {
+      Logger.log("Lỗi render RichText ở hàng " + row + ": " + err.message);
+      sheet.getRange("I" + row).setValue(JSON.stringify(q.explanation_data));
+    }
+  });
+
+  // Định dạng căn dọc đầu ô (top) và tự động xuống dòng (wrap) cho toàn bộ dữ liệu
+  var numCols = Math.max(sheet.getLastColumn(), 9);
+  sheet.getRange(startRow, 1, questions.length, numCols)
+    .setVerticalAlignment("top")
+    .setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP);
+
+  Logger.log("Hoàn thành điền dữ liệu dạng Sắp xếp thành câu hoàn chỉnh (HSK4) (Word).");
+}
