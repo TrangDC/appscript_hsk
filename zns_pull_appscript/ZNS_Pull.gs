@@ -22,17 +22,7 @@ function startAutomaticZns() {
 
   installProcessingTrigger_();
   showToast_(
-    'Đã bật chế độ tự động. Mốc dữ liệu cũ đến dòng ' + lastRow + '. Từ giờ trở đi, Apps Script sẽ quét mỗi ' + CONFIG.TRIGGER_MINUTES + ' phút. Lần quét tiếp theo dự kiến lúc ' + formatNextScanTime_() + '.',
-    'ZNS Pull'
-  );
-}
-
-function stopAutomaticZns() {
-  const deletedCount = deleteProcessingTriggers_();
-  showToast_(
-    deletedCount > 0
-      ? 'Đã tắt chế độ tự động và xóa ' + deletedCount + ' trigger quét.'
-      : 'Hiện không có trigger tự động nào để tắt.',
+    'Đã bật chế độ tự động. Mốc dữ liệu cũ đến dòng ' + lastRow + '. Từ giờ trở đi, Apps Script sẽ quét mỗi ' + CONFIG.TRIGGER_MINUTES + ' phút.',
     'ZNS Pull'
   );
 }
@@ -206,18 +196,13 @@ function scanRowsForZns_(ignoreCutoff) {
 }
 
 function installProcessingTrigger_() {
-  deleteProcessingTriggers_();
-
-  ScriptApp.newTrigger('processAutomaticZnsScan').timeBased().everyMinutes(CONFIG.TRIGGER_MINUTES).create();
-}
-
-function deleteProcessingTriggers_() {
   const handlers = ScriptApp.getProjectTriggers().filter((trigger) => {
     return trigger.getHandlerFunction() === 'processAutomaticZnsScan';
   });
 
   handlers.forEach((trigger) => ScriptApp.deleteTrigger(trigger));
-  return handlers.length;
+
+  ScriptApp.newTrigger('processAutomaticZnsScan').timeBased().everyMinutes(CONFIG.TRIGGER_MINUTES).create();
 }
 
 function getSheet_() {
