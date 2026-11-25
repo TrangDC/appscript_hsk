@@ -136,10 +136,15 @@ function populateHSK4_Word_FillInBlank(sheet, wordsString, specificPrompt, maDVK
       var richTextData = {
         subtitleHeader: "1. Tạm dịch",
         showHanziLabel: true,
-        hanziContent: subtitle.dialogue_hanzi || subtitle.full_hanzi || "",
+        hanziContent: String(subtitle.dialogue_hanzi || subtitle.full_hanzi || "")
+          .replace(/\\n/g, "\n")
+          .replace(/([^\n])\s*(B\s*[:：])/gi, "$1\n$2"),
         highlightWord: subtitle.target_word || q.correct_word || "",
         showTranslationLabel: true,
-        translationContent: subtitle.translation || "",
+        translationContent: String(subtitle.translation || "")
+          .replace(/\\n/g, "\n")
+          .replace(/([^\n])\s*(B\s*[:：])/gi, "$1\n$2"),
+        boldSpeakerLabels: true,
         keywords: detailedExp.keywords || [],
         contentComparison: detailedExp.content_comparison || "",
         correctAnswerText: detailedExp.correct_answer || detailedExp.correct_answer_text || labelText,

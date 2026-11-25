@@ -24,6 +24,7 @@ YÊU CẦU BẮT BUỘC:
 2. PHƯƠNG ÁN LỰA CHỌN (options):
    - Đúng 4 phương án tiếng Trung (tương ứng A, B, C, D) cho mỗi câu hỏi.
    - Các phương án nhiễu phải hợp lý, tự nhiên, liên quan chặt chẽ đến ngữ cảnh của đoạn thoại.
+   - QUY TẮC BẮT BUỘC VỀ DẤU CÂU PHƯƠNG ÁN: TUYỆT ĐỐI KHÔNG tự ý thêm dấu chấm kết thúc câu (. hoặc 。) ở cuối các phương án A, B, C, D (kể cả trong options lẫn trong phần Phụ đề/HDG).
    - answer_index: Vị trí số của đáp án đúng (1 cho A, 2 cho B, 3 cho C, 4 cho D).
 
 3. QUY TẮC BẮT BUỘC VỀ PHÂN BỔ ĐÁP ÁN ĐÚNG (CHỐNG TRÙNG LẶP & TUẦN TỰ):
@@ -102,10 +103,14 @@ function populateHSK4_Word_ListenSelect(sheet, wordsString, specificPrompt, maDV
     var cleanedScript = normalizeListeningScript_(q.script);
     sheet.getRange("F" + row).setValue(cleanedScript);
 
-    // Cột G: 4 phương án (nối bằng xuống dòng)
+    // Cột G: 4 phương án (nối bằng xuống dòng, bỏ dấu chấm kết thúc câu)
     var optionsText = Array.isArray(q.options)
-      ? q.options.map(function(opt) { return String(opt).replace(/\\n/g, "\n").trim(); }).join("\n")
-      : String(q.options || "").replace(/\\n/g, "\n");
+      ? q.options.map(function(opt) {
+          return String(opt).replace(/\\n/g, "\n").trim().replace(/[\.。]+$/, "").trim();
+        }).join("\n")
+      : String(q.options || "").replace(/\\n/g, "\n").split("\n").map(function(line) {
+          return line.trim().replace(/[\.。]+$/, "").trim();
+        }).join("\n");
     sheet.getRange("G" + row).setValue(optionsText);
 
     // Cột H: Vị trí đáp án đúng (1-4)
@@ -125,6 +130,7 @@ function populateHSK4_Word_ListenSelect(sheet, wordsString, specificPrompt, maDV
         pinyinContent: subtitle.pinyin || "",
         showTranslationLabel: true,
         translationContent: normalizeVietnameseScript_(subtitle.full_vietnamese_script || subtitle.translation || ""),
+        boldSpeakerLabels: true,
         keywords: detailedExp.keywords || [],
         contentComparison: detailedExp.content_comparison || "",
         correctAnswerText: detailedExp.correct_answer || detailedExp.correct_answer_text || ("Đáp án " + q.answer_index),
@@ -153,7 +159,7 @@ function populateHSK4_Word_ListenSelect(sheet, wordsString, specificPrompt, maDV
  * Chuẩn hóa kịch bản nghe tiếng Trung:
  * 1. Chuyển đổi literal "\n" hoặc "\\n" thành ký tự xuống dòng thực tế.
  * 2. Đảm bảo ngắt dòng trước các vai nói 男:, 女:, 问: nếu AI viết dính liền trên 1 dòng.
- * 3. Chuẩn hóa khoảng trắng đầu/cuối mỗi dòng và loại bỏ dòng rỗng thừa.
+ * 3. Chuẩn hóa khoảng trắng đầu/cuối mỗi dòng, bỏ dấu chấm cuối ở các dòng phương án A/B/C/D.
  */
 function normalizeListeningScript_(rawScript) {
   if (!rawScript) return "";
@@ -166,9 +172,15 @@ function normalizeListeningScript_(rawScript) {
        .replace(/([^\n])\s*(问\s*[:：])/g, "$1\n$2");
   // Tách dòng trước các nhãn phương án A. B. C. D. nếu có trong kịch bản
   s = s.replace(/([^\n])\s*([A-D]\s*[\.\:、])/g, "$1\n$2");
-  // Loại bỏ khoảng trắng thừa từng dòng
+  // Loại bỏ khoảng trắng thừa từng dòng và bỏ dấu chấm kết thúc câu ở các phương án A, B, C, D
   return s.split("\n")
-          .map(function(line) { return line.trim(); })
+          .map(function(line) {
+            var trimmed = line.trim();
+            if (/^[A-D]\s*[\.\:、]/.test(trimmed)) {
+              trimmed = trimmed.replace(/[\.。]+$/, "").trim();
+            }
+            return trimmed;
+          })
           .filter(function(line) { return line !== ""; })
           .join("\n");
 }
@@ -186,7 +198,13 @@ function normalizeVietnameseScript_(rawScript) {
        .replace(/([^\n])\s*(Câu hỏi\s*[:：])/gi, "$1\n$2");
   s = s.replace(/([^\n])\s*([A-D]\s*[\.\:、])/g, "$1\n$2");
   return s.split("\n")
-          .map(function(line) { return line.trim(); })
+          .map(function(line) {
+            var trimmed = line.trim();
+            if (/^[A-D]\s*[\.\:、]/.test(trimmed)) {
+              trimmed = trimmed.replace(/[\.。]+$/, "").trim();
+            }
+            return trimmed;
+          })
           .filter(function(line) { return line !== ""; })
           .join("\n");
 }

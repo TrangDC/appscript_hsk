@@ -31,10 +31,12 @@ QUY TRÌNH THỰC HIỆN:
    - Với mỗi câu, điền số thứ tự của điểm ngữ pháp vào trường grammar_index (chỉ điền 1 số nguyên như 1, 2, 3).
    - Nếu câu Sai (is_correct = 0), cung cấp câu đã sửa chuẩn vào corrected_sentence; nếu Đúng thì để chuỗi rỗng.
 3. HƯỚNG DẪN GIẢI (explanation_data) theo chuẩn 4 mục HSK4:
-   - LƯU Ý ĐẶC BIỆT: TUYỆT ĐỐI KHÔNG dùng ký tự markdown như * hoặc ** hoặc _ trong bất kỳ chuỗi văn bản nào (đặc biệt là translation và meaning) vì hệ thống đã tự động định dạng font chữ.
+   - LƯU Ý ĐẶC BIỆT:
+     + TUYỆT ĐỐI KHÔNG dùng ký tự markdown như * hoặc ** hoặc _ trong bất kỳ chuỗi văn bản nào (đặc biệt là translation và meaning) vì hệ thống đã tự động định dạng font chữ.
+     + TUYỆT ĐỐI KHÔNG dùng dấu câu tiếng Trung (như dấu chấm "。", dấu phẩy "，", dấu chấm phẩy "；") trong các câu/đoạn giải thích và dịch nghĩa tiếng Việt. Mọi câu tiếng Việt BẮT BUỘC dùng dấu câu tiếng Việt chuẩn (".", ",", ";").
    - subtitle:
      + statement_hanzi: Câu tiếng Trung cần phán đoán.
-     + translation: Bản dịch tiếng Việt của câu (không dùng dấu *).
+     + translation: Bản dịch tiếng Việt của câu (không dùng dấu *, không dùng dấu "。").
      (TUYỆT ĐỐI KHÔNG CÓ PINYIN ở Mục 1 Tạm dịch này).
    - detailed_explanation:
      + keywords: Mảng các từ vựng/ngữ pháp quan trọng trong câu (word, pinyin, meaning).
@@ -43,7 +45,7 @@ QUY TRÌNH THỰC HIỆN:
    - supplementary_vocab: 2 - 4 từ vựng mới liên quan (word, pinyin, meaning).
    - grammar_points: Cấu trúc ngữ pháp trọng điểm của câu:
      + structure_name: BẮT BUỘC ghi rõ tên cấu trúc ngữ pháp (TUYỆT ĐỐI KHÔNG ĐỂ TRỐNG).
-     + usage: Cách dùng ngắn gọn trọng tâm.
+     + usage: Cách dùng ngắn gọn trọng tâm bằng tiếng Việt (TUYỆT ĐỐI KHÔNG viết kèm câu ví dụ vào trường usage này vì ví dụ phải đặt riêng trong mảng examples; KHÔNG dùng dấu "。" ở cuối câu tiếng Việt).
      + examples: Đúng 2 ví dụ mới (hanzi, pinyin, meaning).
      + note: Lưu ý nếu có (không bắt buộc).
 

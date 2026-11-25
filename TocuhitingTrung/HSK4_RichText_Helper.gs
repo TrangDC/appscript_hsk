@@ -6,6 +6,7 @@
 function buildHsk4RichTextExplanation_(data) {
   var boldStyle = SpreadsheetApp.newTextStyle().setBold(true).build();
   var italicStyle = SpreadsheetApp.newTextStyle().setItalic(true).build();
+  var boldItalicStyle = SpreadsheetApp.newTextStyle().setBold(true).setItalic(true).build();
   var highlightWordStyle = SpreadsheetApp.newTextStyle()
     .setBold(true)
     .setForegroundColor("#399a1e")
@@ -35,6 +36,19 @@ function buildHsk4RichTextExplanation_(data) {
     return s;
   }
 
+  function cleanVietnamesePunctuation(str, isPureVietnamese) {
+    if (!str && str !== "") return "";
+    var s = String(str);
+    if (isPureVietnamese) {
+      // Toàn bộ là tiếng Việt: chuyển dấu chấm Trung "。" thành "."
+      s = s.replace(/。/g, ".");
+    } else {
+      // Văn bản tiếng Việt có xen chữ Hán: chỉ chuyển "。" đứng ngay sau ký tự Latin/tiếng Việt/số/ngoặc đóng
+      s = s.replace(/([A-Za-zÀ-ỹ0-9\)])。/g, "$1.");
+    }
+    return s;
+  }
+
   function appendHighlightedHanzi(fullHanzi, targetWord) {
     if (!fullHanzi) return;
     if (!targetWord || fullHanzi.indexOf(targetWord) === -1) {
@@ -54,6 +68,44 @@ function buildHsk4RichTextExplanation_(data) {
       }
       appendText(targetWord, highlightWordStyle);
       remaining = remaining.substring(idx + targetWord.length);
+    }
+  }
+
+  function appendFormattedLines(rawText, baseStyle, highlightWord, boldSpeakerLabels) {
+    if (!rawText) return;
+    var textStr = String(rawText);
+    if (!boldSpeakerLabels) {
+      if (highlightWord) {
+        appendHighlightedHanzi(textStr, highlightWord);
+      } else {
+        appendText(textStr, baseStyle);
+      }
+      return;
+    }
+
+    var labelStyle = (baseStyle === italicStyle) ? boldItalicStyle : boldStyle;
+    var labelRegex = /^((?:A|B|男|女|问|Nam|Nữ|Câu hỏi)\s*[:：])([\s\S]*)$/i;
+    var lines = textStr.split("\n");
+    for (var idx = 0; idx < lines.length; idx++) {
+      var line = lines[idx];
+      var m = line.match(labelRegex);
+      if (m) {
+        appendText(m[1], labelStyle);
+        if (highlightWord) {
+          appendHighlightedHanzi(m[2], highlightWord);
+        } else {
+          appendText(m[2], baseStyle);
+        }
+      } else {
+        if (highlightWord) {
+          appendHighlightedHanzi(line, highlightWord);
+        } else {
+          appendText(line, baseStyle);
+        }
+      }
+      if (idx < lines.length - 1) {
+        appendText("\n");
+      }
     }
   }
 
@@ -83,17 +135,14 @@ function buildHsk4RichTextExplanation_(data) {
   if (data.showHanziLabel !== false) {
     appendText("Chữ Hán:\n", boldStyle);
   }
-  if (data.highlightWord) {
-    appendHighlightedHanzi(data.hanziContent || "", data.highlightWord);
-  } else {
-    appendText(data.hanziContent || "");
-  }
+  appendFormattedLines(data.hanziContent || "", null, data.highlightWord || "", !!data.boldSpeakerLabels);
   appendText("\n\n");
 
   if (data.showTranslationLabel !== false) {
     appendText("Nghĩa tiếng Việt:\n", boldStyle);
   }
-  appendText(cleanMarkdownText(data.translationContent) || "", italicStyle);
+  var cleanTranslation = cleanVietnamesePunctuation(cleanMarkdownText(data.translationContent) || "", true);
+  appendFormattedLines(cleanTranslation, italicStyle, "", !!data.boldSpeakerLabels);
   appendText("\n\n");
 
   // --- MỤC 2: GIẢI THÍCH CHI TIẾT ---
@@ -108,7 +157,7 @@ function buildHsk4RichTextExplanation_(data) {
     }
     kwLine += ": ";
     appendText(kwLine);
-    appendText(cleanMarkdownText(data.keyword.meaning), italicStyle);
+    appendText(cleanVietnamesePunctuation(cleanMarkdownText(data.keyword.meaning), true), italicStyle);
     appendText("\n");
   } else if (Array.isArray(data.keywords) && data.keywords.length > 0) {
     data.keywords.forEach(function(kw) {
@@ -118,25 +167,25 @@ function buildHsk4RichTextExplanation_(data) {
       }
       kwLine += ": ";
       appendText(kwLine);
-      appendText(cleanMarkdownText(kw.meaning), italicStyle);
+      appendText(cleanVietnamesePunctuation(cleanMarkdownText(kw.meaning), true), italicStyle);
       appendText("\n");
     });
   } else if (typeof data.keywords === 'string' && data.keywords.trim() !== "") {
-    appendText(cleanMarkdownText(data.keywords) + "\n");
+    appendText(cleanVietnamesePunctuation(cleanMarkdownText(data.keywords), false) + "\n");
   }
   appendText("\n");
 
   // 2.2 Đối chiếu nội dung
   appendText("- Đối chiếu nội dung:\n", boldStyle);
   if (data.positionsAnalysis && typeof data.positionsAnalysis === 'object') {
-    var pA = data.positionsAnalysis.analysis_A ? "Vị trí A: " + data.positionsAnalysis.analysis_A : "";
-    var pB = data.positionsAnalysis.analysis_B ? "Vị trí B: " + data.positionsAnalysis.analysis_B : "";
-    var pC = data.positionsAnalysis.analysis_C ? "Vị trí C: " + data.positionsAnalysis.analysis_C : "";
-    var pD = data.positionsAnalysis.analysis_D ? "Vị trí D: " + data.positionsAnalysis.analysis_D : "";
+    var pA = data.positionsAnalysis.analysis_A ? "Vị trí A: " + cleanVietnamesePunctuation(data.positionsAnalysis.analysis_A, false) : "";
+    var pB = data.positionsAnalysis.analysis_B ? "Vị trí B: " + cleanVietnamesePunctuation(data.positionsAnalysis.analysis_B, false) : "";
+    var pC = data.positionsAnalysis.analysis_C ? "Vị trí C: " + cleanVietnamesePunctuation(data.positionsAnalysis.analysis_C, false) : "";
+    var pD = data.positionsAnalysis.analysis_D ? "Vị trí D: " + cleanVietnamesePunctuation(data.positionsAnalysis.analysis_D, false) : "";
     var posLines = [pA, pB, pC, pD].filter(function(l) { return !!l; }).join("\n");
     appendText(posLines + "\n\n");
   } else {
-    var comparisonText = (data.contentComparison || "Đang cập nhật phân tích.").trim();
+    var comparisonText = cleanVietnamesePunctuation((data.contentComparison || "Đang cập nhật phân tích.").trim(), false);
     if (data.italicizeParenthesesInComparison) {
       appendTextWithParenthesesItalic(comparisonText);
     } else {
@@ -146,19 +195,21 @@ function buildHsk4RichTextExplanation_(data) {
   }
 
   // 2.3 Đáp án đúng
-  var ansStr = "- Đáp án đúng: " + (data.correctAnswerText || "");
-  appendText(ansStr + "\n\n", boldStyle);
+  if (!data.hideCorrectAnswer) {
+    var ansStr = "- Đáp án đúng: " + (data.correctAnswerText || "");
+    appendText(ansStr + "\n\n", boldStyle);
+  }
 
   // --- MỤC 3: TỪ VỰNG BỔ SUNG ---
   appendText("3. Từ vựng bổ sung\n\n", boldStyle);
   if (Array.isArray(data.supplementaryVocab) && data.supplementaryVocab.length > 0) {
     data.supplementaryVocab.forEach(function(item) {
       appendText(item.word + " /" + item.pinyin + "/: ");
-      appendText(cleanMarkdownText(item.meaning), italicStyle);
+      appendText(cleanVietnamesePunctuation(cleanMarkdownText(item.meaning), true), italicStyle);
       appendText("\n");
     });
   } else if (typeof data.supplementaryVocab === 'string' && data.supplementaryVocab.trim() !== "") {
-    appendText(cleanMarkdownText(data.supplementaryVocab) + "\n");
+    appendText(cleanVietnamesePunctuation(cleanMarkdownText(data.supplementaryVocab), false) + "\n");
   }
   appendText("\n");
 
@@ -171,7 +222,7 @@ function buildHsk4RichTextExplanation_(data) {
       var sName = cleanMarkdownText(gp.structure_name || gp.structureName || gp.structure || "");
       appendText("Cấu trúc " + structIdx + ": " + sName + "\n", boldStyle);
       appendText("Cách dùng: ", boldStyle);
-      appendText((gp.usage || "").trim() + "\n\n");
+      appendText(cleanVietnamesePunctuation((gp.usage || "").trim(), false) + "\n\n");
 
       if (Array.isArray(gp.examples) && gp.examples.length > 0) {
         gp.examples.forEach(function(ex) {
@@ -184,14 +235,14 @@ function buildHsk4RichTextExplanation_(data) {
             appendText("/" + pinyinText + "/\n");
           }
 
-          var meaningText = cleanMarkdownText(ex.meaning || "");
+          var meaningText = cleanVietnamesePunctuation(cleanMarkdownText(ex.meaning || ""), true);
           if (meaningText) {
             appendText(meaningText, italicStyle);
             appendText("\n");
           }
         });
       }
-      var noteText = (gp.note || "").toString().trim();
+      var noteText = cleanVietnamesePunctuation((gp.note || "").toString().trim(), false);
       if (noteText !== "" && !/^(không|không có|none|null|n\/a)$/i.test(noteText)) {
         appendText("\nLưu ý: ", boldStyle);
         appendText(noteText + "\n");
@@ -199,7 +250,7 @@ function buildHsk4RichTextExplanation_(data) {
       appendText("\n");
     });
   } else if (typeof data.grammarPoints === 'string' && data.grammarPoints.trim() !== "") {
-    appendText(data.grammarPoints.trim() + "\n");
+    appendText(cleanVietnamesePunctuation(data.grammarPoints.trim(), false) + "\n");
   }
 
   var fullText = textParts.join("");

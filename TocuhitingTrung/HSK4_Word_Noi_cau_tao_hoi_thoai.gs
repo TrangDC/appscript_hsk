@@ -27,24 +27,33 @@ YÊU CẦU BẮT BUỘC:
    - TUYỆT ĐỐI CẤM để thứ tự nối tuần tự như "11,22,33,44,55" hay "12,23,34,45,51". Sơ đồ nối phải xáo trộn mạnh mẽ.
 
 3. HƯỚNG DẪN GIẢI (explanation_data) theo chuẩn 4 mục HSK4:
-   - LƯU Ý ĐẶC BIỆT: TUYỆT ĐỐI KHÔNG dùng ký tự markdown như * hoặc ** hoặc _ trong bất kỳ chuỗi văn bản nào (đặc biệt là translation và meaning) vì hệ thống đã tự động định dạng font chữ.
+   - LƯU Ý ĐẶC BIỆT: TUYỆT ĐỐI KHÔNG dùng ký tự markdown như * hoặc ** hoặc _ trong bất kỳ chuỗi văn bản nào (đặc biệt là translation và meaning) vì hệ thống đã tự động định dạng font chữ. TUYỆT ĐỐI KHÔNG dùng dấu chấm Trung (。) trong văn bản tiếng Việt.
    - subtitle:
-     + dialogues_hanzi: Toàn bộ 5 cặp thoại hoàn chỉnh đã ghép nối theo thứ tự đúng, định dạng:
-       1. [q_sentence_1]
-       - [a_sentence_1]
-       2. [q_sentence_2]
-       - [a_sentence_2]
-       ...
-     + translation: Bản dịch tiếng Việt tương ứng của 5 cặp thoại.
+     + dialogues_hanzi: Toàn bộ 5 cặp thoại hoàn chỉnh đã ghép nối theo thứ tự đúng.
+       QUY TẮC ĐỊNH DẠNG BẮT BUỘC: TUYỆT ĐỐI KHÔNG đánh số (1., 2....) và KHÔNG dùng dấu gạch đầu dòng (-). Mỗi cặp gồm đúng 2 dòng (dòng 1 là câu hỏi, dòng 2 là câu trả lời), giữa các cặp cách nhau ĐÚNG 1 DÒNG TRỐNG. Ví dụ:
+       这件毛衣打折以后多少钱？你觉得值吗？
+       打完折只要八百块，我估计质量不错，买了很值。
+
+       你年底回老家看父母吗？
+       回去。无论工作多忙，我都要回去陪他们几天。
+     + translation: Bản dịch tiếng Việt tương ứng của 5 cặp thoại theo ĐÚNG định dạng trên (KHÔNG đánh số, KHÔNG dấu gạch đầu dòng, mỗi cặp 2 dòng, cách nhau 1 dòng trống giữa các cặp).
      (TUYỆT ĐỐI KHÔNG CÓ PINYIN ở Mục 1 này).
    - detailed_explanation:
      + keywords: Mảng các từ vựng quan trọng xuất hiện trong các cặp thoại (word, pinyin, meaning).
-     + content_comparison: Phân tích ngắn gọn logic ngữ cảnh và từ khóa then chốt giúp ghép nối chính xác từng cặp câu hỏi - câu trả lời.
+     + content_comparison: BẮT BUỘC trình bày đủ 5 khối phân tích tương ứng 5 cặp câu theo đúng mẫu sau (giữa các cặp cách nhau 1 dòng trống, KHÔNG đánh số, KHÔNG dấu gạch đầu dòng):
+       [Câu hỏi tiếng Trung]
+       [Câu trả lời tiếng Trung]
+       [1-2 câu giải thích bằng tiếng Việt phân tích rõ sự tương ứng về từ để hỏi, từ khóa và ngữ cảnh giúp ghép nối 2 câu]
+
+       Ví dụ mẫu chuẩn:
+       这件毛衣打折以后多少钱？你觉得值吗？
+       打完折只要八百块，我估计质量不错，买了很值。
+       Câu hỏi hỏi về giá cả (多少钱) và sự đáng giá (值吗), câu trả lời đưa ra mức giá cụ thể (八百块) và khẳng định lại (很值).
      + correct_answer: Ghi rõ chuỗi đáp án nối, ví dụ: "15, 24, 33, 42, 51".
    - supplementary_vocab: Đúng 2 đến 4 từ vựng mới liên quan ngoài đề (word, pinyin, meaning).
    - grammar_points: 1 cấu trúc ngữ pháp tiêu biểu xuất hiện trong bài:
      + structure_name: BẮT BUỘC ghi rõ tên cấu trúc (TUYỆT ĐỐI KHÔNG ĐỂ TRỐNG).
-     + usage: Cách dùng ngắn gọn trọng tâm.
+     + usage: Cách dùng ngắn gọn trọng tâm bằng tiếng Việt (KHÔNG viết kèm ví dụ vào đây).
      + examples: Đúng 2 ví dụ mới (hanzi, pinyin, meaning).
 
 Kết quả trả về JSON đúng Schema 23.`;
@@ -110,14 +119,19 @@ function populateHSK4_Word_ConnectConversation(sheet, wordsString, specificPromp
     var subtitle = expData.subtitle || {};
     var detailedExp = expData.detailed_explanation || {};
 
-    // Chuẩn bị nội dung chữ Hán các cặp thoại nếu subtitle thiếu
-    var fullHanzi = subtitle.dialogues_hanzi || pairs.map(function(p, i) {
-      return (i + 1) + ". " + p.q_sentence + "\n- " + p.a_sentence;
-    }).join("\n");
+    // Chuẩn hóa nội dung 5 cặp thoại theo mẫu mới: không đánh số/gạch đầu dòng, mỗi cặp 2 dòng, cách nhau 1 dòng trống
+    var fullHanzi = pairs.map(function(p) {
+      return String(p.q_sentence || "").trim() + "\n" + String(p.a_sentence || "").trim();
+    }).join("\n\n");
 
-    var fullTrans = subtitle.translation || pairs.map(function(p, i) {
-      return (i + 1) + ". " + p.q_translation + "\n- " + p.a_translation;
-    }).join("\n");
+    var hasPairTranslations = pairs.every(function(p) {
+      return p.q_translation && p.a_translation;
+    });
+    var fullTrans = hasPairTranslations
+      ? pairs.map(function(p) {
+          return String(p.q_translation || "").trim() + "\n" + String(p.a_translation || "").trim();
+        }).join("\n\n")
+      : String(subtitle.translation || "").replace(/\\n/g, "\n").trim();
 
     var richTextData = {
       subtitleHeader: "1. Tạm dịch",
@@ -127,7 +141,8 @@ function populateHSK4_Word_ConnectConversation(sheet, wordsString, specificPromp
       showTranslationLabel: true,
       translationContent: fullTrans,
       keywords: detailedExp.keywords || [],
-      contentComparison: detailedExp.content_comparison || "",
+      contentComparison: String(detailedExp.content_comparison || "").replace(/\\n/g, "\n").trim(),
+      hideCorrectAnswer: true,
       correctAnswerText: detailedExp.correct_answer || answerString,
       supplementaryVocab: expData.supplementary_vocab || [],
       grammarPoints: expData.grammar_points || []

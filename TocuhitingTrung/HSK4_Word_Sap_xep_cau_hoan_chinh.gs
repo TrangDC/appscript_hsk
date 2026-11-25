@@ -13,19 +13,26 @@ ${wordsString}
 
 YÊU CẦU BẮT BUỘC:
 1. NỘI DUNG CÂU HỎI:
-   - Tạo đúng 5 câu hỏi độc lập. Mỗi câu hỏi gồm 3 phân câu được gắn nhãn A, B, C và có sử dụng từ vựng trong danh sách trên.
-   - 3 phân câu này khi ghép lại theo một thứ tự logic nhất định sẽ tạo thành một câu phức hoặc một đoạn văn ngắn hoàn chỉnh, mạch lạc về ngữ pháp và ý nghĩa (ví dụ: quan hệ nguyên nhân - kết quả, điều kiện - kết quả, trình tự thời gian, chuyển ý...).
-   - sentence_A: Nội dung phân câu A (chỉ đưa chữ Hán, KHÔNG gắn nhãn "A. ").
-   - sentence_B: Nội dung phân câu B (chỉ đưa chữ Hán, KHÔNG gắn nhãn "B. ").
-   - sentence_C: Nội dung phân câu C (chỉ đưa chữ Hán, KHÔNG gắn nhãn "C. ").
-   - correct_order: Thứ tự đúng của 3 phân câu viết liền nhau bằng 3 chữ cái in hoa (ví dụ: "CBA", "BAC", "BCA", "ACB", "CAB").
-     Ví dụ mẫu chuẩn:
-     A: 天已经黑了
-     B: 所以当我回家的时候
-     C: 今天在公司有很多工作
-     Thứ tự đúng: CBA (Hôm nay ở công ty có nhiều việc, cho nên khi tôi về đến nhà thì trời đã tối rồi).
+   - Tạo đúng 5 câu hỏi độc lập. Mỗi câu hỏi gồm ĐÚNG 3 CÂU HOÀN CHỈNH được gắn nhãn A, B, C và có sử dụng từ vựng trong danh sách trên.
+   - RÀNG BUỘC CỐT LÕI VỀ MẠCH LIÊN KẾT (TUYỆT ĐỐI BẮT BUỘC):
+     + 3 câu A, B, C trong cùng một câu hỏi BẮT BUỘC PHẢI LIÊN QUAN CHẶT CHẼ ĐẾN NHAU, xoay quanh CÙNG MỘT NHÂN VẬT, CÙNG MỘT SỰ VIỆC VÀ CÙNG MỘT CHỦ ĐỀ.
+     + Khi xếp theo đúng thứ tự, 3 câu tạo thành MỘT ĐOẠN VĂN NGẮN MẠCH LẠC, LIỀN MẠCH về ngữ nghĩa và logic (ví dụ: bối cảnh/định hướng → nguyên nhân/sở thích/diễn biến → hành động/kết quả/lựa chọn).
+     + Có sự liên kết rõ ràng giữa các câu thông qua đại từ thay thế (他, 她, 这, 那, 自己...), từ nối/liên từ (所以, 因此, 根据, 于是, 但是, 不过...) hoặc lặp lại từ khóa chủ đề.
+     + TUYỆT ĐỐI CẤM sinh ra 3 câu rời rạc, không liên quan đến nhau, mỗi câu nói về một người hoặc một chuyện khác nhau.
+   - sentence_A: Nội dung câu A (chỉ đưa chữ Hán hoàn chỉnh có dấu chấm câu, KHÔNG gắn nhãn "A. ").
+   - sentence_B: Nội dung câu B (chỉ đưa chữ Hán hoàn chỉnh có dấu chấm câu, KHÔNG gắn nhãn "B. ").
+   - sentence_C: Nội dung câu C (chỉ đưa chữ Hán hoàn chỉnh có dấu chấm câu, KHÔNG gắn nhãn "C. ").
+   - correct_order: Thứ tự đúng của 3 câu viết liền nhau bằng 3 chữ cái in hoa (ví dụ: "CBA", "BAC", "BCA", "ACB", "CAB").
+     Ví dụ mẫu chuẩn (3 câu cùng xoay quanh 1 nhân vật và việc chọn chuyên ngành thương mại):
+     A: 根据自己的兴趣和需要，他选择了跟贸易有关的专业。
+     B: 来中国学习以前，他就已经想好了自己的发展方向。
+     C: 他对国际贸易很感兴趣，所以想学习更多知识。
+     Thứ tự đúng: BCA
+     (B: Trước khi đến Trung Quốc học tập, anh ấy đã suy nghĩ kỹ về định hướng phát triển của mình.
+      C: Anh ấy rất hứng thú với thương mại quốc tế, vì vậy muốn học thêm nhiều kiến thức.
+      A: Dựa theo sở thích và nhu cầu của mình, anh ấy đã chọn chuyên ngành liên quan đến thương mại.)
    - TUYỆT ĐỐI CẤM để correct_order là "ABC" (không được để sẵn thứ tự ban đầu).
-   - full_sentence: Câu tiếng Trung hoàn chỉnh sau khi ghép theo đúng thứ tự logic.
+   - full_sentence: Đoạn văn tiếng Trung hoàn chỉnh sau khi ghép 3 câu theo đúng thứ tự logic.
 
 2. QUY TẮC PHÂN BỔ ĐÁP ÁN (CHỐNG DỄ ĐOÁN):
    - 5 câu hỏi BẮT BUỘC phải xáo trộn các trật tự khác nhau, không được cả 5 câu cùng một thứ tự (ví dụ đa dạng các kiểu: CBA, BAC, BCA, ACB, CAB).

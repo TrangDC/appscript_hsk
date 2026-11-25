@@ -23,33 +23,37 @@ QUY TRÌNH THỰC HIỆN:
      + Ngữ cảnh câu: Gần gũi với đời sống hàng ngày, giao tiếp thường nhật, sinh hoạt, học tập, thói quen, cảm xúc, kinh nghiệm thực tế.
      + TUYỆT ĐỐI TRÁNH: Các câu hành chính học thuật, thông báo tuyển sinh/học bổng phức tạp, câu chứa nhiều mệnh đề lồng nhau hoặc từ ngữ quá cao cấp ngoài phạm vi bài học (ví dụ CẤM những câu phức tạp như "学校提供的奖学金都可以申请...").
    - QUY TẮC BẮT BUỘC VỀ SỐ LƯỢNG VÀ ĐỊNH DẠNG THÀNH PHẦN:
-     + Chia câu thành các cụm từ ngữ tự nhiên, hợp lý (như chủ ngữ, trạng ngữ, cụm giới từ, cụm vị ngữ/tân ngữ, liên từ) và đúng 1 thành phần là dấu kết thúc câu (。 hoặc ?).
-     + TỔNG SỐ THÀNH PHẦN CHỈ TỪ 5 ĐẾN 6 THÀNH PHẦN (gồm 4 - 5 thành phần từ ngữ + 1 thành phần dấu câu). TUYỆT ĐỐI KHÔNG TẠO QUÁ 6 THÀNH PHẦN (CẤM 7 thành phần).
+     + Chia câu thành các cụm từ ngữ tự nhiên, hợp lý (như chủ ngữ, trạng ngữ, cụm giới từ, cụm vị ngữ/tân ngữ, liên từ) và đúng 1 thành phần là dấu kết thúc câu "。".
+     + QUY TẮC BẮT BUỘC VỀ DẤU CÂU TRONG ĐỀ BÀI (scrambled_elements):
+       * CHỈ ĐƯỢC TỒN TẠI DUY NHẤT DẤU CHẤM KẾT THÚC CÂU "。" (ngoài dấu ";" dùng làm ký tự ngăn cách giữa các thành phần).
+       * TUYỆT ĐỐI CẤM sinh dấu phẩy ("，" hoặc ","), dấu chấm hỏi ("？" hoặc "?"), dấu chấm than ("！" hoặc "!"), dấu ngoặc kép hoặc BẤT KỲ dấu câu nào khác trong câu đề bài (không được tách dấu phẩy làm 1 thành phần riêng và CŨNG TUYỆT ĐỐI KHÔNG để dấu phẩy dính vào cuối bất kỳ cụm từ nào, ví dụ CẤM "很忙，").
+       * Chọn câu trần thuật đơn giản, mạch lạc sao cho tự nhiên mà không cần dùng dấu phẩy giữa câu.
+     + TỔNG SỐ THÀNH PHẦN CHỈ TỪ 5 ĐẾN 6 THÀNH PHẦN (gồm 4 - 5 thành phần từ ngữ + 1 thành phần dấu "。"). TUYỆT ĐỐI KHÔNG TẠO QUÁ 6 THÀNH PHẦN (CẤM 7 thành phần).
      + Mỗi thành phần từ ngữ phải là một cụm từ có nghĩa tự nhiên, không chia quá vụn vặt.
      + TUYỆT ĐỐI KHÔNG để dấu chấm phẩy (; hoặc ；) bên trong bất kỳ thành phần nào.
      + Các thành phần ngăn cách nhau bằng duy nhất 1 dấu chấm phẩy (;). Đặt vào trường scrambled_elements.
    - QUY TẮC BẮT BUỘC VỀ XÁO TRỘN VÀ CHUỖI THỨ TỰ (CHỐNG DỄ ĐOÁN, CHỐNG TUẦN TỰ):
      + Trong scrambled_elements: Các thành phần từ ngữ BẮT BUỘC PHẢI ĐƯỢC XÁO TRỘN MẠNH MẼ, ĐẢO LỘN HOÀN TOÀN so với trật tự câu đúng.
-     + Dấu kết thúc câu (。 hoặc ? hoặc !) cũng phải nằm ở vị trí ngẫu nhiên trong danh sách xáo trộn (ví dụ ở giữa hoặc đầu, tuyệt đối KHÔNG phải lúc nào cũng nằm ở cuối danh sách).
+     + Dấu kết thúc câu "。" cũng phải nằm ở vị trí ngẫu nhiên trong danh sách xáo trộn (ví dụ ở giữa hoặc đầu, tuyệt đối KHÔNG phải lúc nào cũng nằm ở cuối danh sách).
      + correct_order: Chuỗi các chữ số biểu thị thứ tự ghép câu đúng (ví dụ: "31524", "426153", "25143"). TUYỆT ĐỐI CẤM viết chữ Hán vào trường này.
      + CÁC ĐIỀU TUYỆT ĐỐI CẤM VỀ correct_order:
        * TUYỆT ĐỐI CẤM correct_order là dãy số tuần tự tăng dần: CẤM 12345, 123456.
        * TUYỆT ĐỐI CẤM correct_order là dãy số tuần tự giảm dần: CẤM 54321, 654321.
        * TUYỆT ĐỐI CẤM correct_order chỉ hoán đổi đơn giản 1 hoặc 2 vị trí liền kề (như CẤM 21345, 12354, 13245, 123465...).
        * Cả 5 câu hỏi BẮT BUỘC phải có kiểu xáo trộn khác nhau hoàn toàn, không lặp lại mô thức sắp xếp.
-     + Ví dụ mẫu chuẩn ngắn gọn, đúng cấp độ HSK4:
+     + Ví dụ mẫu chuẩn ngắn gọn, đúng cấp độ HSK4 (KHÔNG có dấu phẩy):
        * Mẫu 5 thành phần:
          Câu hoàn chỉnh: 他对国际贸易很感兴趣。
-         scrambled_elements: 很感兴趣 ; 。 ; 他 ; 对 ; 国际贸易
+         scrambled_elements: 很感兴趣;。;他;对;国际贸易
          correct_order: 34512
        * Mẫu 5 thành phần:
          Câu hoàn chỉnh: 我们应该互相多理解。
-         scrambled_elements: 互相 ; 我们 ; 多理解 ; 应该 ; 。
+         scrambled_elements: 互相;我们;多理解;应该;。
          correct_order: 24135
        * Mẫu 6 thành phần:
-         Câu hoàn chỉnh: 不管遇到什么困难，他都不放弃。
-         scrambled_elements: 他都不放弃 ; 不管 ; 遇到 ; ， ; 什么困难 ; 。
-         correct_order: 235416
+         Câu hoàn chỉnh: 即使很忙他也要坚持锻炼身体。
+         scrambled_elements: 也要;即使很忙;。;锻炼身体;他;坚持
+         correct_order: 251643
    - Điền số thứ tự của điểm ngữ pháp vào trường grammar_index (chỉ điền 1 số nguyên như 1, 2, 3).
 3. HƯỚNG DẪN GIẢI (explanation_data) theo chuẩn 4 mục HSK4:
    - LƯU Ý ĐẶC BIỆT: TUYỆT ĐỐI KHÔNG dùng ký tự markdown như * hoặc ** hoặc _ trong bất kỳ chuỗi văn bản nào (đặc biệt là translation và meaning) vì hệ thống đã tự động định dạng font chữ.
@@ -121,17 +125,35 @@ function populateHSK4_Grammar_ArrangeSentences(sheet, wordsString, specificPromp
     // Cột E: Tiêu đề dạng bài
     sheet.getRange("E" + row).setValue("Sắp xếp từ thành câu hoàn chỉnh");
 
-    // Cột F: Các thành phần từ bị xáo trộn (tối đa 7 thành phần, làm sạch dấu chấm phẩy)
-    var cleanScrambled = (q.scrambled_elements || "")
+    // Cột F & H: Làm sạch dấu chấm phẩy, loại bỏ dấu phẩy/dấu câu thừa ngoài "。" và tự động cập nhật lại chỉ số thứ tự nếu có phần tử chỉ chứa dấu câu bị loại bỏ
+    var rawParts = (q.scrambled_elements || "")
       .replace(/；;/g, ";")
       .replace(/；/g, ";")
-      .replace(/;+/g, ";")
-      .replace(/^;|;$/g, "")
-      .trim();
+      .split(";");
+    var keptParts = [];
+    var indexMap = {};
+    var oldIdx = 0;
+    rawParts.forEach(function(part) {
+      var trimmed = part.trim();
+      if (trimmed === "") return;
+      oldIdx++;
+      var cleaned = trimmed.replace(/[，,？?！!]/g, "").trim();
+      if (cleaned !== "") {
+        keptParts.push(cleaned);
+        indexMap[String(oldIdx)] = String(keptParts.length);
+      }
+    });
+    var cleanScrambled = keptParts.join(";");
+    var cleanOrder = String(q.correct_order || "").trim().split("").map(function(ch) {
+      return indexMap[ch] || "";
+    }).join("");
+    if (cleanOrder.length !== keptParts.length) {
+      cleanOrder = String(q.correct_order || "").trim();
+    }
     sheet.getRange("F" + row).setValue(cleanScrambled);
 
     // Cột H: Chuỗi số thứ tự đúng (VD: 315246)
-    sheet.getRange("H" + row).setValue(q.correct_order);
+    sheet.getRange("H" + row).setValue(cleanOrder);
 
     // Cột K: Số thứ tự ngữ pháp
     if (q.grammar_index !== undefined) {
