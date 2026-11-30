@@ -802,10 +802,10 @@ function callGeminiWithSchema(prompt, number, pdfBlobs = null, jwtToken = null) 
           "positions_analysis": {
             "type": "object",
             "properties": {
-              "analysis_A": { "type": "string", "description": "Phân tích vị trí A (phù hợp/không phù hợp và lý do)." },
-              "analysis_B": { "type": "string", "description": "Phân tích vị trí B (phù hợp/không phù hợp và lý do)." },
-              "analysis_C": { "type": "string", "description": "Phân tích vị trí C (phù hợp/không phù hợp và lý do)." },
-              "analysis_D": { "type": "string", "description": "Phân tích vị trí D (phù hợp/không phù hợp và lý do)." }
+              "analysis_A": { "type": "string", "description": "Phân tích vị trí A bằng TIẾNG VIỆT (TUYỆT ĐỐI KHÔNG viết lời giải bằng tiếng Trung). Mở đầu bằng 'Phù hợp.' hoặc 'Không phù hợp.' và giải thích lý do ngữ pháp (chỉ trích dẫn chữ Hán khi nêu cụm từ minh họa)." },
+              "analysis_B": { "type": "string", "description": "Phân tích vị trí B bằng TIẾNG VIỆT (TUYỆT ĐỐI KHÔNG viết lời giải bằng tiếng Trung). Mở đầu bằng 'Phù hợp.' hoặc 'Không phù hợp.' và giải thích lý do ngữ pháp (chỉ trích dẫn chữ Hán khi nêu cụm từ minh họa)." },
+              "analysis_C": { "type": "string", "description": "Phân tích vị trí C bằng TIẾNG VIỆT (TUYỆT ĐỐI KHÔNG viết lời giải bằng tiếng Trung). Mở đầu bằng 'Phù hợp.' hoặc 'Không phù hợp.' và giải thích lý do ngữ pháp (chỉ trích dẫn chữ Hán khi nêu cụm từ minh họa)." },
+              "analysis_D": { "type": "string", "description": "Phân tích vị trí D bằng TIẾNG VIỆT (TUYỆT ĐỐI KHÔNG viết lời giải bằng tiếng Trung). Mở đầu bằng 'Phù hợp.' hoặc 'Không phù hợp.' và giải thích lý do ngữ pháp (chỉ trích dẫn chữ Hán khi nêu cụm từ minh họa)." }
             },
             "required": ["analysis_A", "analysis_B", "analysis_C", "analysis_D"]
           },
@@ -1114,7 +1114,7 @@ function callGeminiWithSchema(prompt, number, pdfBlobs = null, jwtToken = null) 
               "required": ["word", "pinyin", "meaning"]
             }
           },
-          "content_comparison": { "type": "string", "description": "Giải thích ngắn gọn lý do vì sao ghép các cặp câu hỏi - trả lời với nhau dựa vào ngữ cảnh và từ khóa." },
+          "content_comparison": { "type": "string", "description": "5 khối phân tích tương ứng 5 cặp thoại (mỗi khối gồm: Câu hỏi chữ Hán \\n Câu trả lời chữ Hán \\n 1 câu giải thích đối chiếu bằng tiếng Việt; cách nhau 1 dòng trống). BẮT BUỘC trích dẫn trực tiếp các từ để hỏi/từ khóa/đại từ/cấu trúc chữ Hán tương ứng giữa hai câu, TUYỆT ĐỐI KHÔNG chỉ tóm tắt nội dung tiếng Việt chung chung." },
           "correct_answer": { "type": "string", "description": "Chuỗi đáp án nối, ví dụ: '15,24,33,42,51'." }
         },
         "required": ["keywords", "content_comparison", "correct_answer"]

@@ -60,15 +60,25 @@ QUY TẮC XỬ LÝ BẮT BUỘC:
      + full_sentence: Câu gốc đã thay thế khoảng trống đúng bằng target_word và loại bỏ 3 khoảng trống còn lại.
      + grammar_index: Số thứ tự điểm ngữ pháp tra cứu từ PDF (chỉ điền 1 số nguyên như 1, 2, 3).
 3. HƯỚNG DẪN GIẢI (explanation_data) theo chuẩn 4 mục HSK4:
-   - LƯU Ý ĐẶC BIỆT: TUYỆT ĐỐI KHÔNG dùng ký tự markdown như * hoặc ** hoặc _ trong bất kỳ chuỗi văn bản nào (đặc biệt là translation và meaning) vì hệ thống đã tự động định dạng font chữ.
+   - LƯU Ý ĐẶC BIỆT:
+     + NGÔN NGỮ GIẢI THÍCH: Toàn bộ phần phân tích, giải thích, đối chiếu nội dung, cách dùng ngữ pháp BẮT BUỘC PHẢI VIẾT BẰNG TIẾNG VIỆT (chỉ trích dẫn chữ Hán cho từ/cụm từ minh họa trong câu). TUYỆT ĐỐI CẤM giải thích bằng tiếng Trung.
+     + TUYỆT ĐỐI KHÔNG dùng ký tự markdown như * hoặc ** hoặc _ trong bất kỳ chuỗi văn bản nào (đặc biệt là translation và meaning) vì hệ thống đã tự động định dạng font chữ.
    - subtitle:
      + full_sentence_hanzi: Câu tiếng Trung hoàn chỉnh (đã điền từ vào vị trí đúng).
      + target_word: Từ vựng được điền vào vị trí đúng (để tô màu nổi bật).
      + translation: Bản dịch tiếng Việt hoàn chỉnh của câu (không dùng dấu *).
      (TUYỆT ĐỐI KHÔNG CÓ PINYIN ở Mục 1 Tạm dịch này).
    - detailed_explanation:
-     + keyword: Thông tin từ cần điền (word, pinyin, pos, meaning).
-     + positions_analysis: Phân tích chi tiết 4 vị trí A, B, C, D (analysis_A, analysis_B, analysis_C, analysis_D - giải thích tại sao vị trí này phù hợp hoặc không phù hợp với ngữ pháp).
+     + keyword: Thông tin từ cần điền (word, pinyin, pos, meaning - pos và meaning viết bằng TIẾNG VIỆT).
+     + positions_analysis: Phân tích chi tiết 4 vị trí A, B, C, D (analysis_A, analysis_B, analysis_C, analysis_D).
+       QUY TẮC BẮT BUỘC CHO positions_analysis:
+       * BẮT BUỘC VIẾT BẰNG TIẾNG VIỆT 100% (chỉ giữ chữ Hán khi trích dẫn từ/cụm từ trong câu). TUYỆT ĐỐI CẤM viết bằng tiếng Trung (CẤM các câu như "合适。...", "不合适。该位置在...").
+       * Không ghi lặp lại "Vị trí A:" ở đầu chuỗi (hệ thống tự ghép). Mở đầu trực tiếp bằng "Phù hợp." hoặc "Không phù hợp." / "Không phù hợp với cấu trúc dự kiến." rồi giải thích rõ lý do ngữ pháp bằng tiếng Việt.
+       * Ví dụ mẫu chuẩn:
+         - analysis_A: "Phù hợp. 不仅 đứng trước cụm 学习努力, nhấn mạnh rằng anh ấy không chỉ học tập chăm chỉ mà còn có những ưu điểm khác."
+         - analysis_B: "Không phù hợp với cấu trúc dự kiến. Nếu điền vào đây sẽ thành 不仅而且工作也很认真, khiến hai từ nối đặt sát nhau và không đúng cách kết hợp thông thường."
+         - analysis_C: "Không phù hợp với cấu trúc dự kiến của câu. Điền vào đây sẽ thành 而且工作也很认真，不仅总是第一个完成任务. Cách diễn đạt này không tạo được quan hệ tương ứng rõ ràng theo cấu trúc 不仅……而且…… như vị trí A."
+         - analysis_D: "Không phù hợp. 不仅 đứng sau 任务 ở cuối câu sẽ không liên kết tự nhiên với nội dung phía trước và không hoàn thành cấu trúc cần dùng."
      + correct_answer: Chỉ ghi chữ cái vị trí đúng (VD: "A" hoặc "B" hoặc "C" hoặc "D").
    - supplementary_vocab: Đúng 4 từ/cụm từ mới liên quan bài học (word, pinyin, meaning).
    - grammar_points: Cấu trúc ngữ pháp trọng điểm của câu:

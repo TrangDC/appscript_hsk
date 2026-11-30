@@ -40,8 +40,8 @@ YÊU CẦU BẮT BUỘC:
 3. HƯỚNG DẪN GIẢI (explanation_data) THEO CHUẨN 4 MỤC HSK4:
    - LƯU Ý ĐẶC BIỆT: TUYỆT ĐỐI KHÔNG dùng ký tự markdown như * hoặc ** hoặc _ trong bất kỳ chuỗi văn bản nào (đặc biệt là translation và meaning) vì hệ thống đã tự động định dạng font chữ.
    - subtitle:
-     + full_sentence_hanzi: ĐÚNG 3 PHÂN CÂU CHỮ HÁN THEO THỨ TỰ ĐÚNG TỪ TRÊN XUỐNG, mỗi phân câu nằm trên 1 dòng riêng biệt (ngắt bằng ký tự xuống dòng), KHÔNG ghép thành 1 đoạn, KHÔNG ghi nhãn A, B, C hay gạch đầu dòng.
-     + translation: Bản dịch tiếng Việt tương ứng của 3 phân câu theo đúng thứ tự đó từ trên xuống, mỗi phân câu nằm trên 1 dòng riêng biệt (ngắt bằng ký tự xuống dòng), KHÔNG ghép thành 1 đoạn, KHÔNG ghi nhãn A, B, C hay gạch đầu dòng (không dùng dấu *).
+     + full_sentence_hanzi: ĐÚNG 3 PHÂN CÂU CHỮ HÁN THEO THỨ TỰ ĐÚNG, ghép liền thành MỘT ĐOẠN VĂN, KHÔNG xuống dòng giữa các phân câu, KHÔNG ghi nhãn A, B, C hay gạch đầu dòng.
+     + translation: Bản dịch tiếng Việt hoàn chỉnh sau khi ghép 3 phân câu theo đúng thứ tự logic (3 câu VIẾT LIỀN NHAU thành một đoạn văn tự nhiên, TUYỆT ĐỐI KHÔNG xuống dòng, KHÔNG ghi nhãn A, B, C hay gạch đầu dòng, không dùng dấu *).
      (TUYỆT ĐỐI KHÔNG CÓ PINYIN ở Mục 1 này).
    - detailed_explanation:
      + keywords: Mảng các từ vựng quan trọng trong câu (word, pinyin, meaning).
@@ -127,7 +127,7 @@ function populateHSK4_Word_ArrangeSentences(sheet, wordsString, specificPrompt, 
       var subtitle = expData.subtitle || {};
       var detailedExp = expData.detailed_explanation || {};
 
-      // Sắp xếp 3 phân câu Chữ Hán theo thứ tự đúng từ trên xuống (mỗi câu 1 dòng)
+      // Ghép 3 phân câu chữ Hán thành một đoạn theo thứ tự đúng
       var sentencesMap = { "A": sA, "B": sB, "C": sC };
       var orderedHanziList = [];
       for (var k = 0; k < orderTag.length; k++) {
@@ -137,18 +137,23 @@ function populateHSK4_Word_ArrangeSentences(sheet, wordsString, specificPrompt, 
         }
       }
       var hanziContent = orderedHanziList.length === 3
-        ? orderedHanziList.join("\n")
-        : (subtitle.full_sentence_hanzi || q.full_sentence || "").replace(/\\n/g, "\n");
+        ? orderedHanziList.join("")
+        : String(subtitle.full_sentence_hanzi || q.full_sentence || "")
+            .replace(/\\n/g, "")
+            .replace(/[\r\n]+/g, "")
+            .trim();
 
-      // Chuẩn hóa nghĩa tiếng Việt theo từng dòng tương ứng từ trên xuống
-      var rawTrans = (subtitle.translation || "").replace(/\\n/g, "\n").trim();
-      var cleanTransLines = rawTrans.split("\n").map(function(line) {
+      // Chuẩn hóa nghĩa tiếng Việt: 3 câu xếp liền nhau thành một đoạn (thay vì xuống dòng)
+      var rawTrans = (subtitle.translation || "").replace(/\\n/g, " ").trim();
+      var cleanTransLines = rawTrans.split(/[\r\n]+/).map(function(line) {
         return line.replace(/^[A-C1-3][\.\:\s、\-]+/, "").trim();
       }).filter(function(line) { return line !== ""; });
-      var translationContent = cleanTransLines.length > 0 ? cleanTransLines.join("\n") : rawTrans;
+      var translationContent = cleanTransLines.length > 0
+        ? cleanTransLines.join(" ").replace(/\s+/g, " ").trim()
+        : rawTrans.replace(/[\r\n]+/g, " ").replace(/\s+/g, " ").trim();
 
       var richTextData = {
-        subtitleHeader: "1. Phụ đề",
+        subtitleHeader: "1. Tạm dịch",
         showHanziLabel: true,
         hanziContent: hanziContent,
         highlightWord: "",

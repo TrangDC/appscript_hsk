@@ -14,6 +14,7 @@ YÊU CẦU BẮT BUỘC:
 1. NỘI DUNG NGHE (script):
    - Mỗi câu hỏi gồm một đoạn hội thoại đúng 4 LƯỢT LỜI (Nam - Nữ - Nam - Nữ hoặc Nữ - Nam - Nữ - Nam) và kèm 1 CÂU HỎI (问:).
    - Hội thoại tự nhiên, thực tế theo đúng ngữ cảnh đề thi HSK4.
+   - Trong câu hỏi tiếng Trung bắt đầu bằng "问:", khi nhắc đến người đàn ông hoặc người phụ nữ trong hội thoại, BẮT BUỘC dùng "男的" và "女的" tương ứng; không dùng "男士" hoặc "女士".
    - Định dạng bắt buộc xuống dòng (TUYỆT ĐỐI KHÔNG viết dính liền trên 1 dòng, BẮT BUỘC mỗi lượt lời và câu hỏi nằm trên 1 dòng riêng biệt bằng ký tự xuống dòng):
      男: ...
      女: ...
@@ -176,6 +177,9 @@ function normalizeListeningScript_(rawScript) {
   return s.split("\n")
           .map(function(line) {
             var trimmed = line.trim();
+            if (/^问\s*[:：]/.test(trimmed)) {
+              trimmed = trimmed.replace(/男士/g, "男的").replace(/女士/g, "女的");
+            }
             if (/^[A-D]\s*[\.\:、]/.test(trimmed)) {
               trimmed = trimmed.replace(/[\.。]+$/, "").trim();
             }

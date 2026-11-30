@@ -43,12 +43,29 @@ YÊU CẦU BẮT BUỘC:
      + content_comparison: BẮT BUỘC trình bày đủ 5 khối phân tích tương ứng 5 cặp câu theo đúng mẫu sau (giữa các cặp cách nhau 1 dòng trống, KHÔNG đánh số, KHÔNG dấu gạch đầu dòng):
        [Câu hỏi tiếng Trung]
        [Câu trả lời tiếng Trung]
-       [1-2 câu giải thích bằng tiếng Việt phân tích rõ sự tương ứng về từ để hỏi, từ khóa và ngữ cảnh giúp ghép nối 2 câu]
+       [Đúng 1 câu giải thích đối chiếu súc tích bằng tiếng Việt]
 
-       Ví dụ mẫu chuẩn:
+       QUY TẮC BẮT BUỘC CHO DÒNG GIẢI THÍCH ĐỐI CHIẾU:
+       * BẮT BUỘC TRÍCH DẪN TRỰC TIẾP các từ để hỏi, từ khóa, động từ, đại từ thay thế hoặc cấu trúc CHỮ HÁN tương ứng giữa câu hỏi và câu trả lời (kèm nghĩa tiếng Việt trong ngoặc đơn hoặc đặt chữ Hán trong ngoặc đơn sau nghĩa tiếng Việt).
+       * Chỉ rõ mối liên hệ trực tiếp giúp ghép cặp: từ để hỏi ↔ cấu trúc trả lời (như 为什么 ↔ 因为..., 怎么办 ↔ 先...，再..., 多少钱 ↔ con số cụ thể), từ khóa/động từ lặp lại (như 闻到了吗 ↔ 我闻到了, 回 ↔ 回去), đại từ thay thế (như 父母 ↔ 他们)...
+       * TUYỆT ĐỐI CẤM chỉ tóm tắt hoặc dịch lại nội dung tiếng Việt chung chung mà không trích dẫn chữ Hán (CẤM viết kiểu: "Câu hỏi hỏi về lợi ích sức khỏe... Câu trả lời nhắc đến việc tiếp tục vận động...").
+
+       Ví dụ mẫu chuẩn (BẮT BUỘC học theo đúng văn phong và cách trích dẫn chữ Hán này):
        这件毛衣打折以后多少钱？你觉得值吗？
        打完折只要八百块，我估计质量不错，买了很值。
        Câu hỏi hỏi về giá cả (多少钱) và sự đáng giá (值吗), câu trả lời đưa ra mức giá cụ thể (八百块) và khẳng định lại (很值).
+
+       你年底回老家看父母吗？
+       回去。无论工作多忙，我都要回去陪他们几天。
+       Câu hỏi dạng có/không với động từ 回 (về), câu trả lời khẳng định trực tiếp 回去 và dùng 他们 (họ) để thay thế cho 父母 (bố mẹ).
+
+       他今天为什么这么伤心？
+       因为父亲批评了他，他觉得自己做错了，正准备向父亲道歉。
+       Câu hỏi dùng từ để hỏi nguyên nhân 为什么 (tại sao), câu trả lời bắt đầu bằng 因为... (bởi vì...) để nêu lý do khiến anh ấy buồn (伤心).
+
+       无论遇到什么困难，你觉得我们应该怎么办？
+       先冷静下来，再跟大家商量，条件允许的话就一起解决。
+       Câu hỏi dùng 怎么办 (làm thế nào) để hỏi cách xử lý, câu trả lời đưa ra các bước giải quyết (解决) thông qua cấu trúc 先...，再... (trước tiên..., sau đó...).
      + correct_answer: Ghi rõ chuỗi đáp án nối, ví dụ: "15, 24, 33, 42, 51".
    - supplementary_vocab: Đúng 2 đến 4 từ vựng mới liên quan ngoài đề (word, pinyin, meaning).
    - grammar_points: 1 cấu trúc ngữ pháp tiêu biểu xuất hiện trong bài:
