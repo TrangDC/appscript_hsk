@@ -85,20 +85,23 @@ function buildHsk4RichTextExplanation_(data) {
 
     var labelStyle = (baseStyle === italicStyle) ? boldItalicStyle : boldStyle;
     var labelRegex = /^((?:A|B|男|女|问|Nam|Nữ|Câu hỏi)\s*[:：])([\s\S]*)$/i;
+    var optionLineRegex = /^[A-F]\s*[\.、]/;
     var lines = textStr.split("\n");
     for (var idx = 0; idx < lines.length; idx++) {
       var line = lines[idx];
+      var isOptionLine = optionLineRegex.test(line.trim());
+      var effectiveHighlight = isOptionLine ? "" : highlightWord;
       var m = line.match(labelRegex);
       if (m) {
         appendText(m[1], labelStyle);
-        if (highlightWord) {
-          appendHighlightedHanzi(m[2], highlightWord);
+        if (effectiveHighlight) {
+          appendHighlightedHanzi(m[2], effectiveHighlight);
         } else {
           appendText(m[2], baseStyle);
         }
       } else {
-        if (highlightWord) {
-          appendHighlightedHanzi(line, highlightWord);
+        if (effectiveHighlight) {
+          appendHighlightedHanzi(line, effectiveHighlight);
         } else {
           appendText(line, baseStyle);
         }

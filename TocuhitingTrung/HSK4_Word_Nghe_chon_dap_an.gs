@@ -15,6 +15,7 @@ YÊU CẦU BẮT BUỘC:
    - Mỗi câu hỏi gồm một đoạn hội thoại đúng 4 LƯỢT LỜI (Nam - Nữ - Nam - Nữ hoặc Nữ - Nam - Nữ - Nam) và kèm 1 CÂU HỎI (问:).
    - Hội thoại tự nhiên, thực tế theo đúng ngữ cảnh đề thi HSK4.
    - Trong câu hỏi tiếng Trung bắt đầu bằng "问:", khi nhắc đến người đàn ông hoặc người phụ nữ trong hội thoại, BẮT BUỘC dùng "男的" và "女的" tương ứng; không dùng "男士" hoặc "女士".
+   - QUY TẮC DẤU CÂU HỘI THOẠI: BẮT BUỘC mỗi lượt lời (男:, 女:) và câu hỏi (问:) PHẢI có đầy đủ dấu kết thúc câu tiếng Trung chuẩn ("。", "？" hoặc "！"). TUYỆT ĐỐI KHÔNG bỏ thiếu dấu chấm câu ở các lượt lời hội thoại.
    - Định dạng bắt buộc xuống dòng (TUYỆT ĐỐI KHÔNG viết dính liền trên 1 dòng, BẮT BUỘC mỗi lượt lời và câu hỏi nằm trên 1 dòng riêng biệt bằng ký tự xuống dòng):
      男: ...
      女: ...
@@ -25,7 +26,7 @@ YÊU CẦU BẮT BUỘC:
 2. PHƯƠNG ÁN LỰA CHỌN (options):
    - Đúng 4 phương án tiếng Trung (tương ứng A, B, C, D) cho mỗi câu hỏi.
    - Các phương án nhiễu phải hợp lý, tự nhiên, liên quan chặt chẽ đến ngữ cảnh của đoạn thoại.
-   - QUY TẮC BẮT BUỘC VỀ DẤU CÂU PHƯƠNG ÁN: TUYỆT ĐỐI KHÔNG tự ý thêm dấu chấm kết thúc câu (. hoặc 。) ở cuối các phương án A, B, C, D (kể cả trong options lẫn trong phần Phụ đề/HDG).
+   - QUY TẮC BẮT BUỘC VỀ DẤU CÂU PHƯƠNG ÁN (CHỈ ÁP DỤNG CHO 4 PHƯƠNG ÁN A, B, C, D): KHÔNG thêm dấu chấm (. hoặc 。) ở cuối các phương án A, B, C, D (kể cả trong options lẫn phần Phụ đề/HDG). Lưu ý: quy tắc này CHỈ áp dụng cho phương án A/B/C/D, tuyệt đối KHÔNG bỏ dấu chấm câu ở các lượt lời hội thoại (男:/女:/问:, Nam:/Nữ:/Câu hỏi:).
    - answer_index: Vị trí số của đáp án đúng (1 cho A, 2 cho B, 3 cho C, 4 cho D).
 
 3. QUY TẮC BẮT BUỘC VỀ PHÂN BỔ ĐÁP ÁN ĐÚNG (CHỐNG TRÙNG LẶP & TUẦN TỰ):
@@ -40,8 +41,8 @@ YÊU CẦU BẮT BUỘC:
 4. HƯỚNG DẪN GIẢI (explanation_data) theo chuẩn 4 mục HSK4:
    - LƯU Ý ĐẶC BIỆT: TUYỆT ĐỐI KHÔNG dùng ký tự markdown như * hoặc ** hoặc _ trong bất kỳ chuỗi văn bản nào (đặc biệt là translation và meaning) vì hệ thống đã tự động định dạng font chữ.
    - subtitle:
-     + full_hanzi_script: Đầy đủ chữ Hán của đoạn thoại (4 lượt lời 男: ... 女: ...), câu hỏi (问: ...) và các phương án (A. ... B. ... C. ...).
-     + full_vietnamese_script: Bản dịch tiếng Việt đầy đủ tương ứng (dùng Nam:, Nữ:, Câu hỏi:, không dùng dấu *).
+     + full_hanzi_script: Đầy đủ chữ Hán của đoạn thoại (4 lượt lời 男: ... 女: ... có đầy đủ dấu kết thúc câu 。/？/！), câu hỏi (问: ... kết thúc bằng ？) và các phương án (A. ... B. ... C. ... D. ... không có dấu chấm cuối).
+     + full_vietnamese_script: Bản dịch tiếng Việt đầy đủ tương ứng (dùng Nam:, Nữ:, Câu hỏi: có đầy đủ dấu kết thúc câu ./?/!; các phương án A. - D. không có dấu chấm cuối; không dùng dấu *).
      (TUYỆT ĐỐI KHÔNG CÓ PINYIN ở Mục 1 Phụ đề này).
    - detailed_explanation:
      + keywords: Mảng từ khóa xuất hiện trong bài nghe (word, pinyin, meaning).
@@ -173,14 +174,22 @@ function normalizeListeningScript_(rawScript) {
        .replace(/([^\n])\s*(问\s*[:：])/g, "$1\n$2");
   // Tách dòng trước các nhãn phương án A. B. C. D. nếu có trong kịch bản
   s = s.replace(/([^\n])\s*([A-D]\s*[\.\:、])/g, "$1\n$2");
-  // Loại bỏ khoảng trắng thừa từng dòng và bỏ dấu chấm kết thúc câu ở các phương án A, B, C, D
+  // Loại bỏ khoảng trắng thừa từng dòng, đảm bảo đủ dấu kết thúc câu cho lượt thoại và bỏ dấu chấm cuối ở phương án A, B, C, D
   return s.split("\n")
           .map(function(line) {
             var trimmed = line.trim();
             if (/^问\s*[:：]/.test(trimmed)) {
               trimmed = trimmed.replace(/男士/g, "男的").replace(/女士/g, "女的");
-            }
-            if (/^[A-D]\s*[\.\:、]/.test(trimmed)) {
+              if (!/[？?。！!…]$/.test(trimmed)) {
+                trimmed += "？";
+              }
+            } else if (/^(男|女)\s*[:：]/.test(trimmed)) {
+              if (/\.$/.test(trimmed)) {
+                trimmed = trimmed.replace(/\.+$/, "。");
+              } else if (!/[。？！?!…]$/.test(trimmed)) {
+                trimmed += "。";
+              }
+            } else if (/^[A-D]\s*[\.\:、]/.test(trimmed)) {
               trimmed = trimmed.replace(/[\.。]+$/, "").trim();
             }
             return trimmed;
@@ -204,7 +213,15 @@ function normalizeVietnameseScript_(rawScript) {
   return s.split("\n")
           .map(function(line) {
             var trimmed = line.trim();
-            if (/^[A-D]\s*[\.\:、]/.test(trimmed)) {
+            if (/^Câu hỏi\s*[:：]/i.test(trimmed)) {
+              if (!/[?!.…？！。]$/.test(trimmed)) {
+                trimmed += "?";
+              }
+            } else if (/^(Nam|Nữ)\s*[:：]/i.test(trimmed)) {
+              if (!/[.?!…？！。]$/.test(trimmed)) {
+                trimmed += ".";
+              }
+            } else if (/^[A-D]\s*[\.\:、]/.test(trimmed)) {
               trimmed = trimmed.replace(/[\.。]+$/, "").trim();
             }
             return trimmed;

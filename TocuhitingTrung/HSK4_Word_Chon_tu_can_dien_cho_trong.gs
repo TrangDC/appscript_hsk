@@ -14,6 +14,10 @@ ${wordsString}
 YÊU CẦU BẮT BUỘC:
 1. HỌC LIỆU (hoc_lieu):
    - Chọn đúng 6 từ vựng tiêu biểu từ danh sách từ vựng trên và gán nhãn A, B, C, D, E, F.
+   - Mỗi phần tử trong hoc_lieu BẮT BUỘC gồm:
+     + label: Nhãn chữ cái A, B, C, D, E, F.
+     + word: Từ vựng chữ Hán.
+     + meaning: Nghĩa tiếng Việt ngắn gọn, tự nhiên của từ (KHÔNG ghi dấu chấm cuối câu, KHÔNG dùng ký tự markdown).
    - 5 từ sẽ được chọn làm đáp án đúng cho 5 câu hỏi (mỗi từ dùng duy nhất 1 lần, không trùng lặp giữa các câu).
    - 1 từ còn lại đóng vai trò là phương án gây nhiễu hợp lý.
 
@@ -38,7 +42,7 @@ YÊU CẦU BẮT BUỘC:
    - subtitle:
      + dialogue_hanzi: Cặp thoại hoàn chỉnh đã điền từ đúng.
      + target_word: Từ vựng được điền vào chỗ trống (để tô màu làm nổi bật).
-     + translation: Bản dịch tiếng Việt hoàn chỉnh của cặp thoại.
+     + translation: Bản dịch tiếng Việt hoàn chỉnh của cặp thoại (khi liệt kê nghĩa các phương án A. - F. thì BẮT BUỘC viết hoa chữ cái đầu mỗi phương án, ví dụ: A. Tài liệu, B. Video, C. Đúng giờ).
      (TUYỆT ĐỐI KHÔNG CÓ PINYIN ở Mục 1 này).
    - detailed_explanation:
      + keywords: Mảng các từ khóa (word, pinyin, meaning).
@@ -87,6 +91,16 @@ function populateHSK4_Word_FillInBlank(sheet, wordsString, specificPrompt, maDVK
     return item.label + ". " + item.word;
   }).join("\n");
 
+  // Chuẩn bị danh sách nghĩa tiếng Việt dùng chung cho cả 5 câu hỏi trong HDG
+  var hocLieuMeaningText = hocLieuList.map(function(item) {
+    var meaning = String(item.meaning || "")
+      .trim()
+      .replace(/^[\*\s_]+|[\*\s_]+$/g, "")
+      .replace(/[\.。]+$/, "")
+      .trim();
+    return meaning ? (item.label + ". " + meaning) : "";
+  }).filter(function(line) { return line !== ""; }).join("\n");
+
   sheet.getRange(startRow, 2, numQuestions, 1)
     .merge()
     .setValue(hocLieuText)
@@ -133,17 +147,29 @@ function populateHSK4_Word_FillInBlank(sheet, wordsString, specificPrompt, maDVK
       var detailedExp = expData.detailed_explanation || {};
       var labelText = q.correct_label ? (q.correct_label + ". " + (q.correct_word || "")) : "";
 
+      var hanziDialogue = String(subtitle.dialogue_hanzi || subtitle.full_hanzi || "")
+        .replace(/\\n/g, "\n")
+        .replace(/([^\n])\s*(B\s*[:：])/gi, "$1\n$2")
+        .trim();
+      var fullHanziContent = (hocLieuText && !/^A\s*[\.、]/m.test(hanziDialogue))
+        ? (hanziDialogue + "\n" + hocLieuText)
+        : hanziDialogue;
+
+      var transDialogue = String(subtitle.translation || "")
+        .replace(/\\n/g, "\n")
+        .replace(/([^\n])\s*(B\s*[:：])/gi, "$1\n$2")
+        .trim();
+      var fullTransContent = (hocLieuMeaningText && !/^A\s*[\.、]/m.test(transDialogue))
+        ? (transDialogue + "\n" + hocLieuMeaningText)
+        : transDialogue;
+
       var richTextData = {
         subtitleHeader: "1. Tạm dịch",
         showHanziLabel: true,
-        hanziContent: String(subtitle.dialogue_hanzi || subtitle.full_hanzi || "")
-          .replace(/\\n/g, "\n")
-          .replace(/([^\n])\s*(B\s*[:：])/gi, "$1\n$2"),
+        hanziContent: fullHanziContent,
         highlightWord: subtitle.target_word || q.correct_word || "",
         showTranslationLabel: true,
-        translationContent: String(subtitle.translation || "")
-          .replace(/\\n/g, "\n")
-          .replace(/([^\n])\s*(B\s*[:：])/gi, "$1\n$2"),
+        translationContent: capitalizeVietnameseOptionLines_(subtitle.translation || ""),
         boldSpeakerLabels: true,
         keywords: detailedExp.keywords || [],
         contentComparison: detailedExp.content_comparison || "",
@@ -203,3 +229,23 @@ function cleanDialogueWithParentheses_(dialogueText, correctWord) {
 
   return text;
 }
+
+/**
+ * Chuẩn hóa bản dịch tiếng Việt và tự động viết hoa chữ cái đầu cho các dòng phương án A. - F.
+ */
+function capitalizeVietnameseOptionLines_(text) {
+  if (!text) return "";
+  return String(text)
+    .replace(/\\n/g, "\n")
+    .replace(/([^\n])\s*(B\s*[:：])/gi, "$1\n$2")
+    .split("\n")
+    .map(function(line) {
+      return line.replace(/^\s*([A-F])\s*\.\s*(.+)$/, function(match, label, content) {
+        var trimmed = content.trim();
+        if (!trimmed) return match;
+        return label.toUpperCase() + ". " + trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+      });
+    })
+    .join("\n");
+}
+
