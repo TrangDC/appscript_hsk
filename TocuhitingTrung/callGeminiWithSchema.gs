@@ -895,6 +895,19 @@ function callGeminiWithSchema(prompt, number, pdfBlobs = null, jwtToken = null) 
     "required": ["hoc_lieu", "questions"]
   };
 
+  // Schema 24: Sinh bổ sung đúng 1 câu hỏi còn thiếu (câu thứ 6) cho dạng Chọn từ cần điền (HSK4) (Word)
+  const responseSchema24 = {
+    "type": "object",
+    "properties": {
+      "dialogue": { "type": "string", "description": "Cặp thoại 2 lượt lời A: ... \\n B: ... có chỗ trống chứa dấu ngoặc tròn ( ), đầy đủ dấu kết thúc câu." },
+      "answer_index": { "type": "integer", "description": "Vị trí số nguyên của đáp án đúng từ 1 đến 6 (1 cho A, ..., 6 cho F)." },
+      "correct_label": { "type": "string", "enum": ["A", "B", "C", "D", "E", "F"] },
+      "correct_word": { "type": "string" },
+      "explanation_data": hsk4WordFillInBlankExpSchema
+    },
+    "required": ["dialogue", "answer_index", "correct_label", "correct_word", "explanation_data"]
+  };
+
   const responseSchema18 = {
     "type": "object",
     "properties": {
@@ -1218,6 +1231,7 @@ function callGeminiWithSchema(prompt, number, pdfBlobs = null, jwtToken = null) 
     case 21: schema = responseSchema21; break;
     case 22: schema = responseSchema22; break;
     case 23: schema = responseSchema23; break;
+    case 24: schema = responseSchema24; break;
   }
 
   if (!schema) {

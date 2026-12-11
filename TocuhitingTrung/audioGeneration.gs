@@ -34,6 +34,14 @@ function isListeningQuestionTitle_(title) {
   return normalizeLegacyTextForComparison_(title).indexOf("nghe") !== -1;
 }
 
+function hasListeningSubtitleHeader_(explanationText) {
+  var normalized = normalizeLegacyTextForComparison_(explanationText);
+  if (!normalized) {
+    return false;
+  }
+  return /^(?:1\s*[\.\):\-]\s*)?phụ đề(?:\s|$|[:：])/.test(normalized);
+}
+
 function isTargetListeningSheetName_(sheetName) {
   var normalizedName = normalizeLegacyTextForComparison_(sheetName);
   return TARGET_LISTENING_SHEET_PATTERNS.some(function(pattern) {
@@ -314,7 +322,20 @@ function sheetHasListeningRows_(sheet) {
   if (!sheet) {
     return false;
   }
-  return isTargetListeningSheetName_(sheet.getName());
+  if (isTargetListeningSheetName_(sheet.getName())) {
+    return true;
+  }
+
+  // Hỗ trợ trường hợp các dạng bài được gộp chung vào 1 sheet (VD: "Bài 1"):
+  // kiểm tra Cột I (Hướng dẫn giải) từ dòng 2 xem có dòng nào bắt đầu bằng "1. Phụ đề" / "Phụ đề" không
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 2) {
+    return false;
+  }
+  var explanationValues = sheet.getRange(2, 9, lastRow - 1, 1).getDisplayValues();
+  return explanationValues.some(function(row) {
+    return hasListeningSubtitleHeader_(row[0]);
+  });
 }
 
 function buildAudioGenerationSummaryText_(summary) {
@@ -385,12 +406,18 @@ function generateAudioFilesFromSpreadsheetUrl(spreadsheetUrl) {
       sheet.getRange("Q1").setValue("Audio Status");
     }
 
+    var isTargetBySheetName = isTargetListeningSheetName_(sheet.getName());
+    var listeningQuestionOrder = 0;
+
     rowValues.forEach(function(row, index) {
       var rowNumber = index + 2;
-      var questionTitle = row[4] || "";
-      if (!isListeningQuestionTitle_(questionTitle) && !isTargetListeningSheetName_(sheet.getName())) {
+      var explanationText = row[8] || "";
+      var isListeningRow = hasListeningSubtitleHeader_(explanationText);
+      if (!isListeningRow && !isTargetBySheetName) {
         return;
       }
+
+      listeningQuestionOrder++;
 
       var scriptText = normalizeListeningScriptFromCell_(row[5]);
       var rawFileName = extractAudioFileNameFromColumnN_(row[13]);
@@ -403,11 +430,9 @@ function generateAudioFilesFromSpreadsheetUrl(spreadsheetUrl) {
         return;
       }
 
+      // Nếu cột N trống, tự động đặt tên file theo tên sheet + số thứ tự câu hỏi nghe (VD: Bài 1_1.mp3)
       if (!rawFileName) {
-        sheet.getRange("Q" + rowNumber).setValue("Bỏ qua: thiếu tên file ở cột N");
-        sheetSummary.skippedCount++;
-        summary.skippedCount++;
-        return;
+        rawFileName = sheet.getName() + "_" + listeningQuestionOrder;
       }
 
       if (existingFileId) {
