@@ -867,9 +867,10 @@ function callGeminiWithSchema(prompt, number, pdfBlobs = null, jwtToken = null) 
           "type": "object",
           "properties": {
             "label": { "type": "string", "enum": ["A", "B", "C", "D", "E", "F"] },
-            "word": { "type": "string" }
+            "word": { "type": "string" },
+            "meaning": { "type": "string", "description": "Nghĩa tiếng Việt ngắn gọn của từ vựng (không dùng dấu chấm cuối câu, không dùng ký tự markdown)." }
           },
-          "required": ["label", "word"]
+          "required": ["label", "word", "meaning"]
         },
         "minItems": 6,
         "maxItems": 6
@@ -887,7 +888,7 @@ function callGeminiWithSchema(prompt, number, pdfBlobs = null, jwtToken = null) 
           },
           "required": ["dialogue", "answer_index", "correct_label", "correct_word", "explanation_data"]
         },
-        "minItems": 5,
+        "minItems": 6,
         "maxItems": 6
       }
     },

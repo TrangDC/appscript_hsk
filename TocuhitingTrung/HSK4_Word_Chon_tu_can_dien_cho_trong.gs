@@ -6,35 +6,35 @@
 
 function getPrompt_HSK4_Word_FillInBlank(wordsString) {
   return `Bạn là chuyên gia khảo thí Tiếng Trung HSK4.
-Nhiệm vụ: Dựa vào danh sách từ vựng được cung cấp, hãy tạo bài tập "Chọn từ cần điền vào chỗ trống" gồm 5 câu hỏi (dạng Trắc nghiệm theo học liệu Cột B).
+Nhiệm vụ: Dựa vào danh sách từ vựng được cung cấp, hãy tạo bài tập "Chọn từ cần điền vào chỗ trống" gồm 6 câu hỏi (dạng Trắc nghiệm theo học liệu Cột B gồm 6 phương án A - F).
 
 DANH SÁCH TỪ VỰNG ĐẦU VÀO:
 ${wordsString}
 
 YÊU CẦU BẮT BUỘC:
 1. HỌC LIỆU (hoc_lieu):
-   - Chọn đúng 6 từ vựng tiêu biểu từ danh sách từ vựng trên và gán nhãn A, B, C, D, E, F.
+   - Chọn đúng 6 từ vựng tiêu biểu từ danh sách từ vựng trên; phải có đủ nhãn A, B, C, D, E, F, mỗi nhãn xuất hiện đúng 1 lần.
+   - KHÔNG nhầm số lượng: hoc_lieu luôn có đúng 6 lựa chọn A-F; questions luôn có đúng 6 câu hỏi.
    - Mỗi phần tử trong hoc_lieu BẮT BUỘC gồm:
      + label: Nhãn chữ cái A, B, C, D, E, F.
-     + word: Từ vựng chữ Hán.
-     + meaning: Nghĩa tiếng Việt ngắn gọn, tự nhiên của từ (KHÔNG ghi dấu chấm cuối câu, KHÔNG dùng ký tự markdown).
-   - 5 từ sẽ được chọn làm đáp án đúng cho 5 câu hỏi (mỗi từ dùng duy nhất 1 lần, không trùng lặp giữa các câu).
-   - 1 từ còn lại đóng vai trò là phương án gây nhiễu hợp lý.
+     + word: Từ vựng chữ Hán, không được để trống.
+     + meaning: Nghĩa tiếng Việt ngắn gọn, tự nhiên, không được để trống (KHÔNG ghi dấu chấm cuối câu, KHÔNG dùng ký tự markdown).
+   - Cả 6 từ (A, B, C, D, E, F) ĐỀU được dùng làm đáp án đúng cho 6 câu hỏi (mỗi từ dùng duy nhất 1 lần, không bỏ thừa từ nào và không trùng lặp giữa các câu).
 
 2. CÂU HỎI (questions):
-   - Tạo đúng 5 câu hỏi, mỗi câu là một cặp hội thoại tự nhiên, thực tế (A: ... \\n B: ...).
+   - Tạo đúng 6 câu hỏi, mỗi câu là một cặp hội thoại tự nhiên, thực tế (A: ... \\n B: ...).
    - Một trong hai lượt thoại chứa CHỖ TRỐNG CẦN ĐIỀN ĐƯỢC ĐÁNH DẤU BẰNG CẶP NGOẶC ĐƠN ( ), ví dụ:
      A: 你女儿毕业了吗？
      B: 她今年大学( )了，现在在找工作。
    - TUYỆT ĐỐI KHÔNG dùng dấu gạch dưới hay ngoặc vuông, BẮT BUỘC dùng ngoặc đơn ( ) làm chỗ trống.
    - QUY TẮC DẤU KẾT THÚC CÂU: BẮT BUỘC mỗi lượt thoại (A:, B:) trong câu hỏi PHẢI có đầy đủ dấu kết thúc câu tiếng Trung chuẩn ("。", "？" hoặc "！"). TUYỆT ĐỐI KHÔNG bỏ thiếu dấu kết thúc câu (quy tắc không ghi dấu chấm cuối chỉ áp dụng cho nghĩa từng từ đơn trong hoc_lieu).
    - answer_index: Vị trí số nguyên của đáp án đúng (từ 1 đến 6 tương ứng với A=1, B=2, C=3, D=4, E=5, F=6).
-   - correct_label: Nhãn chữ cái của đáp án đúng (A, B, C, D, E, hoặc F).
-   - correct_word: Từ vựng được điền vào chỗ trống.
+   - correct_label: Nhãn chữ cái tương ứng chính xác với answer_index (A, B, C, D, E, hoặc F).
+   - correct_word: Phải trùng chính xác với word của lựa chọn có correct_label trong hoc_lieu.
 
 3. QUY TẮC PHÂN BỔ ĐÁP ÁN ĐÚNG (CHỐNG TUẦN TỰ & DỄ ĐOÁN):
-   - 5 câu hỏi BẮT BUỘC phải có đáp án đúng xáo trộn ngẫu nhiên, phân bổ đa dạng (ví dụ: [6, 3, 5, 4, 1] tương ứng F, C, E, D, A).
-   - TUYỆT ĐỐI CẤM sinh đáp án đúng theo thứ tự tuần tự tăng dần: 1, 2, 3, 4, 5 (tức A, B, C, D, E) hoặc giảm dần: 6, 5, 4, 3, 2.
+   - 6 câu hỏi BẮT BUỘC phải sử dụng ĐỦ cả 6 phương án A, B, C, D, E, F (mỗi phương án đúng 1 lần) và có thứ tự đáp án xáo trộn ngẫu nhiên, phân bổ đa dạng (ví dụ: [6, 3, 5, 1, 4, 2] tương ứng F, C, E, A, D, B).
+   - TUYỆT ĐỐI CẤM sinh đáp án đúng theo thứ tự tuần tự tăng dần: 1, 2, 3, 4, 5, 6 (tức A, B, C, D, E, F) hoặc giảm dần: 6, 5, 4, 3, 2, 1.
    - TUYỆT ĐỐI CẤM 2 câu liền kề có đáp án theo thứ tự bảng chữ cái trực tiếp (như câu trước là 1 thì câu sau là 2).
    - TUYỆT ĐỐI CẤM trùng lặp đáp án (mỗi câu 1 từ khác nhau).
 
@@ -65,27 +65,61 @@ function populateHSK4_Word_FillInBlank(sheet, wordsString, specificPrompt, maDVK
   Logger.log("--- BẮT ĐẦU: Xử lý dạng 'Chọn từ cần điền vào chỗ trống (HL) (HSK4) (Word)' ---");
 
   const useSpecific = specificPrompt && specificPrompt.indexOf("Schema 17") !== -1;
-  const prompt = useSpecific ? specificPrompt : getPrompt_HSK4_Word_FillInBlank(wordsString);
+  const strictOutputRules = `\n\nRÀNG BUỘC ĐẦU RA BẮT BUỘC:
+- hoc_lieu phải có đúng 6 lựa chọn A-F và questions phải có đúng 6 câu hỏi (mỗi lựa chọn A-F được dùng đúng 1 lần làm đáp án đúng).
+- hoc_lieu phải có đủ A, B, C, D, E, F, mỗi nhãn đúng một lần; mọi word và meaning đều phải có nội dung.
+- Với từng câu, answer_index, correct_label và correct_word phải cùng chỉ đến một lựa chọn trong hoc_lieu; không dùng trùng lựa chọn đúng giữa các câu.
+- Chỉ trả JSON theo Schema 17, không thêm văn bản ngoài JSON.`;
+  const inputVocabularySection = useSpecific && wordsString && specificPrompt.indexOf(wordsString) === -1
+    ? "\n\nDANH SÁCH TỪ VỰNG ĐẦU VÀO (chỉ chọn từ trong danh sách này):\n" + wordsString
+    : "";
+  const prompt = useSpecific
+    ? specificPrompt + inputVocabularySection + strictOutputRules
+    : getPrompt_HSK4_Word_FillInBlank(wordsString);
 
   Logger.log("Gọi AI Schema 17 cho HSK4 Word Fill in Blank...");
   let responseData = null;
-  try {
-    responseData = callGeminiWithSchema(prompt, 17);
-  } catch (apiError) {
-    Logger.log("Lỗi khi gọi AI cho HSK4 Word Fill in Blank: " + apiError.message);
-    sheet.getRange(2, 5).setValue("Lỗi gọi AI: " + apiError.message);
-    return;
+  let validationError = "";
+  const maxAttempts = 3;
+  for (var attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      var requestPrompt = !validationError
+        ? prompt
+        : prompt + "\n\nLẦN TẠO TRƯỚC KHÔNG ĐẠT: " + validationError + " Hãy tạo lại JSON hợp lệ, đủ chính xác 6 lựa chọn có nhãn A-F duy nhất (đủ label, word, meaning) và đúng 6 câu hỏi.";
+      responseData = callGeminiWithSchema(requestPrompt, 17);
+    } catch (apiError) {
+      Logger.log("Lỗi gọi AI ở lần " + attempt + "/" + maxAttempts + ": " + apiError.message);
+      if (attempt === maxAttempts) {
+        sheet.getRange(2, 5).setValue("Lỗi gọi AI sau " + maxAttempts + " lần: " + apiError.message);
+        return;
+      }
+      continue;
+    }
+
+    var validationResult = validateHsk4WordFillInBlankResponse_(responseData);
+    validationError = validationResult.error;
+    if (!validationError) {
+      if (validationResult.schemaMissingMeaning) {
+        Logger.log("Cảnh báo: Schema 17 đang chạy trên Apps Script chưa có trường 'meaning' trong hoc_lieu. Hãy đồng bộ lại file callGeminiWithSchema.gs. Đang dùng fallback nghĩa từ bản dịch nếu có.");
+      }
+      break;
+    }
+    Logger.log("Dữ liệu AI không hợp lệ ở lần " + attempt + ": " + validationError);
+    Logger.log("hoc_lieu nhận được: " + JSON.stringify(responseData && responseData.hoc_lieu));
   }
 
-  if (!responseData || !responseData.hoc_lieu || !responseData.questions) {
-    Logger.log("Lỗi: Không nhận được dữ liệu hợp lệ từ AI cho HSK4 Word Fill in Blank.");
-    sheet.getRange(2, 5).setValue("Lỗi: Không nhận được dữ liệu hợp lệ từ AI.");
+  if (validationError) {
+    var validationMessage = "Lỗi dữ liệu AI sau " + maxAttempts + " lần tạo: " + validationError;
+    sheet.getRange(2, 5).setValue(validationMessage);
     return;
   }
 
   const startRow = 2;
-  const hocLieuList = responseData.hoc_lieu; // Mảng 6 phần tử { label, word }
-  const questions = responseData.questions;   // Mảng 5 (hoặc 6) câu hỏi
+  const expectedLabels = ["A", "B", "C", "D", "E", "F"];
+  const hocLieuList = responseData.hoc_lieu.sort(function(a, b) {
+    return expectedLabels.indexOf(String(a.label).toUpperCase()) - expectedLabels.indexOf(String(b.label).toUpperCase());
+  });
+  const questions = responseData.questions;
   const numQuestions = questions.length;
   const labelIndexMap = { "A": 1, "B": 2, "C": 3, "D": 4, "E": 5, "F": 6 };
 
@@ -94,14 +128,17 @@ function populateHSK4_Word_FillInBlank(sheet, wordsString, specificPrompt, maDVK
     return item.label + ". " + item.word;
   }).join("\n");
 
-  // Chuẩn bị danh sách nghĩa tiếng Việt dùng chung cho cả 5 câu hỏi trong HDG
+  // Chuẩn bị danh sách nghĩa tiếng Việt dùng chung cho cả 6 câu hỏi trong HDG
+  var fallbackMeaningMap = extractHocLieuMeaningsFromQuestions_(questions);
   var hocLieuMeaningText = hocLieuList.map(function(item) {
-    var meaning = String(item.meaning || "")
+    var labelKey = String(item.label || "").trim().toUpperCase();
+    var rawMeaning = String(item.meaning || fallbackMeaningMap[labelKey] || "");
+    var meaning = rawMeaning
       .trim()
       .replace(/^[\*\s_]+|[\*\s_]+$/g, "")
       .replace(/[\.。]+$/, "")
       .trim();
-    return meaning ? (item.label + ". " + meaning) : "";
+    return meaning ? (labelKey + ". " + meaning) : "";
   }).filter(function(line) { return line !== ""; }).join("\n");
 
   sheet.getRange(startRow, 2, numQuestions, 1)
@@ -134,7 +171,7 @@ function populateHSK4_Word_FillInBlank(sheet, wordsString, specificPrompt, maDVK
     sheet.getRange("F" + row).setValue(cleanDialogue);
 
     // Cột G: Số lượng phương án lựa chọn (số 6)
-    sheet.getRange("G" + row).setValue(hocLieuList.length || 6);
+    sheet.getRange("G" + row).setValue(6);
 
     // Cột H: Vị trí đáp án đúng (số nguyên 1 đến 6)
     var answerIdx = q.answer_index;
@@ -150,21 +187,11 @@ function populateHSK4_Word_FillInBlank(sheet, wordsString, specificPrompt, maDVK
       var detailedExp = expData.detailed_explanation || {};
       var labelText = q.correct_label ? (q.correct_label + ". " + (q.correct_word || "")) : "";
 
-      var hanziDialogue = String(subtitle.dialogue_hanzi || subtitle.full_hanzi || "")
-        .replace(/\\n/g, "\n")
-        .replace(/([^\n])\s*(B\s*[:：])/gi, "$1\n$2")
-        .trim();
-      var fullHanziContent = (hocLieuText && !/^A\s*[\.、]/m.test(hanziDialogue))
-        ? (hanziDialogue + "\n" + hocLieuText)
-        : hanziDialogue;
-
-      var transDialogue = String(subtitle.translation || "")
-        .replace(/\\n/g, "\n")
-        .replace(/([^\n])\s*(B\s*[:：])/gi, "$1\n$2")
-        .trim();
-      var fullTransContent = (hocLieuMeaningText && !/^A\s*[\.、]/m.test(transDialogue))
-        ? (transDialogue + "\n" + hocLieuMeaningText)
-        : transDialogue;
+      var fullHanziContent = appendHsk4FillBlankChoices_(
+        subtitle.dialogue_hanzi || subtitle.full_hanzi || "",
+        hocLieuText
+      );
+      var fullTransContent = appendHsk4FillBlankChoices_(subtitle.translation || "", hocLieuMeaningText);
 
       var richTextData = {
         subtitleHeader: "1. Tạm dịch",
@@ -172,7 +199,7 @@ function populateHSK4_Word_FillInBlank(sheet, wordsString, specificPrompt, maDVK
         hanziContent: fullHanziContent,
         highlightWord: subtitle.target_word || q.correct_word || "",
         showTranslationLabel: true,
-        translationContent: capitalizeVietnameseOptionLines_(subtitle.translation || ""),
+        translationContent: capitalizeVietnameseOptionLines_(fullTransContent),
         boldSpeakerLabels: true,
         keywords: detailedExp.keywords || [],
         contentComparison: detailedExp.content_comparison || "",
@@ -196,6 +223,103 @@ function populateHSK4_Word_FillInBlank(sheet, wordsString, specificPrompt, maDVK
     .setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP);
 
   Logger.log("Hoàn thành điền dữ liệu dạng Chọn từ cần điền vào chỗ trống HSK4.");
+}
+
+function validateHsk4WordFillInBlankResponse_(responseData) {
+  if (!responseData || !Array.isArray(responseData.hoc_lieu) || !Array.isArray(responseData.questions)) {
+    return { error: "Phản hồi không có đủ mảng hoc_lieu và questions.", schemaMissingMeaning: false };
+  }
+
+  var errors = [];
+  var expectedLabels = ["A", "B", "C", "D", "E", "F"];
+  var seenLabels = {};
+  var schemaMissingMeaningCount = 0;
+  if (responseData.hoc_lieu.length !== expectedLabels.length) {
+    errors.push("hoc_lieu có " + responseData.hoc_lieu.length + " mục, cần 6.");
+  }
+  responseData.hoc_lieu.forEach(function(item, index) {
+    var label = item && String(item.label || "").trim().toUpperCase();
+    if (expectedLabels.indexOf(label) === -1) {
+      errors.push("Mục lựa chọn " + (index + 1) + " thiếu nhãn A-F hợp lệ.");
+    } else if (seenLabels[label]) {
+      errors.push("Nhãn " + label + " bị lặp.");
+    } else {
+      seenLabels[label] = true;
+    }
+    if (!item) {
+      errors.push("Mục lựa chọn " + (index + 1) + " không hợp lệ.");
+    } else {
+      if (!String(item.word || "").trim()) {
+        errors.push("Mục lựa chọn " + (index + 1) + " thiếu trường word.");
+      }
+      var hasMeaningProp = Object.prototype.hasOwnProperty.call(item, "meaning");
+      if (!hasMeaningProp) {
+        schemaMissingMeaningCount++;
+      } else if (!String(item.meaning || "").trim()) {
+        errors.push("Mục lựa chọn " + (index + 1) + " thiếu trường meaning.");
+      }
+    }
+  });
+  expectedLabels.forEach(function(label) {
+    if (!seenLabels[label]) errors.push("Thiếu lựa chọn nhãn " + label + ".");
+  });
+  if (responseData.questions.length !== 6) {
+    errors.push("questions có " + responseData.questions.length + " câu, cần 6.");
+  }
+
+  var schemaMissingMeaning = responseData.hoc_lieu.length > 0 && schemaMissingMeaningCount === responseData.hoc_lieu.length;
+  if (!schemaMissingMeaning && schemaMissingMeaningCount > 0) {
+    errors.push("Có " + schemaMissingMeaningCount + " mục lựa chọn thiếu trường meaning.");
+  }
+
+  return {
+    error: errors.join(" "),
+    schemaMissingMeaning: schemaMissingMeaning
+  };
+}
+
+function extractHocLieuMeaningsFromQuestions_(questions) {
+  var meaningMap = {};
+  if (!Array.isArray(questions)) return meaningMap;
+
+  questions.forEach(function(q) {
+    var translation = q && q.explanation_data && q.explanation_data.subtitle && q.explanation_data.subtitle.translation;
+    if (!translation) return;
+
+    String(translation)
+      .replace(/\\n/g, "\n")
+      .replace(/([^\n])\s*([A-F]\s*[\.、])\s*/g, "$1\n$2")
+      .split("\n")
+      .forEach(function(line) {
+        var match = line.trim().match(/^([A-F])\s*[\.、]\s*(.+)$/i);
+        if (match) {
+          var label = match[1].toUpperCase();
+          var content = match[2].trim();
+          if (content && !meaningMap[label]) {
+            meaningMap[label] = content;
+          }
+        }
+      });
+  });
+
+  return meaningMap;
+}
+
+function appendHsk4FillBlankChoices_(dialogue, choicesText) {
+  var normalizedLines = String(dialogue || "")
+    .replace(/\\n/g, "\n")
+    .replace(/([^\n])\s*([A-F]\s*[\.、])\s*/g, "$1\n$2")
+    .replace(/([^\n])\s*(B\s*[:：])/gi, "$1\n$2")
+    .split("\n")
+    .map(function(line) { return line.trim(); })
+    .filter(function(line) { return line !== ""; });
+
+  if (choicesText) {
+    normalizedLines = normalizedLines
+      .filter(function(line) { return !/^[A-F]\s*[\.、]/i.test(line); })
+      .concat(String(choicesText).split("\n"));
+  }
+  return normalizedLines.join("\n");
 }
 
 /**
