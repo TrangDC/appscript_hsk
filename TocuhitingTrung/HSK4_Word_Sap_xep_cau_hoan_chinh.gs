@@ -19,9 +19,9 @@ YÊU CẦU BẮT BUỘC:
      + Khi xếp theo đúng thứ tự, 3 câu tạo thành MỘT ĐOẠN VĂN NGẮN MẠCH LẠC, LIỀN MẠCH về ngữ nghĩa và logic (ví dụ: bối cảnh/định hướng → nguyên nhân/sở thích/diễn biến → hành động/kết quả/lựa chọn).
      + Có sự liên kết rõ ràng giữa các câu thông qua đại từ thay thế (他, 她, 这, 那, 自己...), từ nối/liên từ (所以, 因此, 根据, 于是, 但是, 不过...) hoặc lặp lại từ khóa chủ đề.
      + TUYỆT ĐỐI CẤM sinh ra 3 câu rời rạc, không liên quan đến nhau, mỗi câu nói về một người hoặc một chuyện khác nhau.
-   - sentence_A: Nội dung câu A (chỉ đưa chữ Hán hoàn chỉnh có dấu chấm câu, KHÔNG gắn nhãn "A. ").
-   - sentence_B: Nội dung câu B (chỉ đưa chữ Hán hoàn chỉnh có dấu chấm câu, KHÔNG gắn nhãn "B. ").
-   - sentence_C: Nội dung câu C (chỉ đưa chữ Hán hoàn chỉnh có dấu chấm câu, KHÔNG gắn nhãn "C. ").
+   - sentence_A: Nội dung câu A (chỉ đưa chữ Hán hoàn chỉnh, BẮT BUỘC có dấu kết thúc câu "。", "？" hoặc "！", KHÔNG gắn nhãn "A. ").
+   - sentence_B: Nội dung câu B (chỉ đưa chữ Hán hoàn chỉnh, BẮT BUỘC có dấu kết thúc câu "。", "？" hoặc "！", KHÔNG gắn nhãn "B. ").
+   - sentence_C: Nội dung câu C (chỉ đưa chữ Hán hoàn chỉnh, BẮT BUỘC có dấu kết thúc câu "。", "？" hoặc "！", KHÔNG gắn nhãn "C. ").
    - correct_order: Thứ tự đúng của 3 câu viết liền nhau bằng 3 chữ cái in hoa (ví dụ: "CBA", "BAC", "BCA", "ACB", "CAB").
      Ví dụ mẫu chuẩn (3 câu cùng xoay quanh 1 nhân vật và việc chọn chuyên ngành thương mại):
      A: 根据自己的兴趣和需要，他选择了跟贸易有关的专业。
@@ -38,7 +38,9 @@ YÊU CẦU BẮT BUỘC:
    - 5 câu hỏi BẮT BUỘC phải xáo trộn các trật tự khác nhau, không được cả 5 câu cùng một thứ tự (ví dụ đa dạng các kiểu: CBA, BAC, BCA, ACB, CAB).
 
 3. HƯỚNG DẪN GIẢI (explanation_data) THEO CHUẨN 4 MỤC HSK4:
-   - LƯU Ý ĐẶC BIỆT: TUYỆT ĐỐI KHÔNG dùng ký tự markdown như * hoặc ** hoặc _ trong bất kỳ chuỗi văn bản nào (đặc biệt là translation và meaning) vì hệ thống đã tự động định dạng font chữ.
+   - LƯU Ý ĐẶC BIỆT:
+     + TUYỆT ĐỐI KHÔNG dùng ký tự markdown như * hoặc ** hoặc _ trong bất kỳ chuỗi văn bản nào (đặc biệt là translation và meaning) vì hệ thống đã tự động định dạng font chữ.
+     + QUY TẮC DẤU KẾT THÚC CÂU: Mọi câu hoàn chỉnh trong full_sentence_hanzi, translation và grammar_points.examples BẮT BUỘC phải có đầy đủ dấu kết thúc câu chuẩn ("。", "？", "！" cho tiếng Trung; ".", "?", "!" cho tiếng Việt). TUYỆT ĐỐI KHÔNG bỏ thiếu dấu kết thúc câu.
    - subtitle:
      + full_sentence_hanzi: ĐÚNG 3 PHÂN CÂU CHỮ HÁN THEO THỨ TỰ ĐÚNG, ghép liền thành MỘT ĐOẠN VĂN, KHÔNG xuống dòng giữa các phân câu, KHÔNG ghi nhãn A, B, C hay gạch đầu dòng.
      + translation: Bản dịch tiếng Việt hoàn chỉnh sau khi ghép 3 phân câu theo đúng thứ tự logic (3 câu VIẾT LIỀN NHAU thành một đoạn văn tự nhiên, TUYỆT ĐỐI KHÔNG xuống dòng, KHÔNG ghi nhãn A, B, C hay gạch đầu dòng, không dùng dấu *).
@@ -55,7 +57,7 @@ YÊU CẦU BẮT BUỘC:
    - supplementary_vocab: Đúng 2 đến 3 từ vựng mới liên quan ngoài đề (word, pinyin, meaning).
    - grammar_points: 1 cấu trúc ngữ pháp liên kết câu xuất hiện trong bài:
      + structure_name: BẮT BUỘC ghi rõ tên cấu trúc (TUYỆT ĐỐI KHÔNG ĐỂ TRỐNG, ví dụ: "来……以前，……", "对……感兴趣", "不仅……而且……").
-     + usage: Cách dùng ngắn gọn trọng tâm.
+     + usage: Cách dùng ngắn gọn trọng tâm bằng tiếng Việt (TUYỆT ĐỐI KHÔNG viết kèm câu ví dụ, Pinyin hay Nghĩa vào trường usage này vì ví dụ đã đặt riêng trong mảng examples).
      + examples: Đúng 2 ví dụ mới (hanzi, pinyin, meaning).
 
 Kết quả trả về JSON đúng Schema 22.`;

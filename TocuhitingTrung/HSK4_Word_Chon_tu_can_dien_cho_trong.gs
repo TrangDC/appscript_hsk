@@ -27,6 +27,7 @@ YÊU CẦU BẮT BUỘC:
      A: 你女儿毕业了吗？
      B: 她今年大学( )了，现在在找工作。
    - TUYỆT ĐỐI KHÔNG dùng dấu gạch dưới hay ngoặc vuông, BẮT BUỘC dùng ngoặc đơn ( ) làm chỗ trống.
+   - QUY TẮC DẤU KẾT THÚC CÂU: BẮT BUỘC mỗi lượt thoại (A:, B:) trong câu hỏi PHẢI có đầy đủ dấu kết thúc câu tiếng Trung chuẩn ("。", "？" hoặc "！"). TUYỆT ĐỐI KHÔNG bỏ thiếu dấu kết thúc câu (quy tắc không ghi dấu chấm cuối chỉ áp dụng cho nghĩa từng từ đơn trong hoc_lieu).
    - answer_index: Vị trí số nguyên của đáp án đúng (từ 1 đến 6 tương ứng với A=1, B=2, C=3, D=4, E=5, F=6).
    - correct_label: Nhãn chữ cái của đáp án đúng (A, B, C, D, E, hoặc F).
    - correct_word: Từ vựng được điền vào chỗ trống.
@@ -38,7 +39,9 @@ YÊU CẦU BẮT BUỘC:
    - TUYỆT ĐỐI CẤM trùng lặp đáp án (mỗi câu 1 từ khác nhau).
 
 4. HƯỚNG DẪN GIẢI (explanation_data) theo chuẩn 4 mục HSK4:
-   - LƯU Ý ĐẶC BIỆT: TUYỆT ĐỐI KHÔNG dùng ký tự markdown như * hoặc ** hoặc _ trong bất kỳ chuỗi văn bản nào (đặc biệt là translation và meaning) vì hệ thống đã tự động định dạng font chữ.
+   - LƯU Ý ĐẶC BIỆT:
+     + TUYỆT ĐỐI KHÔNG dùng ký tự markdown như * hoặc ** hoặc _ trong bất kỳ chuỗi văn bản nào (đặc biệt là translation và meaning) vì hệ thống đã tự động định dạng font chữ.
+     + QUY TẮC DẤU KẾT THÚC CÂU: Mọi câu hoàn chỉnh trong dialogue_hanzi, translation (các lượt thoại A:, B:) và grammar_points.examples BẮT BUỘC phải có đầy đủ dấu kết thúc câu chuẩn ("。", "？", "！" cho tiếng Trung; ".", "?", "!" cho tiếng Việt). TUYỆT ĐỐI KHÔNG bỏ thiếu dấu kết thúc câu.
    - subtitle:
      + dialogue_hanzi: Cặp thoại hoàn chỉnh đã điền từ đúng.
      + target_word: Từ vựng được điền vào chỗ trống (để tô màu làm nổi bật).
@@ -51,7 +54,7 @@ YÊU CẦU BẮT BUỘC:
    - supplementary_vocab: Đúng 2 từ vựng mới ngoài đề (word, pinyin, meaning).
    - grammar_points: 1 cấu trúc ngữ pháp xuất hiện trong cặp thoại:
      + structure_name: BẮT BUỘC ghi rõ tên cấu trúc (TUYỆT ĐỐI KHÔNG ĐỂ TRỐNG, ví dụ: "适应 + danh từ").
-     + usage: Cách dùng ngắn gọn trọng tâm.
+     + usage: Cách dùng ngắn gọn trọng tâm bằng tiếng Việt (TUYỆT ĐỐI KHÔNG viết kèm câu ví dụ, Pinyin hay Nghĩa vào trường usage này vì ví dụ đã đặt riêng trong mảng examples).
      + examples: Đúng 2 ví dụ (hanzi, pinyin, meaning).
      + note: Lưu ý nếu có (không bắt buộc).
 

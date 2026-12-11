@@ -15,10 +15,10 @@ YÊU CẦU BẮT BUỘC:
 1. NỘI DUNG CÁC CẶP CÂU:
    - Tạo đúng 5 cặp câu hội thoại tự nhiên, thực tế ở trình độ HSK4. Mỗi cặp gồm 1 câu hỏi (q_sentence) và 1 câu trả lời tương ứng (a_sentence) ăn khớp logic với nhau.
    - Các cặp câu sử dụng từ vựng trong danh sách trên.
-   - q_sentence: Câu hỏi bằng tiếng Trung (không ghi A: hay số thứ tự).
-   - q_translation: Bản dịch tiếng Việt của câu hỏi.
-   - a_sentence: Câu trả lời bằng tiếng Trung (không ghi B: hay số thứ tự).
-   - a_translation: Bản dịch tiếng Việt của câu trả lời.
+   - q_sentence: Câu hỏi bằng tiếng Trung (không ghi A: hay số thứ tự, BẮT BUỘC kết thúc bằng dấu câu chuẩn "？", "。" hoặc "！").
+   - q_translation: Bản dịch tiếng Việt của câu hỏi (BẮT BUỘC có đầy đủ dấu kết thúc câu "?", "." hoặc "!").
+   - a_sentence: Câu trả lời bằng tiếng Trung (không ghi B: hay số thứ tự, BẮT BUỘC có đầy đủ dấu kết thúc câu "。", "？" hoặc "！").
+   - a_translation: Bản dịch tiếng Việt của câu trả lời (BẮT BUỘC có đầy đủ dấu kết thúc câu ".", "?" hoặc "!").
 
 2. XÁO TRỘN CÂU TRẢ LỜI & SƠ ĐỒ NỐI:
    - shuffled_answers: Mảng chứa đúng 5 câu trả lời a_sentence ở trên nhưng BẮT BUỘC ĐẢO LỘN THỨ TỰ HOÀN TOÀN NGẪU NHIÊN.
@@ -27,7 +27,9 @@ YÊU CẦU BẮT BUỘC:
    - TUYỆT ĐỐI CẤM để thứ tự nối tuần tự như "11,22,33,44,55" hay "12,23,34,45,51". Sơ đồ nối phải xáo trộn mạnh mẽ.
 
 3. HƯỚNG DẪN GIẢI (explanation_data) theo chuẩn 4 mục HSK4:
-   - LƯU Ý ĐẶC BIỆT: TUYỆT ĐỐI KHÔNG dùng ký tự markdown như * hoặc ** hoặc _ trong bất kỳ chuỗi văn bản nào (đặc biệt là translation và meaning) vì hệ thống đã tự động định dạng font chữ. TUYỆT ĐỐI KHÔNG dùng dấu chấm Trung (。) trong văn bản tiếng Việt.
+   - LƯU Ý ĐẶC BIỆT:
+     + TUYỆT ĐỐI KHÔNG dùng ký tự markdown như * hoặc ** hoặc _ trong bất kỳ chuỗi văn bản nào (đặc biệt là translation và meaning) vì hệ thống đã tự động định dạng font chữ. TUYỆT ĐỐI KHÔNG dùng dấu chấm Trung (。) trong văn bản tiếng Việt.
+     + QUY TẮC DẤU KẾT THÚC CÂU: Mọi câu hoàn chỉnh trong dialogues_hanzi, translation, content_comparison và grammar_points.examples BẮT BUỘC phải có đầy đủ dấu kết thúc câu chuẩn ("。", "？", "！" cho tiếng Trung; ".", "?", "!" cho tiếng Việt). TUYỆT ĐỐI KHÔNG bỏ thiếu dấu kết thúc câu.
    - subtitle:
      + dialogues_hanzi: Toàn bộ 5 cặp thoại hoàn chỉnh đã ghép nối theo thứ tự đúng.
        QUY TẮC ĐỊNH DẠNG BẮT BUỘC: TUYỆT ĐỐI KHÔNG đánh số (1., 2....) và KHÔNG dùng dấu gạch đầu dòng (-). Mỗi cặp gồm đúng 2 dòng (dòng 1 là câu hỏi, dòng 2 là câu trả lời), giữa các cặp cách nhau ĐÚNG 1 DÒNG TRỐNG. Ví dụ:

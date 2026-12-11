@@ -517,7 +517,7 @@ function callGeminiWithSchema(prompt, number, pdfBlobs = null, jwtToken = null) 
           "type": "object",
           "properties": {
             "structure_name": { "type": "string", "description": "Tên cấu trúc ngữ pháp bắt buộc, KHÔNG ĐƯỢC để trống (ví dụ: '根据 + danh từ/cụm danh từ + động từ' hoặc '不仅……而且……')." },
-            "usage": { "type": "string", "description": "Ngắn gọn trọng tâm cách dùng." },
+            "usage": { "type": "string", "description": "Giải thích ngắn gọn trọng tâm cách dùng bằng tiếng Việt. TUYỆT ĐỐI KHÔNG viết kèm câu ví dụ, Pinyin hay Nghĩa vào trường này vì ví dụ đã có mảng examples riêng." },
             "examples": {
               "type": "array",
               "items": {
@@ -594,7 +594,7 @@ function callGeminiWithSchema(prompt, number, pdfBlobs = null, jwtToken = null) 
           "type": "object",
           "properties": {
             "structure_name": { "type": "string", "description": "Tên cấu trúc ngữ pháp bắt buộc, KHÔNG ĐƯỢC để trống (ví dụ: '根据 + danh từ', '除了……以外，还……')." },
-            "usage": { "type": "string", "description": "Ngắn gọn trọng tâm cách dùng." },
+            "usage": { "type": "string", "description": "Giải thích ngắn gọn trọng tâm cách dùng bằng tiếng Việt. TUYỆT ĐỐI KHÔNG viết kèm câu ví dụ, Pinyin hay Nghĩa vào trường này vì ví dụ đã có mảng examples riêng." },
             "examples": {
               "type": "array",
               "items": {
@@ -671,7 +671,7 @@ function callGeminiWithSchema(prompt, number, pdfBlobs = null, jwtToken = null) 
           "type": "object",
           "properties": {
             "structure_name": { "type": "string", "description": "Tên cấu trúc ngữ pháp bắt buộc, KHÔNG ĐƯỢC để trống (ví dụ: '根据 + danh từ', '除了……以外，还……')." },
-            "usage": { "type": "string", "description": "Ngắn gọn trọng tâm cách dùng." },
+            "usage": { "type": "string", "description": "Giải thích ngắn gọn trọng tâm cách dùng bằng tiếng Việt. TUYỆT ĐỐI KHÔNG viết kèm câu ví dụ, Pinyin hay Nghĩa vào trường này vì ví dụ đã có mảng examples riêng." },
             "examples": {
               "type": "array",
               "items": {
@@ -748,7 +748,7 @@ function callGeminiWithSchema(prompt, number, pdfBlobs = null, jwtToken = null) 
           "type": "object",
           "properties": {
             "structure_name": { "type": "string", "description": "Tên cấu trúc ngữ pháp bắt buộc, KHÔNG ĐƯỢC để trống (ví dụ: '根据 + danh từ', '除了……以外，还……')." },
-            "usage": { "type": "string", "description": "Ngắn gọn trọng tâm cách dùng." },
+            "usage": { "type": "string", "description": "Giải thích ngắn gọn trọng tâm cách dùng bằng tiếng Việt. TUYỆT ĐỐI KHÔNG viết kèm câu ví dụ, Pinyin hay Nghĩa vào trường này vì ví dụ đã có mảng examples riêng." },
             "examples": {
               "type": "array",
               "items": {
@@ -833,7 +833,7 @@ function callGeminiWithSchema(prompt, number, pdfBlobs = null, jwtToken = null) 
           "type": "object",
           "properties": {
             "structure_name": { "type": "string", "description": "Tên cấu trúc ngữ pháp bắt buộc, KHÔNG ĐƯỢC để trống (ví dụ: '另外 + phân câu/cụm từ', '不仅……而且……')." },
-            "usage": { "type": "string", "description": "Ngắn gọn trọng tâm cách dùng." },
+            "usage": { "type": "string", "description": "Giải thích ngắn gọn trọng tâm cách dùng bằng tiếng Việt. TUYỆT ĐỐI KHÔNG viết kèm câu ví dụ, Pinyin hay Nghĩa vào trường này vì ví dụ đã có mảng examples riêng." },
             "examples": {
               "type": "array",
               "items": {
@@ -1042,7 +1042,7 @@ function callGeminiWithSchema(prompt, number, pdfBlobs = null, jwtToken = null) 
           "type": "object",
           "properties": {
             "structure_name": { "type": "string", "description": "Tên cấu trúc ngữ pháp liên kết câu xuất hiện trong bài." },
-            "usage": { "type": "string", "description": "Cách dùng ngắn gọn trọng tâm." },
+            "usage": { "type": "string", "description": "Giải thích ngắn gọn trọng tâm cách dùng bằng tiếng Việt. TUYỆT ĐỐI KHÔNG viết kèm câu ví dụ, Pinyin hay Nghĩa vào trường này vì ví dụ đã có mảng examples riêng." },
             "examples": {
               "type": "array",
               "items": {
@@ -1137,7 +1137,7 @@ function callGeminiWithSchema(prompt, number, pdfBlobs = null, jwtToken = null) 
           "type": "object",
           "properties": {
             "structure_name": { "type": "string", "description": "Tên cấu trúc ngữ pháp xuất hiện trong các cặp thoại." },
-            "usage": { "type": "string", "description": "Cách dùng ngắn gọn trọng tâm." },
+            "usage": { "type": "string", "description": "Giải thích ngắn gọn trọng tâm cách dùng bằng tiếng Việt. TUYỆT ĐỐI KHÔNG viết kèm câu ví dụ, Pinyin hay Nghĩa vào trường này vì ví dụ đã có mảng examples riêng." },
             "examples": {
               "type": "array",
               "items": {

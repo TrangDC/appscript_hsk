@@ -18,6 +18,7 @@ QUY TRÌNH THỰC HIỆN:
    - Đọc PDF Bài học (mục Xiaoyu's Classroom) để nắm chính xác quy tắc sử dụng ngữ pháp.
 2. TẠO CÂU HỎI VÀ PHÂN BỔ ĐÚNG/SAI (is_correct):
    - Tạo 5 câu tiếng Trung chuẩn ngữ pháp HSK4, phân bổ đa dạng các điểm ngữ pháp khác nhau của bài.
+   - QUY TẮC DẤU KẾT THÚC CÂU: Mỗi câu đề bài (statement) và câu đã sửa (corrected_sentence) BẮT BUỘC phải có đầy đủ dấu kết thúc câu tiếng Trung chuẩn ("。", "？" hoặc "！"). TUYỆT ĐỐI KHÔNG bỏ thiếu dấu kết thúc câu.
    - Mỗi câu điền is_correct: 1 (Đúng) hoặc 0 (Sai).
    - QUY TẮC BẮT BUỘC VỀ PHÂN BỔ ĐÁP ÁN ĐÚNG/SAI (CHỐNG TRÙNG LẶP & TUẦN TỰ):
      + Tỉ lệ Đúng/Sai giữa 5 câu BẮT BUỘC PHẢI CÂN BẰNG: đúng 3 câu Đúng và 2 câu Sai (3 Đúng - 2 Sai) HOẶC 2 câu Đúng và 3 câu Sai (2 Đúng - 3 Sai).
@@ -34,6 +35,7 @@ QUY TRÌNH THỰC HIỆN:
    - LƯU Ý ĐẶC BIỆT:
      + TUYỆT ĐỐI KHÔNG dùng ký tự markdown như * hoặc ** hoặc _ trong bất kỳ chuỗi văn bản nào (đặc biệt là translation và meaning) vì hệ thống đã tự động định dạng font chữ.
      + TUYỆT ĐỐI KHÔNG dùng dấu câu tiếng Trung (như dấu chấm "。", dấu phẩy "，", dấu chấm phẩy "；") trong các câu/đoạn giải thích và dịch nghĩa tiếng Việt. Mọi câu tiếng Việt BẮT BUỘC dùng dấu câu tiếng Việt chuẩn (".", ",", ";").
+     + QUY TẮC DẤU KẾT THÚC CÂU: Mọi câu hoàn chỉnh trong statement_hanzi, translation và grammar_points.examples BẮT BUỘC phải có đầy đủ dấu kết thúc câu chuẩn ("。", "？", "！" cho tiếng Trung; ".", "?", "!" cho tiếng Việt). TUYỆT ĐỐI KHÔNG bỏ thiếu dấu kết thúc câu.
    - subtitle:
      + statement_hanzi: Câu tiếng Trung cần phán đoán.
      + translation: Bản dịch tiếng Việt của câu (không dùng dấu *, không dùng dấu "。").

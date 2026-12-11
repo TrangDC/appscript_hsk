@@ -34,6 +34,7 @@ QUY TẮC XỬ LÝ BẮT BUỘC:
          + TUYỆT ĐỐI CẤM chỉ viết mỗi chữ cái A, B, C, D đơn lẻ mà thiếu phần blank "______".
          + TUYỆT ĐỐI KHÔNG đưa target_word vào bên trong câu hỏi sentence_with_blanks (vì target_word sẽ hiển thị ở tiêu đề "Điền từ {target_word} vào vị trí A,B,C,D.", nếu chèn vào câu hỏi sẽ làm lộ đáp án).
          + Câu hỏi PHẢI nằm trên 1 dòng duy nhất, TUYỆT ĐỐI KHÔNG chứa ký tự xuống dòng.
+         + QUY TẮC DẤU KẾT THÚC CÂU: Cả sentence_with_blanks và full_sentence BẮT BUỘC phải kết thúc bằng dấu câu tiếng Trung chuẩn ("。", "？" hoặc "！"). TUYỆT ĐỐI KHÔNG bỏ thiếu dấu kết thúc câu.
        Ví dụ đúng chuẩn HSK4 (ngắn gọn, tự nhiên, vừa sức):
        * Ví dụ 1 (target_word: "尤其"):
          "我喜欢______(A)各种运动，______(B)踢足球，______(C)每周六______(D)都去踢球。"
@@ -63,6 +64,7 @@ QUY TẮC XỬ LÝ BẮT BUỘC:
    - LƯU Ý ĐẶC BIỆT:
      + NGÔN NGỮ GIẢI THÍCH: Toàn bộ phần phân tích, giải thích, đối chiếu nội dung, cách dùng ngữ pháp BẮT BUỘC PHẢI VIẾT BẰNG TIẾNG VIỆT (chỉ trích dẫn chữ Hán cho từ/cụm từ minh họa trong câu). TUYỆT ĐỐI CẤM giải thích bằng tiếng Trung.
      + TUYỆT ĐỐI KHÔNG dùng ký tự markdown như * hoặc ** hoặc _ trong bất kỳ chuỗi văn bản nào (đặc biệt là translation và meaning) vì hệ thống đã tự động định dạng font chữ.
+     + QUY TẮC DẤU KẾT THÚC CÂU: Mọi câu hoàn chỉnh trong full_sentence_hanzi, translation và grammar_points.examples BẮT BUỘC phải có đầy đủ dấu kết thúc câu chuẩn ("。", "？", "！" cho tiếng Trung; ".", "?", "!" cho tiếng Việt). TUYỆT ĐỐI KHÔNG bỏ thiếu dấu kết thúc câu.
    - subtitle:
      + full_sentence_hanzi: Câu tiếng Trung hoàn chỉnh (đã điền từ vào vị trí đúng).
      + target_word: Từ vựng được điền vào vị trí đúng (để tô màu nổi bật).
@@ -83,7 +85,7 @@ QUY TẮC XỬ LÝ BẮT BUỘC:
    - supplementary_vocab: Đúng 4 từ/cụm từ mới liên quan bài học (word, pinyin, meaning).
    - grammar_points: Cấu trúc ngữ pháp trọng điểm của câu:
      + structure_name: BẮT BUỘC ghi rõ tên cấu trúc ngữ pháp (TUYỆT ĐỐI KHÔNG ĐỂ TRỐNG, ví dụ: "另外 + danh từ/phân câu").
-     + usage: Cách dùng ngắn gọn trọng tâm.
+     + usage: Cách dùng ngắn gọn trọng tâm bằng tiếng Việt (TUYỆT ĐỐI KHÔNG viết kèm câu ví dụ, Pinyin hay Nghĩa vào trường usage này vì ví dụ đã đặt riêng trong mảng examples).
      + examples: Đúng 2 ví dụ mới (hanzi, pinyin, meaning).
      + note: Lưu ý nếu có (không bắt buộc).
 

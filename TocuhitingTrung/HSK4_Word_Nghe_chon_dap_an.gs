@@ -51,7 +51,7 @@ YÊU CẦU BẮT BUỘC:
    - supplementary_vocab: Đúng 3 đến 5 từ vựng mới ngoài đề (word, pinyin, meaning).
    - grammar_points: 1 - 2 cấu trúc ngữ pháp có trong bài nghe:
      + structure_name: BẮT BUỘC ghi rõ tên cấu trúc ngữ pháp (TUYỆT ĐỐI KHÔNG ĐƯỢC ĐỂ TRỐNG, ví dụ: "根据 + danh từ/cụm danh từ + động từ", "除了……以外，还……").
-     + usage: Cách dùng ngắn gọn trọng tâm.
+     + usage: Cách dùng ngắn gọn trọng tâm bằng tiếng Việt (TUYỆT ĐỐI KHÔNG viết kèm câu ví dụ, Pinyin hay Nghĩa vào trường usage này vì ví dụ đã đặt riêng trong mảng examples).
      + examples: Đúng 2 ví dụ mới (hanzi, pinyin, meaning).
      + note: Lưu ý nếu có (không bắt buộc).
 
