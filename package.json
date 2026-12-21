@@ -1,0 +1,15 @@
+{
+  "name": "edmicro-appscript-sync",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Auto-sync local Apps Script projects (TocuhitingTrung & googlesheet_appscript) to Google Apps Script via clasp",
+  "scripts": {
+    "push:lib": "cd TocuhitingTrung && clasp push --force",
+    "push:app": "cd googlesheet_appscript && clasp push --force",
+    "push:all": "npm run push:lib && npm run push:app",
+    "watch:lib": "cd TocuhitingTrung && clasp push --watch",
+    "watch:app": "cd googlesheet_appscript && clasp push --watch",
+    "status:lib": "cd TocuhitingTrung && clasp status",
+    "status:app": "cd googlesheet_appscript && clasp status"
+  }
+}

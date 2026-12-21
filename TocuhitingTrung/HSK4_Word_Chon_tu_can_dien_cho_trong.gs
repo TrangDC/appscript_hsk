@@ -188,7 +188,7 @@ function populateHSK4_Word_FillInBlank(sheet, wordsString, specificPrompt, maDVK
       var labelText = q.correct_label ? (q.correct_label + ". " + (q.correct_word || "")) : "";
 
       var fullHanziContent = appendHsk4FillBlankChoices_(
-        subtitle.dialogue_hanzi || subtitle.full_hanzi || "",
+        ensureChineseDialoguePunctuation_(subtitle.dialogue_hanzi || subtitle.full_hanzi || ""),
         hocLieuText
       );
       var fullTransContent = appendHsk4FillBlankChoices_(subtitle.translation || "", hocLieuMeaningText);
@@ -354,7 +354,25 @@ function cleanDialogueWithParentheses_(dialogueText, correctWord) {
     text = text.replace(correctWord, "( )");
   }
 
-  return text;
+  return ensureChineseDialoguePunctuation_(text);
+}
+
+/**
+ * Đảm bảo mỗi lượt thoại tiếng Trung (A:, B:) đều có dấu kết thúc câu chuẩn, không ảnh hưởng các dòng phương án A. - F.
+ */
+function ensureChineseDialoguePunctuation_(dialogueText) {
+  if (!dialogueText) return "";
+  return String(dialogueText)
+    .replace(/\\n/g, "\n")
+    .replace(/([^\n])\s*(B\s*[:：])/gi, "$1\n$2")
+    .split("\n")
+    .map(function(line) {
+      var trimmed = line.trim();
+      if (!trimmed || /^[A-F]\s*[\.、]/i.test(trimmed)) return trimmed;
+      return ensureChineseEndPunctuation_(trimmed);
+    })
+    .filter(function(line) { return line !== ""; })
+    .join("\n");
 }
 
 /**

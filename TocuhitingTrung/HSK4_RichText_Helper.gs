@@ -160,7 +160,7 @@ function buildHsk4RichTextExplanation_(data) {
     }
     kwLine += ": ";
     appendText(kwLine);
-    appendText(cleanVietnamesePunctuation(cleanMarkdownText(data.keyword.meaning), true), italicStyle);
+    appendText(cleanVietnamesePunctuation(cleanMarkdownText(data.keyword.meaning), true).replace(/[\.。]+$/, "").trim(), italicStyle);
     appendText("\n");
   } else if (Array.isArray(data.keywords) && data.keywords.length > 0) {
     data.keywords.forEach(function(kw) {
@@ -170,7 +170,7 @@ function buildHsk4RichTextExplanation_(data) {
       }
       kwLine += ": ";
       appendText(kwLine);
-      appendText(cleanVietnamesePunctuation(cleanMarkdownText(kw.meaning), true), italicStyle);
+      appendText(cleanVietnamesePunctuation(cleanMarkdownText(kw.meaning), true).replace(/[\.。]+$/, "").trim(), italicStyle);
       appendText("\n");
     });
   } else if (typeof data.keywords === 'string' && data.keywords.trim() !== "") {
@@ -208,7 +208,7 @@ function buildHsk4RichTextExplanation_(data) {
   if (Array.isArray(data.supplementaryVocab) && data.supplementaryVocab.length > 0) {
     data.supplementaryVocab.forEach(function(item) {
       appendText(item.word + " /" + item.pinyin + "/: ");
-      appendText(cleanVietnamesePunctuation(cleanMarkdownText(item.meaning), true), italicStyle);
+      appendText(cleanVietnamesePunctuation(cleanMarkdownText(item.meaning), true).replace(/[\.。]+$/, "").trim(), italicStyle);
       appendText("\n");
     });
   } else if (typeof data.supplementaryVocab === 'string' && data.supplementaryVocab.trim() !== "") {
@@ -230,15 +230,19 @@ function buildHsk4RichTextExplanation_(data) {
       if (Array.isArray(gp.examples) && gp.examples.length > 0) {
         gp.examples.forEach(function(ex) {
           var exNum = globalExampleIndex++;
+          var hanziText = ensureChineseEndPunctuation_(ex.hanzi || "");
           appendText("Ví dụ " + exNum + ": ", boldStyle);
-          appendText((ex.hanzi || "").trim() + "\n");
+          appendText(hanziText + "\n");
 
-          var pinyinText = (ex.pinyin || "").trim().replace(/^\/+|\/+$/g, "").trim();
+          var pinyinText = ensurePinyinEndPunctuation_(ex.pinyin || "", hanziText);
           if (pinyinText) {
             appendText("/" + pinyinText + "/\n");
           }
 
-          var meaningText = cleanVietnamesePunctuation(cleanMarkdownText(ex.meaning || ""), true);
+          var meaningText = ensureVietnameseEndPunctuation_(
+            cleanVietnamesePunctuation(cleanMarkdownText(ex.meaning || ""), true),
+            hanziText
+          );
           if (meaningText) {
             appendText(meaningText, italicStyle);
             appendText("\n");
@@ -268,4 +272,61 @@ function buildHsk4RichTextExplanation_(data) {
   }
 
   return builder.build();
+}
+
+/**
+ * Đảm bảo câu chữ Hán hoàn chỉnh có dấu kết thúc câu (chỉ bù dấu khi thiếu, không xóa chữ).
+ */
+function ensureChineseEndPunctuation_(text) {
+  if (!text) return "";
+  var s = String(text).trim();
+  if (!s) return "";
+  if (/\.$/.test(s)) {
+    return s.replace(/\.+$/, "。");
+  }
+  if (!/[。？！?!…"'”’」』]$/.test(s)) {
+    return s + "。";
+  }
+  return s;
+}
+
+/**
+ * Đảm bảo dòng Pinyin của câu ví dụ có dấu kết thúc câu tương ứng với câu chữ Hán.
+ */
+function ensurePinyinEndPunctuation_(pinyinText, hanziText) {
+  if (!pinyinText) return "";
+  var p = String(pinyinText).trim().replace(/^\/+|\/+$/g, "").trim();
+  if (!p) return "";
+  p = p.replace(/。$/g, ".").replace(/？$/g, "?").replace(/！$/g, "!");
+  if (!/[.?!…"'”’\)]$/.test(p)) {
+    var h = String(hanziText || "").trim();
+    if (/[？?]$/.test(h)) {
+      p += "?";
+    } else if (/[！!]$/.test(h)) {
+      p += "!";
+    } else {
+      p += ".";
+    }
+  }
+  return p;
+}
+
+/**
+ * Đảm bảo câu dịch nghĩa tiếng Việt của câu ví dụ có dấu kết thúc câu tương ứng.
+ */
+function ensureVietnameseEndPunctuation_(meaningText, hanziText) {
+  if (!meaningText) return "";
+  var m = String(meaningText).trim();
+  if (!m) return "";
+  if (!/[.?!…"'”’\)]$/.test(m)) {
+    var h = String(hanziText || "").trim();
+    if (/[？?]$/.test(h)) {
+      m += "?";
+    } else if (/[！!]$/.test(h)) {
+      m += "!";
+    } else {
+      m += ".";
+    }
+  }
+  return m;
 }

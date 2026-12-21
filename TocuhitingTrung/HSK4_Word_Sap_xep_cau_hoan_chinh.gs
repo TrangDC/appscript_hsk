@@ -108,10 +108,10 @@ function populateHSK4_Word_ArrangeSentences(sheet, wordsString, specificPrompt, 
     // Cột F: Nội dung câu hỏi (để trống)
     sheet.getRange("F" + row).setValue("");
 
-    // Cột G: Phương án câu hỏi gồm 3 phân câu A, B, C và tag [CBA]
-    var sA = (q.sentence_A || "").replace(/^[A-C][\.\:\s、]+/, "").trim();
-    var sB = (q.sentence_B || "").replace(/^[A-C][\.\:\s、]+/, "").trim();
-    var sC = (q.sentence_C || "").replace(/^[A-C][\.\:\s、]+/, "").trim();
+    // Cột G: Phương án câu hỏi gồm 3 phân câu A, B, C và tag [CBA] (đảm bảo đủ dấu kết thúc câu)
+    var sA = ensureChineseEndPunctuation_((q.sentence_A || "").replace(/^[A-C][\.\:\s、]+/, "").trim());
+    var sB = ensureChineseEndPunctuation_((q.sentence_B || "").replace(/^[A-C][\.\:\s、]+/, "").trim());
+    var sC = ensureChineseEndPunctuation_((q.sentence_C || "").replace(/^[A-C][\.\:\s、]+/, "").trim());
     var orderTag = (q.correct_order || "").replace(/[\[\]]/g, "").trim().toUpperCase();
 
     var colGText = "A. " + sA + "\n" +
@@ -140,19 +140,24 @@ function populateHSK4_Word_ArrangeSentences(sheet, wordsString, specificPrompt, 
       }
       var hanziContent = orderedHanziList.length === 3
         ? orderedHanziList.join("")
-        : String(subtitle.full_sentence_hanzi || q.full_sentence || "")
-            .replace(/\\n/g, "")
-            .replace(/[\r\n]+/g, "")
-            .trim();
+        : ensureChineseEndPunctuation_(
+            String(subtitle.full_sentence_hanzi || q.full_sentence || "")
+              .replace(/\\n/g, "")
+              .replace(/[\r\n]+/g, "")
+              .trim()
+          );
 
       // Chuẩn hóa nghĩa tiếng Việt: 3 câu xếp liền nhau thành một đoạn (thay vì xuống dòng)
       var rawTrans = (subtitle.translation || "").replace(/\\n/g, " ").trim();
       var cleanTransLines = rawTrans.split(/[\r\n]+/).map(function(line) {
         return line.replace(/^[A-C1-3][\.\:\s、\-]+/, "").trim();
       }).filter(function(line) { return line !== ""; });
-      var translationContent = cleanTransLines.length > 0
-        ? cleanTransLines.join(" ").replace(/\s+/g, " ").trim()
-        : rawTrans.replace(/[\r\n]+/g, " ").replace(/\s+/g, " ").trim();
+      var translationContent = ensureVietnameseEndPunctuation_(
+        cleanTransLines.length > 0
+          ? cleanTransLines.join(" ").replace(/\s+/g, " ").trim()
+          : rawTrans.replace(/[\r\n]+/g, " ").replace(/\s+/g, " ").trim(),
+        hanziContent
+      );
 
       var richTextData = {
         subtitleHeader: "1. Tạm dịch",

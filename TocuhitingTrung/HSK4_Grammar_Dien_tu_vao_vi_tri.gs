@@ -64,14 +64,18 @@ QUY TẮC XỬ LÝ BẮT BUỘC:
    - LƯU Ý ĐẶC BIỆT:
      + NGÔN NGỮ GIẢI THÍCH: Toàn bộ phần phân tích, giải thích, đối chiếu nội dung, cách dùng ngữ pháp BẮT BUỘC PHẢI VIẾT BẰNG TIẾNG VIỆT (chỉ trích dẫn chữ Hán cho từ/cụm từ minh họa trong câu). TUYỆT ĐỐI CẤM giải thích bằng tiếng Trung.
      + TUYỆT ĐỐI KHÔNG dùng ký tự markdown như * hoặc ** hoặc _ trong bất kỳ chuỗi văn bản nào (đặc biệt là translation và meaning) vì hệ thống đã tự động định dạng font chữ.
-     + QUY TẮC DẤU KẾT THÚC CÂU: Mọi câu hoàn chỉnh trong full_sentence_hanzi, translation và grammar_points.examples BẮT BUỘC phải có đầy đủ dấu kết thúc câu chuẩn ("。", "？", "！" cho tiếng Trung; ".", "?", "!" cho tiếng Việt). TUYỆT ĐỐI KHÔNG bỏ thiếu dấu kết thúc câu.
+     + QUY TẮC DẤU KẾT THÚC CÂU:
+       * Câu đề bài (sentence_with_blanks), full_sentence, full_sentence_hanzi và câu chữ Hán trong grammar_points.examples (hanzi) BẮT BUỘC phải có đầy đủ dấu kết thúc câu tiếng Trung chuẩn ("。", "？" hoặc "！"). TUYỆT ĐỐI KHÔNG bỏ thiếu dấu chấm câu.
+       * Pinyin của câu ví dụ trong grammar_points.examples (pinyin) BẮT BUỘC phải có dấu kết thúc câu tương ứng (".", "?" hoặc "!", ví dụ: "Děng dàjiā dào qí le wǒmen jiù kāishǐ.").
+       * Câu dịch tiếng Việt (translation, examples.meaning) BẮT BUỘC phải có đầy đủ dấu kết thúc câu tiếng Việt (".", "?" hoặc "!").
+       * RIÊNG trường meaning của Từ khóa (keyword) và Từ vựng bổ sung (supplementary_vocab): TUYỆT ĐỐI KHÔNG thêm dấu chấm (".", "。") ở cuối (ví dụ: "đợi đến khi, đến lúc", "nhà ăn, nhà hàng").
    - subtitle:
      + full_sentence_hanzi: Câu tiếng Trung hoàn chỉnh (đã điền từ vào vị trí đúng).
      + target_word: Từ vựng được điền vào vị trí đúng (để tô màu nổi bật).
      + translation: Bản dịch tiếng Việt hoàn chỉnh của câu (không dùng dấu *).
      (TUYỆT ĐỐI KHÔNG CÓ PINYIN ở Mục 1 Tạm dịch này).
    - detailed_explanation:
-     + keyword: Thông tin từ cần điền (word, pinyin, pos, meaning - pos và meaning viết bằng TIẾNG VIỆT).
+     + keyword: Thông tin từ cần điền (word, pinyin, pos, meaning — pos và meaning viết bằng TIẾNG VIỆT, meaning KHÔNG có dấu chấm cuối).
      + positions_analysis: Phân tích chi tiết 4 vị trí A, B, C, D (analysis_A, analysis_B, analysis_C, analysis_D).
        QUY TẮC BẮT BUỘC CHO positions_analysis:
        * BẮT BUỘC VIẾT BẰNG TIẾNG VIỆT 100% (chỉ giữ chữ Hán khi trích dẫn từ/cụm từ trong câu). TUYỆT ĐỐI CẤM viết bằng tiếng Trung (CẤM các câu như "合适。...", "不合适。该位置在...").
@@ -82,11 +86,11 @@ QUY TẮC XỬ LÝ BẮT BUỘC:
          - analysis_C: "Không phù hợp với cấu trúc dự kiến của câu. Điền vào đây sẽ thành 而且工作也很认真，不仅总是第一个完成任务. Cách diễn đạt này không tạo được quan hệ tương ứng rõ ràng theo cấu trúc 不仅……而且…… như vị trí A."
          - analysis_D: "Không phù hợp. 不仅 đứng sau 任务 ở cuối câu sẽ không liên kết tự nhiên với nội dung phía trước và không hoàn thành cấu trúc cần dùng."
      + correct_answer: Chỉ ghi chữ cái vị trí đúng (VD: "A" hoặc "B" hoặc "C" hoặc "D").
-   - supplementary_vocab: Đúng 4 từ/cụm từ mới liên quan bài học (word, pinyin, meaning).
+   - supplementary_vocab: Đúng 4 từ/cụm từ mới liên quan bài học (word, pinyin, meaning — meaning KHÔNG có dấu chấm cuối).
    - grammar_points: Cấu trúc ngữ pháp trọng điểm của câu:
      + structure_name: BẮT BUỘC ghi rõ tên cấu trúc ngữ pháp (TUYỆT ĐỐI KHÔNG ĐỂ TRỐNG, ví dụ: "另外 + danh từ/phân câu").
      + usage: Cách dùng ngắn gọn trọng tâm bằng tiếng Việt (TUYỆT ĐỐI KHÔNG viết kèm câu ví dụ, Pinyin hay Nghĩa vào trường usage này vì ví dụ đã đặt riêng trong mảng examples).
-     + examples: Đúng 2 ví dụ mới (hanzi, pinyin, meaning).
+     + examples: Đúng 2 ví dụ mới (hanzi BẮT BUỘC có dấu 。/？/！ ở cuối, pinyin BẮT BUỘC có dấu ./?/! ở cuối, meaning BẮT BUỘC có dấu ./?/! ở cuối).
      + note: Lưu ý nếu có (không bắt buộc).
 
 Kết quả trả về JSON đúng Schema 21.`;
@@ -151,6 +155,7 @@ function populateHSK4_Grammar_FillWordPosition(sheet, wordsString, specificPromp
     if (cleanTarget && cleanSentence.indexOf(cleanTarget) === 0) {
       cleanSentence = cleanSentence.substring(cleanTarget.length).trim();
     }
+    cleanSentence = ensureChineseEndPunctuation_(cleanSentence);
     sheet.getRange("F" + row).setValue(cleanSentence);
 
     // Cột G: 4 (số lượng phương án)
@@ -174,7 +179,7 @@ function populateHSK4_Grammar_FillWordPosition(sheet, wordsString, specificPromp
       var richTextData = {
         subtitleHeader: "1. Tạm dịch",
         showHanziLabel: true,
-        hanziContent: subtitle.full_sentence_hanzi || subtitle.full_hanzi || q.full_sentence,
+        hanziContent: ensureChineseEndPunctuation_(subtitle.full_sentence_hanzi || subtitle.full_hanzi || q.full_sentence),
         highlightWord: subtitle.target_word || q.target_word || "", // Tô màu xanh lá cây #399a1e cho từ cần điền
         showTranslationLabel: true,
         translationContent: subtitle.translation || "",

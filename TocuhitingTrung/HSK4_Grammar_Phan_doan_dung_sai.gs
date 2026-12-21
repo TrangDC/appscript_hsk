@@ -35,20 +35,24 @@ QUY TRÌNH THỰC HIỆN:
    - LƯU Ý ĐẶC BIỆT:
      + TUYỆT ĐỐI KHÔNG dùng ký tự markdown như * hoặc ** hoặc _ trong bất kỳ chuỗi văn bản nào (đặc biệt là translation và meaning) vì hệ thống đã tự động định dạng font chữ.
      + TUYỆT ĐỐI KHÔNG dùng dấu câu tiếng Trung (như dấu chấm "。", dấu phẩy "，", dấu chấm phẩy "；") trong các câu/đoạn giải thích và dịch nghĩa tiếng Việt. Mọi câu tiếng Việt BẮT BUỘC dùng dấu câu tiếng Việt chuẩn (".", ",", ";").
-     + QUY TẮC DẤU KẾT THÚC CÂU: Mọi câu hoàn chỉnh trong statement_hanzi, translation và grammar_points.examples BẮT BUỘC phải có đầy đủ dấu kết thúc câu chuẩn ("。", "？", "！" cho tiếng Trung; ".", "?", "!" cho tiếng Việt). TUYỆT ĐỐI KHÔNG bỏ thiếu dấu kết thúc câu.
+     + QUY TẮC DẤU KẾT THÚC CÂU:
+       * Đề bài (statement), câu sửa (corrected_sentence), statement_hanzi và câu chữ Hán trong grammar_points.examples (hanzi) BẮT BUỘC phải có đầy đủ dấu kết thúc câu tiếng Trung chuẩn ("。", "？" hoặc "！"). TUYỆT ĐỐI KHÔNG bỏ thiếu dấu chấm câu.
+       * Pinyin của câu ví dụ trong grammar_points.examples (pinyin) BẮT BUỘC phải có dấu kết thúc câu tương ứng (".", "?" hoặc "!", ví dụ: "Děng dàjiā dào qí le wǒmen jiù kāishǐ.").
+       * Câu dịch tiếng Việt (translation, examples.meaning) BẮT BUỘC phải có đầy đủ dấu kết thúc câu tiếng Việt (".", "?" hoặc "!").
+       * RIÊNG trường meaning của Từ khóa (keywords) và Từ vựng bổ sung (supplementary_vocab): TUYỆT ĐỐI KHÔNG thêm dấu chấm (".", "。") ở cuối (ví dụ: "đợi đến khi, đến lúc", "nhà ăn, nhà hàng").
    - subtitle:
      + statement_hanzi: Câu tiếng Trung cần phán đoán.
      + translation: Bản dịch tiếng Việt của câu (không dùng dấu *, không dùng dấu "。").
      (TUYỆT ĐỐI KHÔNG CÓ PINYIN ở Mục 1 Tạm dịch này).
    - detailed_explanation:
-     + keywords: Mảng các từ vựng/ngữ pháp quan trọng trong câu (word, pinyin, meaning).
+     + keywords: Mảng các từ vựng/ngữ pháp quan trọng trong câu (word, pinyin, meaning — meaning KHÔNG có dấu chấm cuối).
      + content_comparison: Phân tích chi tiết quy tắc ngữ pháp, giải thích rõ ràng tại sao đúng hoặc tại sao sai (nêu cách sửa cụ thể nếu sai).
      + correct_answer: Ghi rõ "Đúng." hoặc "Sai.".
-   - supplementary_vocab: 2 - 4 từ vựng mới liên quan (word, pinyin, meaning).
+   - supplementary_vocab: 2 - 4 từ vựng mới liên quan (word, pinyin, meaning — meaning KHÔNG có dấu chấm cuối).
    - grammar_points: Cấu trúc ngữ pháp trọng điểm của câu:
      + structure_name: BẮT BUỘC ghi rõ tên cấu trúc ngữ pháp (TUYỆT ĐỐI KHÔNG ĐỂ TRỐNG).
      + usage: Cách dùng ngắn gọn trọng tâm bằng tiếng Việt (TUYỆT ĐỐI KHÔNG viết kèm câu ví dụ vào trường usage này vì ví dụ phải đặt riêng trong mảng examples; KHÔNG dùng dấu "。" ở cuối câu tiếng Việt).
-     + examples: Đúng 2 ví dụ mới (hanzi, pinyin, meaning).
+     + examples: Đúng 2 ví dụ mới (hanzi BẮT BUỘC có dấu 。/？/！ ở cuối, pinyin BẮT BUỘC có dấu ./?/! ở cuối, meaning BẮT BUỘC có dấu ./?/! ở cuối).
      + note: Lưu ý nếu có (không bắt buộc).
 
 Kết quả trả về JSON đúng Schema 19.`;
@@ -100,8 +104,9 @@ function populateHSK4_Grammar_TrueFalse(sheet, wordsString, specificPrompt, pdfB
     // Cột E: Tiêu đề
     sheet.getRange("E" + row).setValue("Phán đoán đúng sai");
 
-    // Cột F: Câu tiếng Trung cần phán đoán
-    sheet.getRange("F" + row).setValue(q.statement);
+    // Cột F: Câu tiếng Trung cần phán đoán (bảo đảm đủ dấu kết thúc câu)
+    var cleanStatement = ensureChineseEndPunctuation_(q.statement);
+    sheet.getRange("F" + row).setValue(cleanStatement);
 
     // Cột H: Format chuẩn "đúng sai: 0/1"
     sheet.getRange("H" + row).setValue("đúng sai: " + q.is_correct);
@@ -120,7 +125,7 @@ function populateHSK4_Grammar_TrueFalse(sheet, wordsString, specificPrompt, pdfB
       var richTextData = {
         subtitleHeader: "1. Tạm dịch",
         showHanziLabel: true,
-        hanziContent: subtitle.statement_hanzi || subtitle.full_hanzi || q.statement,
+        hanziContent: ensureChineseEndPunctuation_(subtitle.statement_hanzi || subtitle.full_hanzi || cleanStatement),
         highlightWord: "",
         pinyinContent: subtitle.pinyin || "",
         showTranslationLabel: true,

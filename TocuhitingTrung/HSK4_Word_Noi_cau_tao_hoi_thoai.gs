@@ -123,9 +123,9 @@ function populateHSK4_Word_ConnectConversation(sheet, wordsString, specificPromp
   // Cột F: Nội dung câu hỏi (để trống)
   sheet.getRange("F" + startRow).setValue("");
 
-  // Cột G: 5 câu hỏi \n---\n 5 câu trả lời xáo trộn
-  var qBlock = pairs.map(function(p) { return p.q_sentence; }).join("\n");
-  var aBlock = shuffledAnswers.join("\n");
+  // Cột G: 5 câu hỏi \n---\n 5 câu trả lời xáo trộn (đảm bảo đủ dấu kết thúc câu)
+  var qBlock = pairs.map(function(p) { return ensureChineseEndPunctuation_(p.q_sentence); }).join("\n");
+  var aBlock = shuffledAnswers.map(function(a) { return ensureChineseEndPunctuation_(a); }).join("\n");
   var colGText = qBlock + "\n---\n" + aBlock;
   sheet.getRange("G" + startRow).setValue(colGText);
 
@@ -140,7 +140,7 @@ function populateHSK4_Word_ConnectConversation(sheet, wordsString, specificPromp
 
     // Chuẩn hóa nội dung 5 cặp thoại theo mẫu mới: không đánh số/gạch đầu dòng, mỗi cặp 2 dòng, cách nhau 1 dòng trống
     var fullHanzi = pairs.map(function(p) {
-      return String(p.q_sentence || "").trim() + "\n" + String(p.a_sentence || "").trim();
+      return ensureChineseEndPunctuation_(p.q_sentence) + "\n" + ensureChineseEndPunctuation_(p.a_sentence);
     }).join("\n\n");
 
     var hasPairTranslations = pairs.every(function(p) {
@@ -148,7 +148,8 @@ function populateHSK4_Word_ConnectConversation(sheet, wordsString, specificPromp
     });
     var fullTrans = hasPairTranslations
       ? pairs.map(function(p) {
-          return String(p.q_translation || "").trim() + "\n" + String(p.a_translation || "").trim();
+          return ensureVietnameseEndPunctuation_(p.q_translation, p.q_sentence) + "\n" +
+                 ensureVietnameseEndPunctuation_(p.a_translation, p.a_sentence);
         }).join("\n\n")
       : String(subtitle.translation || "").replace(/\\n/g, "\n").trim();
 

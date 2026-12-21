@@ -58,22 +58,26 @@ QUY TRÌNH THỰC HIỆN:
 3. HƯỚNG DẪN GIẢI (explanation_data) theo chuẩn 4 mục HSK4:
    - LƯU Ý ĐẶC BIỆT:
      + TUYỆT ĐỐI KHÔNG dùng ký tự markdown như * hoặc ** hoặc _ trong bất kỳ chuỗi văn bản nào (đặc biệt là translation và meaning) vì hệ thống đã tự động định dạng font chữ.
-     + QUY TẮC DẤU KẾT THÚC CÂU: Mọi câu hoàn chỉnh trong full_sentence, full_sentence_hanzi, translation, correct_answer và grammar_points.examples BẮT BUỘC phải có đầy đủ dấu kết thúc câu chuẩn ("。", "？", "！" cho tiếng Trung; ".", "?", "!" cho tiếng Việt). TUYỆT ĐỐI KHÔNG bỏ thiếu dấu kết thúc câu.
+     + QUY TẮC DẤU KẾT THÚC CÂU:
+       * Câu chữ Hán hoàn chỉnh (full_sentence, full_sentence_hanzi, correct_answer) và câu chữ Hán trong grammar_points.examples (hanzi) BẮT BUỘC phải có đầy đủ dấu kết thúc câu tiếng Trung chuẩn ("。", "？" hoặc "！"). TUYỆT ĐỐI KHÔNG bỏ thiếu dấu chấm câu.
+       * Pinyin của câu ví dụ trong grammar_points.examples (pinyin) BẮT BUỘC phải có dấu kết thúc câu tương ứng (".", "?" hoặc "!", ví dụ: "Děng dàjiā dào qí le wǒmen jiù kāishǐ.").
+       * Câu dịch tiếng Việt (translation, examples.meaning) BẮT BUỘC phải có đầy đủ dấu kết thúc câu tiếng Việt (".", "?" hoặc "!").
+       * RIÊNG trường meaning của Từ khóa (keywords) và Từ vựng bổ sung (supplementary_vocab): TUYỆT ĐỐI KHÔNG thêm dấu chấm (".", "。") ở cuối (ví dụ: "đợi đến khi, đến lúc", "nhà ăn, nhà hàng").
    - subtitle:
      + full_sentence_hanzi: Câu tiếng Trung hoàn chỉnh sau khi sắp xếp đúng.
      + translation: Bản dịch tiếng Việt của câu hoàn chỉnh (không dùng dấu *).
      (TUYỆT ĐỐI KHÔNG CÓ PINYIN ở Mục 1 Tạm dịch này).
    - detailed_explanation:
-     + keywords: Mảng các từ vựng/ngữ pháp quan trọng trong câu (word, pinyin, meaning).
+     + keywords: Mảng các từ vựng/ngữ pháp quan trọng trong câu (word, pinyin, meaning — meaning KHÔNG có dấu chấm cuối).
      + content_comparison: Phân tích chi tiết quy tắc ngữ pháp và trật tự các thành phần câu (vế điều kiện, vế kết quả, chủ ngữ, trạng ngữ, động từ, tân ngữ...).
        QUY TẮC BẮT BUỘC: Khi dẫn chứng các từ/cụm từ tiếng Hán thì đặt trong ngoặc kép "", và ngay sau đó phần dịch nghĩa tiếng Việt tương ứng BẮT BUỘC phải đặt trong dấu ngoặc đơn (...) để hệ thống tự động in nghiêng.
        Ví dụ: liên từ "要是" (nếu) kết hợp với chủ ngữ "你" (bạn), tiếp theo là cụm giới từ "根据自己的表现" (dựa vào biểu hiện của bản thân)...
      + correct_answer: Câu tiếng Trung hoàn chỉnh sau khi sắp xếp đúng.
-   - supplementary_vocab: 2 - 4 từ vựng mới liên quan (word, pinyin, meaning).
+   - supplementary_vocab: 2 - 4 từ vựng mới liên quan (word, pinyin, meaning — meaning KHÔNG có dấu chấm cuối).
    - grammar_points: Cấu trúc ngữ pháp trọng điểm được sử dụng:
      + structure_name: BẮT BUỘC ghi rõ tên cấu trúc ngữ pháp (TUYỆT ĐỐI KHÔNG ĐỂ TRỐNG).
      + usage: Cách dùng ngắn gọn trọng tâm bằng tiếng Việt (TUYỆT ĐỐI KHÔNG viết kèm câu ví dụ, Pinyin hay Nghĩa vào trường usage này vì ví dụ đã đặt riêng trong mảng examples).
-     + examples: Đúng 2 ví dụ mới (hanzi, pinyin, meaning).
+     + examples: Đúng 2 ví dụ mới (hanzi BẮT BUỘC có dấu 。/？/！ ở cuối, pinyin BẮT BUỘC có dấu ./?/! ở cuối, meaning BẮT BUỘC có dấu ./?/! ở cuối).
      + note: Lưu ý nếu có (không bắt buộc).
 
 Kết quả trả về JSON đúng Schema 20.`;
@@ -171,14 +175,14 @@ function populateHSK4_Grammar_ArrangeSentences(sheet, wordsString, specificPromp
       var richTextData = {
         subtitleHeader: "1. Tạm dịch",
         showHanziLabel: true,
-        hanziContent: subtitle.full_sentence_hanzi || subtitle.full_hanzi || q.full_sentence,
+        hanziContent: ensureChineseEndPunctuation_(subtitle.full_sentence_hanzi || subtitle.full_hanzi || q.full_sentence),
         highlightWord: "",
         showTranslationLabel: true,
         translationContent: subtitle.translation || "",
         keywords: detailedExp.keywords || [],
         contentComparison: detailedExp.content_comparison || "",
         italicizeParenthesesInComparison: true, // In nghiêng phần dịch nghĩa trong ngoặc (...)
-        correctAnswerText: detailedExp.correct_answer || detailedExp.correct_answer_text || q.full_sentence,
+        correctAnswerText: ensureChineseEndPunctuation_(detailedExp.correct_answer || detailedExp.correct_answer_text || q.full_sentence),
         supplementaryVocab: expData.supplementary_vocab || [],
         grammarPoints: expData.grammar_points || []
       };

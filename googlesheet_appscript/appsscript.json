@@ -1,0 +1,15 @@
+{
+  "timeZone": "Asia/Ho_Chi_Minh",
+  "dependencies": {
+    "libraries": [
+      {
+        "userSymbol": "TocuhitingTrung",
+        "version": "0",
+        "libraryId": "17W7rlFJRcKNopYNZoYehMnHLf8EXfN_U8EAF9aScMwTfYe6FUcjK7qXv",
+        "developmentMode": true
+      }
+    ]
+  },
+  "exceptionLogging": "STACKDRIVER",
+  "runtimeVersion": "V8"
+}
